@@ -113,16 +113,19 @@ final class DeviceModel {
     func refreshStatus() async {
         let c = client
         do {
-            status = try await c.status()
-            reachable = true
-            lastError = nil
-            if let n = try? await c.name(), !n.isEmpty { name = n }
-            if let b = try? await c.brightness() { brightness = b }
-            if let v = try? await c.volume() { volume = v }
-            if let m = try? await c.accessMode() { accessMode = m }
+            // write only what really changed: every write redraws the views that show it
+            let fresh = try await c.status()
+            if status != fresh { status = fresh }
+            if reachable != true { reachable = true }
+            if lastError != nil { lastError = nil }
+            if let n = try? await c.name(), !n.isEmpty, n != name { name = n }
+            if let b = try? await c.brightness(), b != brightness { brightness = b }
+            if let v = try? await c.volume(), v != volume { volume = v }
+            if let m = try? await c.accessMode(), m != accessMode { accessMode = m }
         } catch {
-            reachable = false
-            lastError = error.localizedDescription
+            if reachable != false { reachable = false }
+            let text = error.localizedDescription
+            if lastError != text { lastError = text }
         }
     }
 

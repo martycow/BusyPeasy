@@ -135,7 +135,8 @@ final class LightsModel {
             if let state = await driver.state(of: light) {
                 seen.insert(light.id)
                 // do not overwrite a value the user is dragging right now
-                if pending[light.id] == nil, !effectRunning { states[light.id] = state }
+                // write only real changes: every write redraws the lists, and a redraw closes an open menu
+                if pending[light.id] == nil, !effectRunning, states[light.id] != state { states[light.id] = state }
             }
         }
         if seen != online { online = seen }

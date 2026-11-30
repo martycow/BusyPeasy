@@ -34,6 +34,7 @@ enum Screenshots {
                 AppState.shared.section = section
                 try? await Task.sleep(for: .milliseconds(1200))
                 capture(to: folder.appendingPathComponent("\(section.rawValue).png"))
+                await countRenders(section.rawValue)
             }
             if wanted.isEmpty || wanted.contains("editor"), var widget = WidgetLibrary.shared.widget("clock.simple") ?? WidgetLibrary.shared.widgets.first {
                 if TemplateField.alwaysOpen, var layers = widget.layouts["full"], !layers.isEmpty {
@@ -45,9 +46,25 @@ enum Screenshots {
                 AppState.shared.edit(widget)
                 try? await Task.sleep(for: .milliseconds(1500))
                 capture(to: folder.appendingPathComponent("editor.png"))
+                await countRenders("editor")
             }
             exit(0)
         }
+    }
+
+    /// With BUSYPEASY_COUNT_RENDERS: leaves the section alone for five seconds while a moving picture plays on the
+    /// (preview of the) bar, and prints how many times each big screen was rebuilt. It should be close to zero.
+    private static func countRenders(_ name: String) async {
+        guard RenderCounter.enabled else { return }
+        var a = PixelBuffer(width: 72, height: 16, fill: .black), b = a
+        a.fillRect(x: 4, y: 4, w: 8, h: 8, RGBA(255, 0, 0))
+        b.fillRect(x: 40, y: 4, w: 8, h: 8, RGBA(0, 255, 0))
+        ScreenEngine.shared.notify(animation: PixelAnimation(frames: [a, b], delays: [0.1, 0.1]), seconds: 6)
+        try? await Task.sleep(for: .milliseconds(500))
+        RenderCounter.reset()
+        try? await Task.sleep(for: .seconds(5))
+        print("renders in 5 s while an animation plays, \(name): \(RenderCounter.summary.isEmpty ? "none" : RenderCounter.summary)")
+        ScreenEngine.shared.dismissOverlay()
     }
 
     private static var shotWindow: NSWindow?

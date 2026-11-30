@@ -40,7 +40,8 @@ final class ScreenEngine {
     /// What is (or would be) on the screen now.
     private(set) var frame = PixelBuffer(width: PageRenderer.width, height: PageRenderer.height, fill: .black)
     private(set) var status = L("Экран не отправляется на бар.")
-    private(set) var sending = false
+    /// A frame is on its way to the bar. Not observed: it flips on every frame.
+    @ObservationIgnored private(set) var sending = false
     private(set) var overlay: Overlay?
 
     /// Who draws the screen right now. One owner at a time, in this order of importance:
@@ -278,10 +279,10 @@ final class ScreenEngine {
         }
         if timerOwns {
             if holdsScreen { release() }
-            status = L("Идёт сессия BUSY — экран отдан таймеру бара.")
+            setStatus(L("Идёт сессия BUSY — экран отдан таймеру бара."))
             return
         }
-        guard !device.host.isEmpty else { status = L("BUSY Bar не найден."); return }
+        guard !device.host.isEmpty else { setStatus(L("BUSY Bar не найден.")); return }
         guard !sending, now >= retryAfter, new != lastSent || pendingLED != nil else { return }
         send(new)
     }
@@ -298,9 +299,9 @@ final class ScreenEngine {
                 try await client.drawFrame(buffer, app: DeviceModel.appName, priority: priority, led: led)
                 self?.lastSent = buffer
                 self?.holdsScreen = true
-                self?.status = self?.owner == .guest ? L("На экране бара — музыка.") : L("На экране бара.")
+                self?.setStatus(self?.owner == .guest ? L("На экране бара — музыка.") : L("На экране бара."))
             } catch {
-                self?.status = error.localizedDescription
+                self?.setStatus(error.localizedDescription)
                 self?.retryAfter = Date().addingTimeInterval(3)
                 self?.lastSent = nil
             }
@@ -308,12 +309,17 @@ final class ScreenEngine {
         }
     }
 
+    /// Changes the status line only when the text is new, so views that show it are not redrawn for nothing.
+    private func setStatus(_ text: String) {
+        if status != text { status = text }
+    }
+
     /// Gives the screen back to the bar.
     func release() {
         lastSent = nil
         guard holdsScreen || !Self.isUnderTest else { return }
         holdsScreen = false
-        status = L("Экран не отправляется на бар.")
+        setStatus(L("Экран не отправляется на бар."))
         let client = DeviceModel.shared.client
         Task { try? await client.clear(app: DeviceModel.appName) }
     }

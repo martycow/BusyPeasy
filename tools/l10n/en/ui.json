@@ -25,6 +25,7 @@
  "Число 0…100 как цвет: зелёный → красный": "A number 0…100 as a color: green → red",
  "Число 0…100 как цвет: красный → зелёный": "A number 0…100 as a color: red → green",
  "Что показать, когда значения нет": "What to show when there is no value",
+ "Эта страница сейчас на экране бара": "This page is on the bar's screen now",
  "Язык": "Language",
  "Язык интерфейса": "Interface language",
  "Язык сменится после перезапуска.": "The language changes after a restart.",

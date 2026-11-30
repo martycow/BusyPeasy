@@ -8,6 +8,7 @@ struct LayerInspector: View {
     @State private var pickingIcon = false
 
     var body: some View {
+        let _ = RenderCounter.hit("LayerInspector")
         VStack(alignment: .leading, spacing: 14) {
             Label(layer.kind.title, systemImage: EditorView.symbol(layer.kind)).font(.headline)
 

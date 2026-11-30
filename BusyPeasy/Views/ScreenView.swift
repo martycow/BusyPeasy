@@ -4,15 +4,17 @@ import SwiftUI
 struct ScreenView: View {
     private let engine = ScreenEngine.shared
     private let library = WidgetLibrary.shared
-    private let hub = DataHub.shared
     @State private var message = ""
     @State private var pickerSlot: Int?
+    /// The page whose settings are open. It does not follow the rotation: a page must not slip away while it is edited.
+    @State private var editingID: String?
 
     var body: some View {
         @Bindable var engine = engine
+        let _ = RenderCounter.hit("ScreenView")
         Screen(L("Экран"), subtitle: L("Страницы с виджетами: один на весь экран, два по половине или три по трети")) {
             VStack(spacing: 14) {
-                BarPreview(buffer: engine.frame, scale: 9)
+                LiveBarPreview(scale: 9)
                     .frame(maxWidth: .infinity)
                 HStack(spacing: 14) {
                     Toggle("Показывать на баре", isOn: $engine.enabled)
@@ -21,31 +23,18 @@ struct ScreenView: View {
                         .toggleStyle(.switch)
                     Spacer()
                     Button { engine.previous() } label: { Image(systemName: "chevron.left") }
-                    Text(engine.showingName).frame(minWidth: 120)
+                    ShowingName().frame(minWidth: 120)
                     Button { engine.next() } label: { Image(systemName: "chevron.right") }
                 }
-                Text(engine.status).font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                if engine.owner == .guest, engine.guestMode == .instead {
-                    HStack {
-                        Label("Сейчас экран занят музыкой. Страницы вернутся, когда музыка замолчит.", systemImage: "waveform")
-                        Spacer()
-                        Button("Вернуть страницы сейчас") { engine.dismissGuest() }
-                    }
-                    .font(.callout)
-                    .padding(10)
-                    .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                } else if engine.owner == .timer {
-                    Label("Идёт сессия BUSY: бар показывает свой таймер. Это можно отключить в настройках (⌘,).", systemImage: "timer")
-                        .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                }
+                ScreenStatus()
             }
             .padding(18)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             HStack(alignment: .top, spacing: 18) {
                 pagesList.frame(width: 300)
-                if engine.pages.indices.contains(engine.currentIndex) {
-                    pageEditor(index: engine.currentIndex)
+                if let index = editingIndex {
+                    pageEditor(index: index)
                 }
             }
 
@@ -59,8 +48,15 @@ struct ScreenView: View {
                 Text("Длинный текст прокручивается. Русские буквы работают.").font(.caption).foregroundStyle(.secondary)
             }
         }
-        // redraw previews when slow data arrives
-        .onChange(of: hub.revision) { _, _ in }
+        .onAppear {
+            if editingID == nil { editingID = engine.currentPage?.id ?? engine.pages.first?.id }
+        }
+    }
+
+    /// Index of the page being edited; the first page when that one is gone.
+    private var editingIndex: Int? {
+        if let i = engine.pages.firstIndex(where: { $0.id == editingID }) { return i }
+        return engine.pages.isEmpty ? nil : 0
     }
 
     private func sendMessage() {
@@ -77,18 +73,21 @@ struct ScreenView: View {
             VStack(spacing: 6) {
                 ForEach(Array(engine.pages.enumerated()), id: \.element.id) { index, page in
                     Button {
+                        // open its settings and show it on the bar
+                        editingID = page.id
                         engine.currentIndex = index
                     } label: {
                         HStack(spacing: 10) {
-                            PixelPreview(buffer: engine.render(page, time: 0).flattened(), scale: 1.5)
+                            PageThumb(page: page)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(page.name).lineLimit(1)
                                 Text(page.enabled ? "\(Int(page.duration)) с" : L("выключена")).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
+                            OnScreenDot(pageID: page.id)
                         }
                         .padding(6)
-                        .background(index == engine.currentIndex ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
+                        .background(index == editingIndex ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -112,6 +111,7 @@ struct ScreenView: View {
     private func addPage(_ layout: PageLayout) {
         let page = Page(name: String(localized: "Страница \(engine.pages.count + 1)"), layout: layout, slots: [])
         engine.pages.append(page)
+        editingID = page.id
         engine.currentIndex = engine.pages.count - 1
     }
 
@@ -153,7 +153,9 @@ struct ScreenView: View {
                 Spacer()
                 Button(role: .destructive) {
                     engine.pages.remove(at: index)
-                    engine.currentIndex = max(0, min(index, engine.pages.count - 1))
+                    let next = max(0, min(index, engine.pages.count - 1))
+                    editingID = engine.pages[next].id
+                    engine.currentIndex = next
                 } label: { Label("Удалить страницу", systemImage: "trash") }
                 .disabled(engine.pages.count <= 1)
             }
@@ -174,7 +176,7 @@ struct ScreenView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 if let widget, let instance {
-                    PixelPreview(buffer: WidgetRenderer.render(widget, size: size, ctx: hub.context(for: widget, params: instance.params), params: instance.params, time: 0).flattened(), scale: 4)
+                    WidgetThumb(widget: widget, size: size, params: instance.params, scale: 4, live: true)
                 } else {
                     PixelPreview(buffer: PixelBuffer(width: size.width, height: WidgetSize.height, fill: .black), scale: 4)
                 }
@@ -286,7 +288,7 @@ struct WidgetPicker: View {
                             ForEach(list.filter { $0.category == category }) { widget in
                                 Button { onPick(widget) } label: {
                                     HStack(spacing: 10) {
-                                        PixelPreview(buffer: WidgetRenderer.render(widget, size: size, ctx: hub.sampleContext, time: 0).flattened(), scale: 2.5)
+                                        WidgetThumb(widget: widget, size: size, scale: 2.5)
                                             .frame(width: 72 * 2.5, alignment: .leading)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(widget.name)

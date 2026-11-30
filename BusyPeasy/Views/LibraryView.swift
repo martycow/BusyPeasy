@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 struct LibraryView: View {
     private let library = WidgetLibrary.shared
     private let engine = ScreenEngine.shared
-    private let hub = DataHub.shared
     @State private var query = ""
     @State private var category = ""
     @State private var size: WidgetSize = .half
@@ -22,6 +21,7 @@ struct LibraryView: View {
     }
 
     var body: some View {
+        let _ = RenderCounter.hit("LibraryView")
         Screen(L("Виджеты"), subtitle: String(localized: "\(library.widgets.count) готовых и своих. Любой можно изменить или собрать новый.")) {
             Button { newWidget() } label: { Label("Новый виджет", systemImage: "plus") }.buttonStyle(.borderedProminent)
             Button { importing = true } label: { Label("Импорт", systemImage: "square.and.arrow.down") }
@@ -45,10 +45,9 @@ struct LibraryView: View {
             if list.isEmpty {
                 EmptyHint(symbol: "square.grid.2x2", title: L("Ничего не нашлось"), message: L("Измените поиск или соберите свой виджет."), actionTitle: L("Новый виджет"), action: newWidget)
             } else {
-                let ctx = hub.sampleContext
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250, maximum: 340), spacing: 14)], alignment: .leading, spacing: 14) {
                     ForEach(list) { widget in
-                        card(widget, ctx)
+                        card(widget)
                     }
                 }
             }
@@ -69,9 +68,9 @@ struct LibraryView: View {
                       defaultFilename: exporting?.name ?? "widget") { _ in exporting = nil }
     }
 
-    private func card(_ widget: WidgetDefinition, _ ctx: DataContext) -> some View {
+    private func card(_ widget: WidgetDefinition) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            PixelPreview(buffer: WidgetRenderer.render(widget, size: size, ctx: ctx, time: 0).flattened(), scale: 3.2)
+            WidgetThumb(widget: widget, size: size, scale: 3.2)
                 .frame(maxWidth: .infinity, minHeight: 16 * 3.2)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: widget.symbol ?? "square.dashed").foregroundStyle(.tint).frame(width: 18)

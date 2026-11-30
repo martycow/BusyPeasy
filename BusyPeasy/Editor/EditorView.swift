@@ -22,6 +22,7 @@ struct EditorView: View {
     }
 
     var body: some View {
+        let _ = RenderCounter.hit("EditorView")
         VStack(spacing: 0) {
             header
                 .onAppear {
@@ -234,7 +235,7 @@ struct EditorView: View {
             HStack(spacing: 14) {
                 ForEach(WidgetSize.allCases) { s in
                     VStack(spacing: 3) {
-                        PixelPreview(buffer: WidgetRenderer.render(widget, size: s, ctx: context, time: 0).flattened(), scale: 3)
+                        WidgetThumb(widget: widget, size: s, scale: 3, live: liveData)
                         Text(s.title).font(.caption2).foregroundStyle(.secondary)
                     }
                 }

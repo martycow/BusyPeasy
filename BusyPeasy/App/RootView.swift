@@ -54,17 +54,16 @@ final class AppState {
 
 struct RootView: View {
     @State private var app = AppState.shared
-    private let device = DeviceModel.shared
-    private let engine = ScreenEngine.shared
 
     var body: some View {
         @Bindable var app = app
+        let _ = RenderCounter.hit("RootView")
         NavigationSplitView {
             List(AppSection.allCases, selection: Binding(get: { app.section }, set: { if let s = $0 { app.section = s } })) { section in
                 Label(section.title, systemImage: section.symbol).tag(section)
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
-            .safeAreaInset(edge: .bottom) { sidebarFooter }
+            .safeAreaInset(edge: .bottom) { SidebarFooter() }
         } detail: {
             Group {
                 switch app.section {
@@ -88,24 +87,6 @@ struct RootView: View {
         .onAppear {
             AIModule.openInEditor = { widget in AppState.shared.edit(widget) }
         }
-    }
-
-    /// The live picture of the bar and its connection state, always in view.
-    private var sidebarFooter: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            PixelPreview(buffer: engine.frame, scale: 2.5)
-                .frame(maxWidth: .infinity)
-            HStack(spacing: 6) {
-                Circle().fill(device.reachable == true ? .green : (device.reachable == nil ? .gray : .red)).frame(width: 7, height: 7)
-                Text(device.reachable == true ? device.name : (device.reachable == nil ? L("Ищу BUSY Bar…") : L("BUSY Bar не отвечает")))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Spacer()
-                if device.reachable == true {
-                    Text("\(device.status.battery)%").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .padding(12)
     }
 }
 

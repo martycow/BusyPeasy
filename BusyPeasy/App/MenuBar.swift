@@ -22,14 +22,14 @@ struct MenuBarPanel: View {
     var body: some View {
         @Bindable var engine = engine
         VStack(alignment: .leading, spacing: 12) {
-            BarPreview(buffer: engine.frame, scale: 4)
+            LiveBarPreview(scale: 4)
                 .frame(maxWidth: .infinity)
 
             HStack {
                 Toggle("На баре", isOn: $engine.enabled).toggleStyle(.switch).controlSize(.small)
                 Spacer()
                 Button { engine.previous() } label: { Image(systemName: "chevron.left") }.buttonStyle(.borderless)
-                Text(engine.showingName).font(.callout).lineLimit(1).frame(maxWidth: 130)
+                ShowingName().font(.callout).frame(maxWidth: 130)
                 Button { engine.next() } label: { Image(systemName: "chevron.right") }.buttonStyle(.borderless)
             }
 

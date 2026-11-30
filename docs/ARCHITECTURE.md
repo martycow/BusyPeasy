@@ -164,6 +164,13 @@ for groups, `PixelPreview(buffer:scale:)` and `BarPreview(buffer:scale:)` for LE
 `HexColorPicker`. Standard SwiftUI controls, system colors, SF Symbols; glass (`.glassEffect()`, `.buttonStyle(.glass)`)
 only for floating controls. `@Observable` models, no `ObservableObject`.
 
+Fast-changing state must be read only in small leaf views (`Views/LivePreviews.swift`: `LiveBarPreview`, `WidgetThumb`,
+`PageThumb`, `ScreenStatus`, `SidebarFooter`). A screen that reads `ScreenEngine.shared.frame` or live data values in
+its own `body` is rebuilt on every frame of an animation, and macOS closes an open menu or pop-up list when its view
+is rebuilt. Models write an observed property only when the value really changed, for the same reason.
+Check: `BUSYPEASY_COUNT_RENDERS=1 ./build.sh shots screen widgets editor lights` prints how many times each screen was
+rebuilt during five seconds of animation; it must say "none".
+
 Interface text: Russian, sentence case, plain words; say what a control does; errors say what happened and what to do.
 
 ## Languages

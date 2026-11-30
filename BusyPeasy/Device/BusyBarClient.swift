@@ -17,7 +17,7 @@ nonisolated struct BusyBarClient: Sendable {
 
     // MARK: Info
 
-    struct Status: Sendable {
+    struct Status: Sendable, Equatable {
         var firmware = ""
         var api = ""
         var battery = 0

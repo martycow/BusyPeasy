@@ -85,7 +85,7 @@ cmd_shots() {
   local app="$DD/Build/Products/Debug/$APP_NAME.app/Contents/MacOS/$APP_NAME"
   [ -x "$app" ] || cmd_build
   caffeinate -u -t 3 &
-  BUSYPEASY_NO_SEND=1 tmo 90 "$app" --shots "$out" "$@" "${LANGARGS[@]}" 2>/dev/null | grep -E "saved|no window" || true
+  BUSYPEASY_NO_SEND=1 tmo 180 "$app" --shots "$out" "$@" "${LANGARGS[@]}" 2>/dev/null | grep -E "saved|no window|renders in" || true
 }
 
 case "${1:-}" in
