@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Pictures and widgets made by language models. See docs/ARCHITECTURE.md, "AI".
 enum AIModule {
@@ -9,12 +9,5 @@ enum AIModule {
     }
 
     static func start() {
-    }
-}
-
-/// The AI part of the Settings window (keys, addresses, models).
-struct AISettingsView: View {
-    var body: some View {
-        Form { Text("Раздел в работе") }
     }
 }

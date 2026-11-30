@@ -150,6 +150,9 @@ final class AISettings {
         }
     }
 
+    /// Forgets the last check's answer (the key, the address or the list changed since).
+    func clearCheck(_ id: AIProviderID) { checks[id] = nil }
+
     /// One cheap call (the model list) that proves the key or the server works, and says so in plain words.
     func check(_ id: AIProviderID) async {
         guard !checking.contains(id) else { return }
