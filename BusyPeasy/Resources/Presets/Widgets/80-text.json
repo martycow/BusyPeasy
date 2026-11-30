@@ -1,0 +1,115 @@
+[
+  {"id": "text.static", "name": "Свой текст", "category": "Текст и статусы", "summary": "Любая надпись. Длинная надпись побежит строкой.", "symbol": "textformat", "refresh": 0.1,
+   "params": [{"key": "text", "label": "Текст", "value": "Привет!"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{param.text}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 5, "text": "{{param.text}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 4, "text": "{{param.text}}", "font": "normal", "color": "{{param.color}}", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "text.big", "name": "Крупный текст", "category": "Текст и статусы", "summary": "Надпись самым большим шрифтом.", "symbol": "textformat.size.larger", "refresh": 0.1,
+   "params": [{"key": "text", "label": "Текст", "value": "BUSY"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFD60A"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 4, "text": "{{param.text}}", "font": "normal", "color": "{{param.color}}", "align": "center", "w": 24, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 3, "text": "{{param.text}}", "font": "huge", "color": "{{param.color}}", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 3, "text": "{{param.text}}", "font": "huge", "color": "{{param.color}}", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "text.scroll", "name": "Бегущая строка", "category": "Текст и статусы", "summary": "Длинный текст бежит справа налево между двумя цветными линиями.", "symbol": "arrow.left.to.line", "refresh": 0.1,
+   "params": [{"key": "text", "label": "Текст", "value": "Добро пожаловать! Заходите, не стесняйтесь."}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет линий", "kind": "color", "value": "#FF9500"}],
+   "layouts": {
+     "third": [{"kind": "rect", "x": 0, "y": 0, "w": 24, "h": 1, "color": "{{param.accent}}"}, {"kind": "text", "x": 0, "y": 5, "text": "{{param.text}}", "font": "small", "color": "{{param.color}}", "w": 25, "scroll": true}, {"kind": "rect", "x": 0, "y": 15, "w": 24, "h": 1, "color": "{{param.accent}}"}],
+     "half": [{"kind": "rect", "x": 0, "y": 0, "w": 36, "h": 1, "color": "{{param.accent}}"}, {"kind": "text", "x": 0, "y": 4, "text": "{{param.text}}", "font": "normal", "color": "{{param.color}}", "w": 36, "scroll": true}, {"kind": "rect", "x": 0, "y": 15, "w": 36, "h": 1, "color": "{{param.accent}}"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 1, "color": "{{param.accent}}"}, {"kind": "text", "x": 0, "y": 4, "text": "{{param.text}}", "font": "normal", "color": "{{param.color}}", "w": 72, "scroll": true}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "{{param.accent}}"}]
+   }},
+  {"id": "text.two", "name": "Две строки", "category": "Текст и статусы", "summary": "Две короткие надписи друг под другом, у каждой свой цвет.", "symbol": "text.alignleft", "refresh": 0.1,
+   "params": [{"key": "line1", "label": "Первая строка", "value": "Марти"}, {"key": "line2", "label": "Вторая строка", "value": "дома"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "color2", "label": "Цвет второй строки", "kind": "color", "value": "#8E8E93"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 1, "text": "{{param.line1}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 25, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.line2}}", "font": "small", "color": "{{param.color2}}", "align": "center", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 1, "text": "{{param.line1}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 36, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.line2}}", "font": "small", "color": "{{param.color2}}", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 1, "text": "{{param.line1}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 72, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.line2}}", "font": "small", "color": "{{param.color2}}", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "status.onair", "name": "В эфире", "category": "Текст и статусы", "summary": "Красная табличка ON AIR с мигающей точкой — для звонков и записи.", "symbol": "dot.radiowaves.left.and.right", "refresh": 0.5,
+   "layouts": {
+     "third": [{"kind": "rect", "x": 0, "y": 0, "w": 24, "h": 16, "color": "#FF3B30", "radius": 3}, {"kind": "text", "x": 12, "y": 1, "text": "ON", "font": "small", "color": "#FFFFFF", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "AIR", "font": "small", "color": "#FFFFFF", "align": "center"}],
+     "half": [{"kind": "rect", "x": 0, "y": 0, "w": 36, "h": 16, "color": "#FF3B30", "radius": 3}, {"kind": "text", "x": 18, "y": 5, "text": "ON AIR", "font": "small", "color": "#FFFFFF", "align": "center"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 16, "color": "#FF3B30", "radius": 3}, {"kind": "rect", "x": 6, "y": 6, "w": 4, "h": 4, "color": "#FFFFFF", "radius": 2, "blink": true}, {"kind": "text", "x": 38, "y": 4, "text": "ON AIR", "font": "normal", "color": "#FFFFFF", "align": "center"}]
+   }},
+  {"id": "status.dnd", "name": "Не беспокоить", "category": "Текст и статусы", "summary": "Просьба не отвлекать.", "symbol": "moon.fill", "refresh": 5,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "noentry"}, {"kind": "text", "x": 12, "y": 9, "text": "ТИХО", "font": "small", "color": "#FF3B30", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 1, "text": "НЕ", "font": "small", "color": "#FF3B30", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "МЕШАТЬ", "font": "small", "color": "#FF3B30", "align": "center"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 2, "color": "#FF3B30"}, {"kind": "text", "x": 36, "y": 5, "text": "НЕ БЕСПОКОИТЬ", "font": "small", "color": "#FFFFFF", "align": "center"}, {"kind": "rect", "x": 0, "y": 14, "w": 72, "h": 2, "color": "#FF3B30"}]
+   }},
+  {"id": "status.brb", "name": "Скоро вернусь", "category": "Текст и статусы", "summary": "Табличка «отошёл» с вашей припиской, например во сколько вернётесь.", "symbol": "figure.walk.departure", "refresh": 0.1,
+   "params": [{"key": "note", "label": "Приписка", "value": "буду в 15:00"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "coffee"}, {"kind": "text", "x": 12, "y": 9, "text": "BRB", "font": "small", "color": "#FFD60A", "align": "center"}],
+     "half": [{"kind": "icon", "x": 14, "y": 0, "icon": "coffee"}, {"kind": "text", "x": 18, "y": 9, "text": "ВЕРНУСЬ", "font": "small", "color": "#FFD60A", "align": "center"}],
+     "full": [{"kind": "text", "x": 36, "y": 1, "text": "Скоро вернусь", "font": "small", "color": "#FFD60A", "align": "center"}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.note}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "status.name", "name": "Табличка с именем", "category": "Текст и статусы", "summary": "Имя и подпись под ним: должность, команда, что угодно.", "symbol": "person.text.rectangle", "refresh": 0.1,
+   "params": [{"key": "name", "label": "Имя", "value": "Марти"}, {"key": "role", "label": "Подпись", "value": "разработчик"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#32C8FF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{param.name}}", "font": "small", "color": "{{param.color}}", "align": "center", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 0, "text": "{{param.name}}", "font": "normal", "color": "{{param.color}}", "align": "center", "w": 36, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.role}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 0, "text": "{{param.name}}", "font": "normal", "color": "{{param.color}}", "align": "center", "w": 72, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.role}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "status.free", "name": "Свободен, заходите", "category": "Текст и статусы", "summary": "Зелёная табличка: можно подойти и отвлечь.", "symbol": "door.left.hand.open", "refresh": 5,
+   "layouts": {
+     "third": [{"kind": "rect", "x": 0, "y": 0, "w": 24, "h": 16, "color": "#34C759", "radius": 3}, {"kind": "text", "x": 12, "y": 3, "text": "OK", "font": "large", "color": "#000000", "align": "center"}],
+     "half": [{"kind": "rect", "x": 0, "y": 0, "w": 36, "h": 16, "color": "#34C759", "radius": 3}, {"kind": "text", "x": 18, "y": 5, "text": "ЗАХОДИ", "font": "small", "color": "#000000", "align": "center"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 16, "color": "#34C759", "radius": 3}, {"kind": "text", "x": 36, "y": 4, "text": "ЗАХОДИТЕ", "font": "normal", "color": "#000000", "align": "center"}]
+   }},
+  {"id": "status.meeting", "name": "На встрече", "category": "Текст и статусы", "summary": "Табличка «на встрече» — поставьте её вручную перед звонком.", "symbol": "person.2", "refresh": 5,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "chat", "color": "#FF9500"}, {"kind": "text", "x": 12, "y": 10, "text": "ЗАНЯТ", "font": "tiny", "color": "#FF9500", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 1, "text": "НА", "font": "small", "color": "#FF9500", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "ВСТРЕЧЕ", "font": "small", "color": "#FF9500", "align": "center"}],
+     "full": [{"kind": "icon", "x": 2, "y": 5, "icon": "chat", "color": "#FF9500"}, {"kind": "text", "x": 12, "y": 4, "text": "НА ВСТРЕЧЕ", "font": "normal", "color": "#FF9500"}]
+   }},
+  {"id": "status.lunch", "name": "Обед", "category": "Текст и статусы", "summary": "Табличка «обед» и время, до которого вас не будет.", "symbol": "fork.knife", "refresh": 5,
+   "params": [{"key": "until", "label": "До скольки (чч:мм)", "value": "14:00"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "coffee"}, {"kind": "text", "x": 12, "y": 9, "text": "ОБЕД", "font": "small", "color": "#FFD60A", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "coffee"}, {"kind": "text", "x": 35, "y": 5, "text": "ОБЕД", "font": "small", "color": "#FFD60A", "align": "right"}],
+     "full": [{"kind": "icon", "x": 3, "y": 4, "icon": "coffee"}, {"kind": "text", "x": 15, "y": 3, "text": "ОБЕД", "font": "large", "color": "#FFD60A"}, {"kind": "text", "x": 71, "y": 5, "text": "{{param.until|trunc:5}}", "font": "small", "color": "#8E8E93", "align": "right"}]
+   }},
+  {"id": "status.focus", "name": "В фокусе", "category": "Текст и статусы", "summary": "Табличка «работаю сосредоточенно».", "symbol": "scope", "refresh": 5,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 4, "icon": "focus", "color": "#BF5AF2"}],
+     "half": [{"kind": "icon", "x": 14, "y": 0, "icon": "focus", "color": "#BF5AF2"}, {"kind": "text", "x": 18, "y": 9, "text": "ФОКУС", "font": "small", "color": "#BF5AF2", "align": "center"}],
+     "full": [{"kind": "icon", "x": 3, "y": 4, "icon": "focus", "color": "#BF5AF2"}, {"kind": "text", "x": 14, "y": 4, "text": "В ФОКУСЕ", "font": "normal", "color": "#BF5AF2"}]
+   }},
+  {"id": "status.auto", "name": "Автостатус", "category": "Текст и статусы", "summary": "Сам выбирает надпись: в эфире (занят микрофон или камера), встреча по календарю, отошёл или на месте.", "symbol": "wand.and.stars", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "rect", "x": 6, "y": 2, "w": 12, "h": 12, "color": "#FF3B30", "radius": 6, "visibleIf": "{{mac.onAir}} == 1"}, {"kind": "rect", "x": 6, "y": 2, "w": 12, "h": 12, "color": "#FF9500", "radius": 6, "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 1"}, {"kind": "rect", "x": 6, "y": 2, "w": 12, "h": 12, "color": "#8E8E93", "radius": 6, "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 1"}, {"kind": "rect", "x": 6, "y": 2, "w": 12, "h": 12, "color": "#34C759", "radius": 6, "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 0"}],
+     "half": [{"kind": "text", "x": 18, "y": 5, "text": "В ЭФИРЕ", "font": "small", "color": "#FF3B30", "align": "center", "visibleIf": "{{mac.onAir}} == 1"}, {"kind": "text", "x": 18, "y": 5, "text": "ВСТРЕЧА", "font": "small", "color": "#FF9500", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 1"}, {"kind": "text", "x": 18, "y": 5, "text": "ОТОШЁЛ", "font": "small", "color": "#8E8E93", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 1"}, {"kind": "text", "x": 18, "y": 5, "text": "Я ТУТ", "font": "small", "color": "#34C759", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 0"}],
+     "full": [{"kind": "text", "x": 36, "y": 4, "text": "В ЭФИРЕ", "font": "normal", "color": "#FF3B30", "align": "center", "visibleIf": "{{mac.onAir}} == 1"}, {"kind": "text", "x": 36, "y": 4, "text": "ВСТРЕЧА", "font": "normal", "color": "#FF9500", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 1"}, {"kind": "text", "x": 36, "y": 4, "text": "ОТОШЁЛ", "font": "normal", "color": "#8E8E93", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 1"}, {"kind": "text", "x": 36, "y": 4, "text": "НА МЕСТЕ", "font": "normal", "color": "#34C759", "align": "center", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 0"}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "#FF3B30", "visibleIf": "{{mac.onAir}} == 1"}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "#FF9500", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 1"}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "#8E8E93", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 1"}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "#34C759", "visibleIf": "{{mac.onAir}} == 0 && {{cal.now}} == 0 && {{mac.away}} == 0"}]
+   }},
+  {"id": "text.greeting", "name": "Приветствие", "category": "Текст и статусы", "summary": "«Доброе утро», «Добрый день» или «Добрый вечер» по времени суток — и ваше имя.", "symbol": "hand.wave", "refresh": 30,
+   "params": [{"key": "name", "label": "Имя", "value": "Марти"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Второй цвет", "kind": "color", "value": "#FF9500"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 4, "icon": "sunrise", "visibleIf": "{{time.partOfDay}} == утро"}, {"kind": "icon", "x": 8, "y": 4, "icon": "sun", "visibleIf": "{{time.partOfDay}} == день"}, {"kind": "icon", "x": 8, "y": 4, "icon": "sunset", "visibleIf": "{{time.partOfDay}} == вечер"}, {"kind": "icon", "x": 8, "y": 4, "icon": "moon", "visibleIf": "{{time.partOfDay}} == ночь"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "Доброе", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == утро"}, {"kind": "text", "x": 18, "y": 9, "text": "утро", "font": "small", "color": "{{param.accent}}", "align": "center", "visibleIf": "{{time.partOfDay}} == утро"}, {"kind": "text", "x": 18, "y": 0, "text": "Добрый", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == день"}, {"kind": "text", "x": 18, "y": 9, "text": "день", "font": "small", "color": "{{param.accent}}", "align": "center", "visibleIf": "{{time.partOfDay}} == день"}, {"kind": "text", "x": 18, "y": 0, "text": "Добрый", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == вечер"}, {"kind": "text", "x": 18, "y": 9, "text": "вечер", "font": "small", "color": "{{param.accent}}", "align": "center", "visibleIf": "{{time.partOfDay}} == вечер"}, {"kind": "text", "x": 18, "y": 0, "text": "Доброй", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == ночь"}, {"kind": "text", "x": 18, "y": 9, "text": "ночи", "font": "small", "color": "{{param.accent}}", "align": "center", "visibleIf": "{{time.partOfDay}} == ночь"}],
+     "full": [{"kind": "text", "x": 36, "y": 0, "text": "Доброе утро", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == утро"}, {"kind": "text", "x": 36, "y": 0, "text": "Добрый день", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == день"}, {"kind": "text", "x": 36, "y": 0, "text": "Добрый вечер", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == вечер"}, {"kind": "text", "x": 36, "y": 0, "text": "Доброй ночи", "font": "normal", "color": "{{param.color}}", "align": "center", "visibleIf": "{{time.partOfDay}} == ночь"}, {"kind": "text", "x": 0, "y": 9, "text": "{{param.name}}", "font": "small", "color": "{{param.accent}}", "align": "center", "w": 72, "scroll": true}]
+   }},
+  {"id": "quote.daily", "name": "Цитата", "category": "Текст и статусы", "summary": "Короткие цитаты и пословицы, которые сменяют друг друга.", "symbol": "quote.bubble", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Менять каждые, секунд", "kind": "number", "value": "60"}, {"key": "lang", "label": "Язык", "kind": "choice", "value": "", "options": ["", "ru", "en"]}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{quote.full}}", "font": "small", "color": "{{param.color}}", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{quote.full}}", "font": "normal", "color": "{{param.color}}", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 0, "text": "{{quote.text}}", "font": "normal", "color": "{{param.color}}", "w": 72, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{quote.author}}", "font": "small", "color": "#8E8E93", "align": "right", "w": 72, "scroll": true}]
+   }},
+  {"id": "quote.tip", "name": "Напоминание о себе", "category": "Текст и статусы", "summary": "Добрые напоминания: выпить воды, размяться, отдохнуть глазами.", "symbol": "drop", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Менять каждые, секунд", "kind": "number", "value": "300"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 9, "y": 0, "icon": "drop"}, {"kind": "text", "x": 0, "y": 9, "text": "{{quote.tip}}", "font": "small", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{quote.tip}}", "font": "normal", "color": "#32C8FF", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "drop"}, {"kind": "text", "x": 10, "y": 4, "text": "{{quote.tip}}", "font": "normal", "color": "#32C8FF", "w": 62, "scroll": true}]
+   }},
+  {"id": "quote.cheer", "name": "Доброе слово", "category": "Текст и статусы", "summary": "Короткая поддержка, которая меняется время от времени.", "symbol": "heart", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Менять каждые, секунд", "kind": "number", "value": "300"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "heart"}, {"kind": "text", "x": 0, "y": 9, "text": "{{quote.cheer}}", "font": "small", "color": "#FF375F", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{quote.cheer}}", "font": "normal", "color": "#FF375F", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "heart"}, {"kind": "text", "x": 10, "y": 4, "text": "{{quote.cheer}}", "font": "normal", "color": "#FF375F", "w": 62, "scroll": true}]
+   }}
+]
