@@ -1,0 +1,26 @@
+[
+  {"id": "lights.status", "name": "Лампы", "category": "Свет", "summary": "Сколько ламп сейчас горит из всех.", "symbol": "lightbulb", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 8, "y": 0, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "text", "x": 12, "y": 9, "text": "{{lights.on}}/{{lights.total}}", "font": "small", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 1, "y": 4, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "text", "x": 35, "y": 5, "text": "{{lights.on}}/{{lights.total}}", "font": "small", "align": "right"}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 2, "y": 4, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "text", "x": 12, "y": 3, "text": "{{lights.on}}/{{lights.total}}", "font": "large"}, {"kind": "text", "x": 71, "y": 6, "text": "горят", "font": "small", "color": "#8E8E93", "align": "right", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "text", "x": 71, "y": 6, "text": "темно", "font": "small", "color": "#8E8E93", "align": "right", "visibleIf": "{{lights.anyOn}} == 0"}]
+   }},
+  {"id": "lights.color", "name": "Цвет света", "category": "Свет", "summary": "Каким цветом сейчас светят лампы и насколько ярко.", "symbol": "paintpalette", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "rect", "x": 2, "y": 1, "w": 20, "h": 8, "color": "{{lights.color}}", "radius": 2}, {"kind": "bar", "x": 2, "y": 11, "w": 20, "h": 3, "value": "{{lights.brightness}}", "color": "{{lights.color}}"}],
+     "half": [{"kind": "rect", "x": 1, "y": 2, "w": 12, "h": 12, "color": "{{lights.color}}", "radius": 3}, {"kind": "text", "x": 35, "y": 5, "text": "{{lights.brightness}}%", "font": "small", "align": "right"}],
+     "full": [{"kind": "rect", "x": 1, "y": 2, "w": 24, "h": 12, "color": "{{lights.color}}", "radius": 3}, {"kind": "text", "x": 71, "y": 3, "text": "{{lights.brightness}}%", "font": "large", "align": "right"}]
+   }},
+  {"id": "lights.brightness", "name": "Яркость света", "category": "Свет", "summary": "Средняя яркость включённых ламп.", "symbol": "sun.max", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 8, "y": 0, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "bar", "x": 2, "y": 10, "w": 20, "h": 4, "value": "{{lights.brightness}}", "color": "{{lights.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 1, "y": 0, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "text", "x": 35, "y": 1, "text": "{{lights.brightness}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{lights.brightness}}", "color": "{{lights.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "bulb", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 1, "y": 0, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}, {"kind": "text", "x": 10, "y": 1, "text": "Яркость", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{lights.brightness}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{lights.brightness}}", "color": "{{lights.color}}"}]
+   }},
+  {"id": "lights.glow", "name": "Отблеск ламп", "category": "Свет", "summary": "Экран светится цветом ваших ламп — просто украшение.", "symbol": "light.max", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "rect", "x": 0, "y": 0, "w": 24, "h": 16, "color": "{{lights.color}}", "style": "gradient_v", "color2": "#000000", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 8, "y": 4, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}],
+     "half": [{"kind": "rect", "x": 0, "y": 0, "w": 36, "h": 16, "color": "{{lights.color}}", "style": "gradient_v", "color2": "#000000", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 14, "y": 4, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 16, "color": "{{lights.color}}", "style": "gradient_v", "color2": "#000000", "visibleIf": "{{lights.anyOn}} == 1"}, {"kind": "icon", "x": 32, "y": 4, "icon": "bulb-off", "visibleIf": "{{lights.anyOn}} == 0"}]
+   }}
+]

@@ -1,0 +1,60 @@
+[
+  {"id": "crypto.price", "name": "Криптовалюта", "category": "Финансы", "summary": "Цена монеты и изменение за сутки. Сообщит о скачке на 5 %.", "symbol": "bitcoinsign.circle", "refresh": 30,
+   "params": [{"key": "coin", "label": "Монета (bitcoin, ethereum, BTC…)", "value": "bitcoin"}, {"key": "currency", "label": "Валюта цены", "value": "usd"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{crypto.short}}", "font": "tiny", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{crypto.changeText}}", "font": "tiny", "color": "{{crypto.color}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{crypto.short}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{crypto.changeText}}", "font": "small", "color": "{{crypto.color}}", "align": "center"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "{{crypto.coinIcon}}"}, {"kind": "text", "x": 10, "y": 1, "text": "{{crypto.symbol}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 10, "y": 9, "text": "{{crypto.changeText}}", "font": "small", "color": "{{crypto.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{crypto.short}}", "font": "bold", "align": "right"}]
+   },
+   "alerts": [{"when": "{{crypto.change}} >= 5", "sound": "coin", "led": "#34C759", "cooldown": 3600}, {"when": "{{crypto.change}} <= -5", "sound": "fail", "led": "#FF3B30", "cooldown": 3600}]},
+  {"id": "crypto.eth", "name": "Ethereum", "category": "Финансы", "summary": "Цена Ethereum и изменение за сутки.", "symbol": "bitcoinsign.circle", "refresh": 30,
+   "params": [{"key": "coin", "label": "Монета (bitcoin, ethereum, BTC…)", "value": "ethereum"}, {"key": "currency", "label": "Валюта цены", "value": "usd"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{crypto.short}}", "font": "tiny", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{crypto.changeText}}", "font": "tiny", "color": "{{crypto.color}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{crypto.short}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{crypto.changeText}}", "font": "small", "color": "{{crypto.color}}", "align": "center"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "{{crypto.coinIcon}}"}, {"kind": "text", "x": 10, "y": 1, "text": "{{crypto.symbol}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 10, "y": 9, "text": "{{crypto.changeText}}", "font": "small", "color": "{{crypto.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{crypto.short}}", "font": "bold", "align": "right"}]
+   },
+   "alerts": [{"when": "{{crypto.change}} >= 5", "sound": "coin", "led": "#34C759", "cooldown": 3600}, {"when": "{{crypto.change}} <= -5", "sound": "fail", "led": "#FF3B30", "cooldown": 3600}]},
+  {"id": "crypto.chart", "name": "Криптовалюта: график", "category": "Финансы", "summary": "Цена монеты и график за последние три дня.", "symbol": "chart.line.uptrend.xyaxis", "refresh": 30,
+   "params": [{"key": "coin", "label": "Монета (bitcoin, ethereum, BTC…)", "value": "bitcoin"}, {"key": "currency", "label": "Валюта цены", "value": "usd"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{crypto.short}}", "font": "tiny", "align": "center"}, {"kind": "spark", "x": 0, "y": 7, "w": 24, "h": 9, "series": "crypto.price.history", "color": "{{crypto.color}}", "style": "area"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{crypto.short}}", "font": "small", "align": "center"}, {"kind": "spark", "x": 0, "y": 8, "w": 36, "h": 8, "series": "crypto.price.history", "color": "{{crypto.color}}", "style": "area"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{crypto.symbol}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 1, "y": 9, "text": "{{crypto.short}}", "font": "small"}, {"kind": "spark", "x": 28, "y": 1, "w": 44, "h": 14, "series": "crypto.price.history", "color": "{{crypto.color}}", "style": "area"}]
+   }},
+  {"id": "crypto.range", "name": "Криптовалюта: размах дня", "category": "Финансы", "summary": "Где сейчас цена между минимумом и максимумом за сутки.", "symbol": "arrow.left.and.right", "refresh": 30,
+   "params": [{"key": "coin", "label": "Монета (bitcoin, ethereum, BTC…)", "value": "bitcoin"}, {"key": "currency", "label": "Валюта цены", "value": "usd"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{crypto.short}}", "font": "tiny", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{crypto.range}}", "color": "{{crypto.color}}"}],
+     "half": [{"kind": "text", "x": 0, "y": 1, "text": "{{crypto.symbol}}", "font": "tiny", "color": "#8E8E93"}, {"kind": "text", "x": 36, "y": 1, "text": "{{crypto.short}}", "font": "tiny", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{crypto.range}}", "color": "{{crypto.color}}"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{crypto.symbol}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{crypto.short}}", "font": "small", "align": "right"}, {"kind": "text", "x": 0, "y": 10, "text": "{{crypto.low}}", "font": "tiny", "color": "#8E8E93"}, {"kind": "bar", "x": 26, "y": 10, "w": 20, "h": 4, "value": "{{crypto.range}}", "color": "{{crypto.color}}"}, {"kind": "text", "x": 72, "y": 10, "text": "{{crypto.high}}", "font": "tiny", "color": "#8E8E93", "align": "right"}]
+   }},
+  {"id": "fx.rate", "name": "Курс доллара", "category": "Финансы", "summary": "Сколько стоит доллар и как курс изменился за день. Валюты можно поменять.", "symbol": "dollarsign.arrow.circlepath", "refresh": 60,
+   "params": [{"key": "from", "label": "Какую валюту считаем", "value": "USD"}, {"key": "to", "label": "В какой валюте цена", "value": "RUB"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{fx.from}}", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{fx.short}}", "font": "tiny", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{fx.short}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 18, "y": 10, "text": "{{fx.from}}/{{fx.to}}", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{fx.pair}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 1, "y": 9, "text": "{{fx.changeText}}", "font": "small", "color": "{{fx.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{fx.short}}", "font": "bold", "align": "right"}]
+   }},
+  {"id": "fx.eur", "name": "Курс евро", "category": "Финансы", "summary": "Сколько стоит евро и как курс изменился за день.", "symbol": "dollarsign.arrow.circlepath", "refresh": 60,
+   "params": [{"key": "from", "label": "Какую валюту считаем", "value": "EUR"}, {"key": "to", "label": "В какой валюте цена", "value": "RUB"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{fx.from}}", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{fx.short}}", "font": "tiny", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{fx.short}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 18, "y": 10, "text": "{{fx.from}}/{{fx.to}}", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{fx.pair}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 1, "y": 9, "text": "{{fx.changeText}}", "font": "small", "color": "{{fx.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{fx.short}}", "font": "bold", "align": "right"}]
+   }},
+  {"id": "stock.quote", "name": "Акция", "category": "Финансы", "summary": "Цена акции и изменение за день. Данные могут отставать на 15 минут.", "symbol": "chart.bar.xaxis", "refresh": 60,
+   "params": [{"key": "symbol", "label": "Тикер (AAPL, MSFT, SBER.ME…)", "value": "AAPL"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{stock.symbol|trunc:4}}", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{stock.short}}", "font": "tiny", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{stock.short}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{stock.changeText}}", "font": "small", "color": "{{stock.color}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{stock.symbol}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 1, "y": 9, "text": "{{stock.changeText}}", "font": "small", "color": "{{stock.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{stock.short}}", "font": "bold", "align": "right"}]
+   }},
+  {"id": "stock.chart", "name": "Акция: график", "category": "Финансы", "summary": "Цена акции и её график за торговый день.", "symbol": "chart.xyaxis.line", "refresh": 60,
+   "params": [{"key": "symbol", "label": "Тикер (AAPL, MSFT, SBER.ME…)", "value": "AAPL"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{stock.short}}", "font": "tiny", "align": "center"}, {"kind": "spark", "x": 0, "y": 7, "w": 24, "h": 9, "series": "stock.price.history", "color": "{{stock.color}}", "style": "area"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{stock.short}}", "font": "small", "align": "center"}, {"kind": "spark", "x": 0, "y": 8, "w": 36, "h": 8, "series": "stock.price.history", "color": "{{stock.color}}", "style": "area"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{stock.symbol}}", "font": "small", "color": "#8E8E93", "w": 35}, {"kind": "text", "x": 1, "y": 9, "text": "{{stock.short}}", "font": "small"}, {"kind": "spark", "x": 37, "y": 1, "w": 35, "h": 14, "series": "stock.price.history", "color": "{{stock.color}}", "style": "area"}]
+   }}
+]
