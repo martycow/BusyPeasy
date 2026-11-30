@@ -194,6 +194,34 @@ struct CoreTests {
         #expect(TemplateSuggestions.unknown(in: "{{sys.cpu}} {{sys.nope|int}} {{param.color}} {{param.x}}", known: ["sys.cpu"], params: ["color"]) == ["sys.nope", "param.x"])
     }
 
+    @Test func conditionsDoArithmetic() {
+        var ctx = DataContext()
+        ctx.numbers["time.ss"] = 7; ctx.values["time.ss"] = "07"
+        ctx.set("a.used", 30)
+        ctx.set("a.total", 120)
+        ctx.set("a.date", "2026-01-01")
+        ctx.set("a.word", "bug-free")
+        #expect(!Template.condition("{{time.ss}} % 2 == 0", ctx))
+        #expect(Template.condition("{{time.ss}} % 2 == 1", ctx))
+        #expect(Template.condition("{{time.ss}} % 5 < 3", ctx))
+        #expect(Template.condition("{{a.used}} / {{a.total}} * 100 == 25", ctx))
+        #expect(Template.condition("({{a.used}} + 10) * 2 >= 80 && {{time.ss}} - 7 == 0", ctx))
+        #expect(Template.condition("{{a.used}} > {{a.total}} / 5", ctx))
+        // text that only looks a bit like arithmetic stays text
+        #expect(Template.condition("{{a.date}} == 2026-01-01", ctx) && !Template.condition("{{a.date}} == 2024", ctx))
+        #expect(Template.condition("{{a.word}} == bug-free", ctx))
+        // broken arithmetic and division by zero are simply false, not a crash
+        #expect(!Template.condition("{{time.ss}} % 0 == 0", ctx))
+        #expect(!Template.condition("{{time.ss}} % == 0", ctx))
+        #expect(Template.arithmetic("2 + 3 * 4") == 14 && Template.arithmetic("(2 + 3) * 4") == 20 && Template.arithmetic("-3 + 10 % 4") == -1)
+        #expect(Template.arithmetic("7 apples") == nil && Template.arithmetic("") == nil)
+        // a bar's value can be computed
+        #expect(Template.number("{{a.used}} / {{a.total}} * 100", ctx) == 25)
+        // arithmetic inside a text goes through filters
+        #expect(Template.render("{{time.ss|mod:2}} {{a.used|add:5}} {{a.total|div:8}} {{a.used|mul:2|sub:1}}", ctx) == "1 35 15 59")
+        #expect(Template.render("{{a.used|div:0}}", ctx) == "30")
+    }
+
     @Test func melodyMakesSamples() {
         let data = SoundLibrary.synthesize("C5:100 -:50 E5:100")
         #expect(data.count == Int(44100 * 0.25) * 2)

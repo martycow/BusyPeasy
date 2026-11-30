@@ -98,6 +98,9 @@ Filters: `upper`, `lower`, `cap`, `pad:2`, `lpad:3`, `fixed:1`, `int`, `abs`, `s
 `ramp` (0…100 → green…red color), `ramp:inv`.
 Conditions (`visibleIf`, alert `when`): `a < b`, `<=`, `>`, `>=`, `==`, `!=`, joined with `&&` or `||`; a single value
 is true when it is not empty, `0`, `false`, `no`, `off`.
+Each side of a comparison, and number fields such as a bar's `value`, may be arithmetic over numbers and values:
+`+ - * / %` and parentheses (`{{time.ss}} % 2 == 0`, `{{a}} / {{b}} * 100`). Inside a text use the filters
+`add:1`, `sub:1`, `mul:2`, `div:2`, `mod:2`.
 
 ### Icons
 

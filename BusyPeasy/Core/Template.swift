@@ -33,7 +33,8 @@ nonisolated struct DataContext: Sendable, Equatable {
 
 /// `{{key}}` and `{{key|filter:arg}}` substitution, plus tiny comparisons for "show only when".
 ///
-/// Filters: `upper`, `lower`, `cap`, `pad:2`, `fixed:1`, `int`, `trunc:8`, `default:--`,
+/// Conditions and number fields also do arithmetic: `{{time.ss}} % 2 == 0`, `{{a}} / {{b}} * 100`, with + - * / % and parentheses.
+/// Filters: `add:1`, `sub:1`, `mul:2`, `div:2`, `mod:2` (arithmetic inside a text), `upper`, `lower`, `cap`, `pad:2`, `fixed:1`, `int`, `trunc:8`, `default:--`,
 /// `ramp` (0…100 → green…red color), `ramp:inv` (0…100 → red…green), `pct` (0…1 → 0…100), `abs`, `sign`.
 nonisolated enum Template {
     /// Keys used in a template, without filters. `param.` keys are left out.
@@ -77,7 +78,7 @@ nonisolated enum Template {
                 return ctx.number(key)
             }
         }
-        return Double(render(t, ctx, params: params).replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+        return value(render(t, ctx, params: params).replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
     }
 
     /// "a < b", "a >= b", "a == b", "a != b", or a single value (true when not empty, not "0", not "false").
@@ -95,7 +96,7 @@ nonisolated enum Template {
             guard let range = operatorRange(op, in: e) else { continue }
             let lhs = render(String(e[..<range.lowerBound]), ctx, params: params).trimmingCharacters(in: .whitespaces)
             let rhs = render(String(e[range.upperBound...]), ctx, params: params).trimmingCharacters(in: .whitespaces)
-            if let a = Double(lhs), let b = Double(rhs) {
+            if let a = value(lhs), let b = value(rhs) {
                 switch op {
                 case "<=": return a <= b
                 case ">=": return a >= b
@@ -113,6 +114,83 @@ nonisolated enum Template {
         }
         let v = render(e, ctx, params: params).trimmingCharacters(in: .whitespaces).lowercased()
         return !(v.isEmpty || v == "0" || v == "false" || v == "no" || v == "off")
+    }
+
+    /// A number written plainly ("7", "-2.5") or as arithmetic ("07 % 2", "(3 + 4) * 2").
+    static func value(_ text: String) -> Double? {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        if let plain = Double(t) { return plain }
+        // Only text that clearly is arithmetic: "2026-01-01" and "bug-free" must stay text.
+        guard t.contains(where: { "%*/+()".contains($0) }) || t.contains(" - ") else { return nil }
+        return arithmetic(t)
+    }
+
+    /// Evaluates + - * / % and parentheses over numbers. Nil when the text is anything else, or divides by zero.
+    static func arithmetic(_ text: String) -> Double? {
+        let chars = Array(text)
+        var i = 0
+
+        func skipSpaces() { while i < chars.count, chars[i] == " " { i += 1 } }
+
+        func primary() -> Double? {
+            skipSpaces()
+            guard i < chars.count else { return nil }
+            if chars[i] == "(" {
+                i += 1
+                guard let inner = sum() else { return nil }
+                skipSpaces()
+                guard i < chars.count, chars[i] == ")" else { return nil }
+                i += 1
+                return inner
+            }
+            if chars[i] == "-" {
+                i += 1
+                return primary().map { -$0 }
+            }
+            if chars[i] == "+" {
+                i += 1
+                return primary()
+            }
+            let start = i
+            while i < chars.count, chars[i].isNumber || chars[i] == "." { i += 1 }
+            return start == i ? nil : Double(String(chars[start..<i]))
+        }
+
+        func product() -> Double? {
+            guard var left = primary() else { return nil }
+            while true {
+                skipSpaces()
+                guard i < chars.count, "*/%".contains(chars[i]) else { return left }
+                let op = chars[i]
+                i += 1
+                guard let right = primary() else { return nil }
+                switch op {
+                case "*": left *= right
+                case "/":
+                    guard right != 0 else { return nil }
+                    left /= right
+                default:
+                    guard right != 0 else { return nil }
+                    left = left.truncatingRemainder(dividingBy: right)
+                }
+            }
+        }
+
+        func sum() -> Double? {
+            guard var left = product() else { return nil }
+            while true {
+                skipSpaces()
+                guard i < chars.count, chars[i] == "+" || chars[i] == "-" else { return left }
+                let op = chars[i]
+                i += 1
+                guard let right = product() else { return nil }
+                left = op == "+" ? left + right : left - right
+            }
+        }
+
+        guard let result = sum() else { return nil }
+        skipSpaces()
+        return i == chars.count ? result : nil
     }
 
     private static func operatorRange(_ op: String, in text: String) -> Range<String.Index>? {
@@ -179,6 +257,23 @@ nonisolated enum Template {
         case "sign":
             guard let number else { return (value, number) }
             return ((number > 0 ? "+" : "") + value, number)
+        case "add", "sub", "mul", "div", "mod":
+            // arithmetic inside a text: {{time.ss|mod:2}}, {{sys.memUsed|mul:1024|int}}
+            guard let number, let operand = Double(arg) else { return (value, number) }
+            let result: Double
+            switch name {
+            case "add": result = number + operand
+            case "sub": result = number - operand
+            case "mul": result = number * operand
+            case "div":
+                guard operand != 0 else { return (value, number) }
+                result = number / operand
+            default:
+                guard operand != 0 else { return (value, number) }
+                result = number.truncatingRemainder(dividingBy: operand)
+            }
+            let text = result == result.rounded() && abs(result) < 1e15 ? String(Int(result)) : String(format: "%.2f", result)
+            return (text, result)
         case "pct":
             guard let number else { return (value, number) }
             return (String(Int((number * 100).rounded())), number * 100)

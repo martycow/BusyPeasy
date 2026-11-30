@@ -325,6 +325,7 @@
 "Выравнивание" = "Alignment";
 "Высокое — дороже и дольше" = "High: costs more and takes longer";
 "Высота" = "Height";
+"Вычесть число" = "Subtract a number";
 "Выше" = "Up";
 "Где сейчас цена между минимумом и максимумом за сутки." = "Where the price is now between the day's low and high.";
 "Где цена между минимумом и максимумом дня, %" = "Where the price is between the day's low and high, %";
@@ -990,6 +991,7 @@
 "Осталось: дд:чч:мм" = "Left: dd:hh:mm";
 "Осталось: чч:мм:сс (часы не ограничены)" = "Left: hh:mm:ss (hours not limited)";
 "Остановить звук" = "Stop the sound";
+"Остаток от деления" = "Remainder of a division";
 "От" = "From";
 "От значения" = "From a value";
 "Отблеск ламп" = "Lamp glow";
@@ -1155,6 +1157,7 @@
 "Правки по точкам пропадут при смене настроек; вернуть их можно кнопкой «Отменить правку»." = "Pixel edits are lost when settings change; \"Undo edit\" brings them back.";
 "Предыдущая страница" = "Previous page";
 "Прежняя картинка останется в истории." = "The previous picture stays in the history.";
+"Прибавить число" = "Add a number";
 "Приближение" = "Zoom";
 "Привет!" = "Hello!";
 "Приветствие" = "Greeting";
@@ -1200,6 +1203,7 @@
 "Пульс" = "Pulse";
 "Пусто" = "Empty";
 "Пусто — всегда. Пример: {{busy.on}} == 1" = "Empty = always. Example: {{busy.on}} == 1";
+"Пусто — всегда. Примеры: {{busy.on}} == 1, {{time.ss}} % 2 == 0. Можно считать: + - * / % и скобки; условия соединяются через && и ||." = "Empty = always. Examples: {{busy.on}} == 1, {{time.ss}} % 2 == 0. You can calculate with + - * / % and parentheses; join conditions with && and ||.";
 "Путь к значению (data.items.0.price)" = "Path to the value (data.items.0.price)";
 "Пятница" = "Friday";
 "Пять заголовков одной строкой" = "Five headlines in one line";
@@ -1210,6 +1214,7 @@
 "Радуга" = "Rainbow";
 "Радужные часы" = "Rainbow clock";
 "Раздел" = "Section";
+"Разделить на число" = "Divide by a number";
 "Размер" = "Size";
 "Размер %@: %@" = "Size %@: %@";
 "Разное" = "Misc";
@@ -1555,6 +1560,7 @@
 "Укажите адрес сервера." = "Enter the server address.";
 "Уличный свет %@" = "Outdoor light %@";
 "Улыбнись" = "Smile";
+"Умножить на число" = "Multiply by a number";
 "Управлять лампами под музыку" = "Control the lamps to the music";
 "Уровень звука" = "Sound level";
 "Усиление" = "Power up";

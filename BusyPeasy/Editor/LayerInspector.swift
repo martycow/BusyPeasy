@@ -45,7 +45,8 @@ struct LayerInspector: View {
                     TemplateField(L("Всегда"), text: Binding(get: { layer.visibleIf ?? "" }, set: { layer.visibleIf = $0.isEmpty ? nil : $0 }), widget: widget)
                     TokenMenu(widget: widget) { layer.visibleIf = (layer.visibleIf ?? "") + $0 }
                 }
-                Text("Пусто — всегда. Пример: {{busy.on}} == 1").font(.caption).foregroundStyle(.secondary)
+                Text("Пусто — всегда. Примеры: {{busy.on}} == 1, {{time.ss}} % 2 == 0. Можно считать: + - * / % и скобки; условия соединяются через && и ||.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle("Мигать", isOn: Binding(get: { layer.blink ?? false }, set: { layer.blink = $0 ? true : nil }))
             }
         }

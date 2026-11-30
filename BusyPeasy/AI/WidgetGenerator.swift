@@ -145,9 +145,9 @@ nonisolated enum WidgetPrompt {
     static let templates = """
     ## Templates
     {{key}} puts a value into text; {{key|filter}} and {{key|filter:arg|filter}} change it first.
-    Filters: upper, lower, cap, pad:2 (zeros on the left), lpad:3 (spaces on the left), fixed:1 (decimals), int, abs, sign, pct (0…1 → 0…100), trunc:8 (first 8 characters), default:-- (when empty), ramp (a number 0…100 → a color from green to red), ramp:inv (red to green).
+    Filters: upper, lower, cap, pad:2 (zeros on the left), lpad:3 (spaces on the left), fixed:1 (decimals), int, abs, sign, pct (0…1 → 0…100), trunc:8 (first 8 characters), default:-- (when empty), ramp (a number 0…100 → a color from green to red), ramp:inv (red to green), add:1, sub:1, mul:2, div:2, mod:2 (arithmetic on a number).
     There is no arithmetic and no "if" inside templates: only the keys and the filters above.
-    Conditions ("visibleIf"): a < b, <=, >, >=, ==, != between templates and literals, joined with && or ||. A single value is true when it is not empty, 0, false, no or off. Example: "{{sys.cpu}} > 80".
+    Conditions ("visibleIf"): a < b, <=, >, >=, ==, != between templates and literals, joined with && or ||. A side may be arithmetic with + - * / % and parentheses, for example {{time.ss}} % 2 == 0. A single value is true when it is not empty, 0, false, no or off. Example: "{{sys.cpu}} > 80".
     """
 
     static let rules = """
