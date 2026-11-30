@@ -43,6 +43,8 @@ final class AppState {
     var editing: WidgetDefinition?
     /// Where to put a widget the user is choosing in the library: page id and slot number.
     var picking: (pageID: String, slot: Int)?
+    /// Layer to select when the editor opens (used once).
+    var selectLayer: String?
 
     func edit(_ widget: WidgetDefinition) {
         editing = widget

@@ -35,7 +35,13 @@ enum Screenshots {
                 try? await Task.sleep(for: .milliseconds(1200))
                 capture(to: folder.appendingPathComponent("\(section.rawValue).png"))
             }
-            if wanted.isEmpty || wanted.contains("editor"), let widget = WidgetLibrary.shared.widget("clock.simple") ?? WidgetLibrary.shared.widgets.first {
+            if wanted.isEmpty || wanted.contains("editor"), var widget = WidgetLibrary.shared.widget("clock.simple") ?? WidgetLibrary.shared.widgets.first {
+                if TemplateField.alwaysOpen, var layers = widget.layouts["full"], !layers.isEmpty {
+                    // show the value suggestions: a text that ends inside an open {{
+                    layers[0].text = "CPU {{sys.c"
+                    widget.layouts["full"] = layers
+                    AppState.shared.selectLayer = layers[0].id
+                }
                 AppState.shared.edit(widget)
                 try? await Task.sleep(for: .milliseconds(1500))
                 capture(to: folder.appendingPathComponent("editor.png"))

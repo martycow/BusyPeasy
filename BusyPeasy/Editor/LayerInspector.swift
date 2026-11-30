@@ -41,9 +41,8 @@ struct LayerInspector: View {
             }
 
             group(L("Когда показывать")) {
-                HStack {
-                    TextField("Всегда", text: Binding(get: { layer.visibleIf ?? "" }, set: { layer.visibleIf = $0.isEmpty ? nil : $0 }))
-                        .textFieldStyle(.roundedBorder).font(.callout.monospaced())
+                HStack(alignment: .top) {
+                    TemplateField(L("Всегда"), text: Binding(get: { layer.visibleIf ?? "" }, set: { layer.visibleIf = $0.isEmpty ? nil : $0 }), widget: widget)
                     TokenMenu(widget: widget) { layer.visibleIf = (layer.visibleIf ?? "") + $0 }
                 }
                 Text("Пусто — всегда. Пример: {{busy.on}} == 1").font(.caption).foregroundStyle(.secondary)
@@ -71,8 +70,9 @@ struct LayerInspector: View {
 
     private var textFields: some View {
         group(L("Текст")) {
-            TextField("Текст", text: Binding(get: { layer.text ?? "" }, set: { layer.text = $0 }), axis: .vertical)
-                .textFieldStyle(.roundedBorder).lineLimit(1...3)
+            TemplateField(L("Текст"), text: Binding(get: { layer.text ?? "" }, set: { layer.text = $0 }), widget: widget, multiline: true, monospaced: false)
+            Text("Наберите {{ — появится список живых значений: время, погода, загрузка Mac и другие.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TokenMenu(widget: widget) { layer.text = (layer.text ?? "") + $0 }
             Picker("Шрифт", selection: Binding(get: { layer.font ?? .small }, set: { layer.font = $0 })) {
                 ForEach(FontID.allCases) { Text($0.title).tag($0) }
@@ -88,8 +88,8 @@ struct LayerInspector: View {
 
     private var iconFields: some View {
         group(L("Значок")) {
-            HStack {
-                TextField("Имя", text: Binding(get: { layer.icon ?? "" }, set: { layer.icon = $0 })).textFieldStyle(.roundedBorder)
+            HStack(alignment: .top) {
+                TemplateField(L("Имя"), text: Binding(get: { layer.icon ?? "" }, set: { layer.icon = $0 }), widget: widget)
                 Button("Выбрать") { pickingIcon = true }
                     .popover(isPresented: $pickingIcon) {
                         IconPicker { name in
@@ -127,8 +127,8 @@ struct LayerInspector: View {
 
     private var barFields: some View {
         group(L("Шкала")) {
-            HStack {
-                TextField("Значение", text: Binding(get: { layer.value ?? "" }, set: { layer.value = $0 })).textFieldStyle(.roundedBorder).font(.callout.monospaced())
+            HStack(alignment: .top) {
+                TemplateField(L("Значение"), text: Binding(get: { layer.value ?? "" }, set: { layer.value = $0 }), widget: widget)
                 TokenMenu(widget: widget) { layer.value = $0 }
             }
             HStack {
@@ -151,8 +151,8 @@ struct LayerInspector: View {
 
     private var sparkFields: some View {
         group(L("График")) {
-            HStack {
-                TextField("История", text: Binding(get: { layer.series ?? "" }, set: { layer.series = $0 })).textFieldStyle(.roundedBorder).font(.callout.monospaced())
+            HStack(alignment: .top) {
+                TemplateField(L("История"), text: Binding(get: { layer.series ?? "" }, set: { layer.series = $0 }), widget: widget, mode: .series)
                 TokenMenu(widget: widget, onlySeries: true) { layer.series = $0 }
             }
             Picker("Вид", selection: Binding(get: { layer.style ?? "line" }, set: { layer.style = $0 == "line" ? nil : $0 })) {
@@ -201,11 +201,11 @@ struct ColorField: View {
     let widget: WidgetDefinition
 
     var body: some View {
-        HStack {
+        HStack(alignment: .top) {
             if !text.contains("{{") {
                 HexColorPicker(title: "", hex: $text).labelsHidden()
             }
-            TextField("#RRGGBB", text: $text).textFieldStyle(.roundedBorder).font(.callout.monospaced())
+            TemplateField("#RRGGBB", text: $text, widget: widget)
             Menu {
                 Section("Готовые") {
                     ForEach(["white", "red", "orange", "amber", "yellow", "green", "mint", "cyan", "blue", "indigo", "purple", "pink", "gray", "dim"], id: \.self) { name in

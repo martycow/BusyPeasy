@@ -145,6 +145,55 @@ struct CoreTests {
         #expect(engine.owner == .pages && !engine.onGuestPage)
     }
 
+    @Test func templateCompletionFindsWhatIsBeingTyped() {
+        func at(_ text: String) -> TemplateCompletion? { TemplateCompletion.at(text, cursor: text.endIndex) }
+        #expect(at("просто текст") == nil)
+        #expect(at("{{sys.cpu}} и дальше") == nil, "closed braces: nothing is being typed")
+        #expect(at("CPU {{")?.partial == "" && at("CPU {{")?.kind == .key)
+        #expect(at("CPU {{sys.c")?.partial == "sys.c")
+        #expect(at("{{time.HH}}:{{time.m")?.partial == "time.m", "the second value, not the first")
+        let filter = at("{{sys.cpu|ra")
+        #expect(filter?.kind == .filter && filter?.partial == "ra")
+        // the cursor in the middle of the text
+        let text = "A {{sys.c}} B"
+        let middle = text.index(text.startIndex, offsetBy: 9)
+        #expect(TemplateCompletion.at(text, cursor: middle)?.partial == "sys.c")
+
+        let values = [(key: "sys.cpu", title: "Загрузка процессора, %", sample: "23", source: "Этот Mac"),
+                      (key: "sys.charging", title: "Заряжается", sample: "0", source: "Этот Mac"),
+                      (key: "sys.mem", title: "Память", sample: "61", source: "Этот Mac"),
+                      (key: "top.cpu", title: "Загрузка программы", sample: "40", source: "Программы")]
+        let sources = [(prefix: "sys", title: "Этот Mac"), (prefix: "top", title: "Программы"), (prefix: "time", title: "Время")]
+        // nothing typed: the sources, to choose where to look
+        let empty = TemplateSuggestions.matches(at("{{")!, values: values, sources: sources)
+        #expect(empty.map(\.insert) == ["sys.", "top.", "time."] && empty.allSatisfy { !$0.closes })
+        // a start of a name: names that start with it first, then the ones that contain it or are described by it
+        let typed = TemplateSuggestions.matches(at("{{sys.c")!, values: values, sources: sources)
+        #expect(typed.map(\.insert) == ["sys.charging", "sys.cpu"])
+        let word = TemplateSuggestions.matches(at("{{cpu")!, values: values, sources: sources)
+        #expect(word.map(\.insert) == ["sys.cpu", "top.cpu"])
+        let russian = TemplateSuggestions.matches(at("{{памят")!, values: values, sources: sources)
+        #expect(russian.map(\.insert) == ["sys.mem"], "search by the description works too")
+        #expect(TemplateSuggestions.matches(filter!, values: values, sources: sources).map(\.insert) == ["ramp", "ramp:inv"])
+
+        // choosing a value closes the braces and puts the cursor after them
+        let c = at("CPU {{sys.c")!
+        let done = c.apply(typed[1], to: "CPU {{sys.c")
+        #expect(done.text == "CPU {{sys.cpu}}" && done.cursor == done.text.endIndex)
+        // braces that are already there are not doubled
+        let inside = TemplateCompletion.at(text, cursor: middle)!
+        let replaced = inside.apply(typed[1], to: text)
+        #expect(replaced.text == "A {{sys.cpu}} B" && replaced.text[replaced.cursor...] == " B")
+        // a source prefix keeps the braces open for the rest of the name
+        let open = at("{{")!.apply(empty[0], to: "{{")
+        #expect(open.text == "{{sys." && open.cursor == open.text.endIndex)
+        // a filter replaces only what is after the bar
+        let filtered = filter!.apply(TemplateSuggestion(insert: "ramp", title: ""), to: "{{sys.cpu|ra")
+        #expect(filtered.text == "{{sys.cpu|ramp}}")
+
+        #expect(TemplateSuggestions.unknown(in: "{{sys.cpu}} {{sys.nope|int}} {{param.color}} {{param.x}}", known: ["sys.cpu"], params: ["color"]) == ["sys.nope", "param.x"])
+    }
+
     @Test func melodyMakesSamples() {
         let data = SoundLibrary.synthesize("C5:100 -:50 E5:100")
         #expect(data.count == Int(44100 * 0.25) * 2)

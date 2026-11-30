@@ -24,13 +24,20 @@ struct EditorView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+                .onAppear {
+                    if let wanted = AppState.shared.selectLayer {
+                        selection = wanted
+                        AppState.shared.selectLayer = nil
+                    }
+                }
             Divider()
             HStack(alignment: .top, spacing: 0) {
                 layerList.frame(width: 230)
                 Divider()
+                GeometryReader { geo in
                 ScrollView {
                     VStack(spacing: 16) {
-                        canvas
+                        canvas(available: geo.size.width - 40)
                         Picker("", selection: $tab) {
                             Text("Виджет").tag(0)
                             Text("Настройки (\(widget.params.count))").tag(1)
@@ -43,8 +50,10 @@ struct EditorView: View {
                         }
                     }
                     .padding(20)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                }
+                .frame(minWidth: 300, maxWidth: .infinity)
                 Divider()
                 ScrollView {
                     Group {
@@ -203,8 +212,10 @@ struct EditorView: View {
 
     // MARK: Canvas
 
-    private var canvas: some View {
-        let scale: CGFloat = size == .full ? 9 : (size == .half ? 13 : 16)
+    /// The LED picture as big as the middle column allows, in whole points per LED.
+    private func canvas(available: CGFloat) -> some View {
+        let wanted: CGFloat = size == .full ? 10 : (size == .half ? 14 : 16)
+        let scale = max(3, min(wanted, (available / CGFloat(size.width)).rounded(.down)))
         return VStack(spacing: 12) {
             Picker("", selection: $size) {
                 ForEach(WidgetSize.allCases) { Text("\($0.title) · \($0.width)×16").tag($0) }
@@ -362,8 +373,8 @@ struct EditorView: View {
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(Binding(get: { widget.alerts ?? [] }, set: { widget.alerts = $0.isEmpty ? nil : $0 })) { $alert in
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        TextField("Условие", text: $alert.when).textFieldStyle(.roundedBorder).font(.body.monospaced())
+                    HStack(alignment: .top) {
+                        TemplateField(L("Условие"), text: $alert.when, widget: widget)
                         TokenMenu(widget: widget) { alert.when += $0 }
                         Button { widget.alerts?.removeAll { $0.id == alert.id } } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
                     }

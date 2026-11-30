@@ -158,6 +158,7 @@
 "Беда" = "Toxic";
 "Без границ график сам подстраивается под данные." = "Without limits the chart adjusts to the data by itself.";
 "Без звука" = "No sound";
+"Без знака" = "Without the sign";
 "Без ключа: сделайте картинку в приложении ChatGPT, сохраните файл и перетащите его в «ИИ-студия → Импорт»." = "Without a key: make a picture in the ChatGPT app, save the file and drop it into \"AI Studio → Import\".";
 "Без сомнений" = "No doubt";
 "Без ширины X — это левый край, середина или правый край текста." = "Without a width, X is the left edge, the middle or the right edge of the text.";
@@ -429,6 +430,9 @@
 "Долгота дня" = "Day length";
 "Долгота дня в минутах" = "Day length in minutes";
 "Долгота дня, ч:мм" = "Day length, h:mm";
+"Доля 0…1 как проценты" = "A share 0…1 as percent";
+"Дополнить нулями слева до длины" = "Pad with zeros on the left to a length";
+"Дополнить пробелами слева до длины" = "Pad with spaces on the left to a length";
 "Доступ по Wi-Fi защищён паролем." = "Wi-Fi access is protected by a password.";
 "Дублировать" = "Duplicate";
 "Дублировать кадр" = "Duplicate frame";
@@ -449,6 +453,7 @@
 "Жёлтый обжора щёлкает ртом и гонится за точками." = "A yellow glutton snaps its mouth and chases dots.";
 "З" = "W";
 "ЗАВТРА" = "TMRW";
+"ЗАГЛАВНЫМИ БУКВАМИ" = "UPPERCASE";
 "ЗАНЯТ" = "BUSY";
 "ЗАХОДИ" = "ENTER";
 "ЗАХОДИТЕ" = "COME IN";
@@ -511,9 +516,11 @@
 "Знак зодиака по дате" = "Zodiac sign by date";
 "Знак первой валюты" = "First currency sign";
 "Знаки говорят да" = "Signs say yes";
+"Знаков после запятой: число после двоеточия" = "Decimal places: the number after the colon";
 "Значение" = "Value";
 "Значение по пути path" = "Value at the path";
 "Значения «%@» не существует." = "The value \"%@\" does not exist.";
+"Значения «%@» нет. Наберите {{ — появится список того, что есть." = "There is no value \"%@\". Type {{ to see the list of what exists.";
 "Значка «%@» нет в системе." = "The system has no icon \"%@\".";
 "Значка «%@» нет." = "There is no icon \"%@\".";
 "Значки не двигаются: сохранится только первый кадр." = "Icons do not move: only the first frame is saved.";
@@ -824,6 +831,7 @@
 "На экран" = "To the screen";
 "На экране бара — музыка." = "Music is on the bar's screen.";
 "На экране бара." = "On the bar's screen.";
+"Наберите {{ — появится список живых значений: время, погода, загрузка Mac и другие." = "Type {{ to see the list of live values: time, weather, Mac load and more.";
 "Нагрев Mac" = "Mac heat";
 "Нагрев: норма, тепло, горячо, перегрев" = "Heat: normal, warm, hot, overheat";
 "Надпись самым большим шрифтом." = "Text in the biggest font.";
@@ -946,6 +954,7 @@
 "Обновлять каждые" = "Refresh every";
 "Обратный курс" = "Reverse rate";
 "Обратный отсчёт" = "Countdown";
+"Обрезать до стольких букв" = "Cut to this many letters";
 "Обрезать пустые поля вокруг рисунка" = "Trim empty margins around the drawing";
 "Общий потолок яркости для всех ламп" = "The overall brightness ceiling for all lamps";
 "Объедините несколько ламп, чтобы управлять ими как одной: например, все лампочки торшера или весь свет за монитором. Одна лампа может быть в нескольких группах." = "Combine several lamps to control them as one: for example, all the bulbs of a floor lamp, or all the light behind the monitor. A lamp can be in several groups.";
@@ -958,6 +967,7 @@
 "Одна строка о том, что показывает виджет" = "One line about what the widget shows";
 "Озон, мкг/м³" = "Ozone, µg/m³";
 "Океан" = "Ocean";
+"Округлить до целого" = "Round to a whole number";
 "Он должен выглядеть как http://127.0.0.1:1234/v1. Исправьте его в Настройках → ИИ." = "It should look like http://127.0.0.1:1234/v1. Fix it in Settings → AI.";
 "Опасно" = "Danger";
 "Описание" = "Description";
@@ -1062,6 +1072,7 @@
 "Плеер" = "Player";
 "Плеер: Музыка или Spotify" = "Player: Music or Spotify";
 "Плохо" = "Poor";
+"Плюс перед положительным числом" = "A plus before a positive number";
 "Пляшущее пламя — для уюта." = "A dancing flame, for coziness.";
 "Пляшущие столбики" = "Dancing bars";
 "Пляшущие столбики (для слоя «Спектр звука»)" = "Dancing bars (for a \"Sound spectrum\" layer)";
@@ -1224,6 +1235,7 @@
 "Рыбы" = "Pisces";
 "С" = "N";
 "С выбранного входа не приходит звук. Проверьте, что устройство подключено и не заглушено, и что BusyPeasy включён в Системные настройки → Конфиденциальность и безопасность → Микрофон." = "No sound comes from the chosen input. Check that the device is connected and not muted, and that BusyPeasy is turned on in System Settings → Privacy & Security → Microphone.";
+"С заглавной буквы" = "Capital first letter";
 "С какой даты считать (2026-01-01)" = "Date to count from (2026-01-01)";
 "СВ" = "NE";
 "СЕР" = "MID";
@@ -1564,6 +1576,7 @@
 "Фаза луны коротко" = "Moon phase, short";
 "Файл пуст." = "The file is empty.";
 "Фанфары" = "Fanfare";
+"Фильтр меняет вид значения. ↑ ↓ — выбрать, Return — вставить." = "A filter changes how the value looks. ↑ ↓ to choose, Return to insert.";
 "Финансы" = "Finance";
 "Финиш" = "Finish";
 "Фокус: свет в красный" = "Focus: lights to red";
@@ -1646,6 +1659,8 @@
 "Четверг" = "Thursday";
 "Чирик" = "Chirp";
 "Число" = "Number";
+"Число 0…100 как цвет: зелёный → красный" = "A number 0…100 as a color: green → red";
+"Число 0…100 как цвет: красный → зелёный" = "A number 0…100 as a color: red → green";
 "Число 0…100, бегает туда и обратно" = "Number 0…100, runs back and forth";
 "Число 0…100, качается раз в секунду" = "Number 0…100, swings once a second";
 "Число 0…100, медленное дыхание (4 с)" = "Number 0…100, slow breathing (4 s)";
@@ -1662,6 +1677,7 @@
 "Что выбросит BUSY Bar? Сыграйте с ним." = "What will BUSY Bar throw? Play against it.";
 "Что должен показывать виджет" = "What the widget should show";
 "Что нарисовать" = "What to draw";
+"Что показать, когда значения нет" = "What to show when there is no value";
 "Что сделать с картинкой" = "What to do with the picture";
 "Что сейчас на экране бара" = "What is on the bar's screen now";
 "Что срабатывало" = "What fired";
@@ -1823,6 +1839,7 @@
 "снежная крупа" = "snow grains";
 "снежный заряд" = "snow squall";
 "страница «%@»" = "page \"%@\"";
+"строчными буквами" = "lowercase";
 "текст «%@» не помещается по высоте." = "the text \"%@\" does not fit in height.";
 "текст «%@» не помещается по ширине." = "the text \"%@\" does not fit in width.";
 "текст «%@» шире своего поля и обрежется." = "the text \"%@\" is wider than its box and will be cut.";
@@ -1840,3 +1857,4 @@
 "января" = "January";
 "яркость" = "brightness";
 "ясно" = "clear";
+"↑ ↓ — выбрать, Return или Tab — вставить, Esc — скрыть. После значения можно поставить | и выбрать фильтр." = "↑ ↓ to choose, Return or Tab to insert, Esc to hide. After a value you can type | and choose a filter.";
