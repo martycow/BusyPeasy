@@ -55,15 +55,13 @@ struct AISettingsView: View {
             Section {
                 TextField("Адрес сервера", text: $settings.lmStudioURL, prompt: Text(LMStudioProvider.defaultURL))
                     .autocorrectionDisabled()
+                if settings.lmStudioURL != LMStudioProvider.defaultURL {
+                    Button("Вернуть обычный адрес \(LMStudioProvider.defaultURL)") { settings.lmStudioURL = LMStudioProvider.defaultURL }
+                }
                 SecureField("Токен (если включён в LM Studio)", text: $settings.lmStudioToken, prompt: Text("обычно не нужен"))
                 modelField("Модель", text: textModel(.lmstudio), placeholder: "первая подходящая из списка",
                            list: settings.textModelList(.lmstudio))
-                HStack {
-                    tools(.lmstudio)
-                    if settings.lmStudioURL != LMStudioProvider.defaultURL {
-                        Button("Вернуть обычный адрес") { settings.lmStudioURL = LMStudioProvider.defaultURL }
-                    }
-                }
+                tools(.lmstudio)
             } header: {
                 Text(AIProviderID.lmstudio.title)
             } footer: {

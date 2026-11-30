@@ -483,13 +483,12 @@ private struct AIWidgetTab: View {
                 .lineLimit(2...6)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { model.generateWidget() }
-            HStack(spacing: 8) {
-                Text("Примеры:").font(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Примеры — щёлкните, чтобы подставить:").font(.callout).foregroundStyle(.secondary)
                 ForEach(Self.examples, id: \.self) { example in
                     Button(example) { model.widgetPrompt = example }
                         .buttonStyle(.link)
                         .font(.callout)
-                        .lineLimit(1)
                 }
             }
             AIProviderRow(title: "Кто придумывает", provider: $settings.widgetProvider,
