@@ -51,6 +51,8 @@ nonisolated struct RuleAction: Codable, Hashable, Sendable, Identifiable {
     var value: String = ""
     /// Brightness for `lightsColor`, 1…100.
     var level: Int = 100
+    /// Light group the action is for; nil = every lamp.
+    var group: String?
 }
 
 nonisolated struct Rule: Codable, Hashable, Sendable, Identifiable {
@@ -102,14 +104,15 @@ final class Automation {
             lights.apply(scene: action.value)
         case .lightsOff:
             if !lights.hasRemembered { lights.remember() }
-            lights.setAll(.power(false))
+            if let id = action.group, lights.group(id) != nil { lights.set(.power(false), group: id) } else { lights.setAll(.power(false)) }
         case .lightsRestore:
             lights.restore()
         case .lightsColor:
             if !lights.hasRemembered { lights.remember() }
             let color = RGBA(hex: action.value) ?? .white
             Task {
-                for light in lights.activeLights {
+                let targets = action.group.flatMap { lights.group($0) }.map { lights.lights(in: $0) } ?? lights.activeLights
+                for light in targets {
                     await lights.apply(LightState(on: true, brightness: max(1, min(100, action.level)), color: color, kelvin: 0), to: light.id)
                 }
             }

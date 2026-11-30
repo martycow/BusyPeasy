@@ -109,6 +109,7 @@ final class MusicEngine {
     /// Called once when the app starts. Listening resumes only if the user left it on.
     func launch() {
         ScreenEngine.shared.takeover = { [weak self] _ in self?.takeoverFrame() }
+        syncScreen()
         guard !Self.isUnderTest else { return }
         if settings.startedOnce, settings.listening, settings.resumeOnLaunch { begin() }
     }
@@ -129,6 +130,7 @@ final class MusicEngine {
 
     /// The user pressed "Слушать".
     func start() {
+        ScreenEngine.shared.allowGuest()
         settings.startedOnce = true
         settings.listening = true
         begin()
@@ -401,8 +403,19 @@ final class MusicEngine {
 
     // MARK: Settings
 
+    /// Tells the screen how the music picture shares it with the pages.
+    private func syncScreen() {
+        let screen = ScreenEngine.shared
+        let mode: ScreenEngine.GuestMode = settings.visualizerAsPage ? .page : .instead
+        if screen.guestMode != mode { screen.guestMode = mode }
+        if screen.guestSeconds != settings.visualizerPageSeconds { screen.guestSeconds = settings.visualizerPageSeconds }
+    }
+
     private func settingsChanged(from old: MusicSettings) {
         configureShow()
+        syncScreen()
+        // switching the picture on again brings it back even if the user sent it away
+        if settings.visualizer, !old.visualizer { ScreenEngine.shared.allowGuest() }
         scheduleSave()
         if settings.source != old.source, isOn {
             // listen to the new source at once

@@ -519,7 +519,7 @@ private struct LampRow: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(light.name).font(.body.weight(.medium))
-                    Text(light.room.isEmpty ? light.model : "\(light.model) · \(light.room)")
+                    Text(light.model)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -604,10 +604,30 @@ private struct MusicScreenCard: View {
     var body: some View {
         Card("Экран бара", symbol: "rectangle.inset.filled") {
             Toggle("Показывать музыку на экране бара", isOn: $engine.settings.visualizer)
-            Text("Пока звучит музыка, рисунок занимает весь экран бара вместо страниц. Через \(Int(MusicEngine.screenIdleAfter)) секунд тишины страницы возвращаются.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            Picker("Как делить экран со страницами", selection: $engine.settings.visualizerAsPage) {
+                Text("Вместо страниц, пока играет музыка").tag(false)
+                Text("Отдельной страницей в листании").tag(true)
+            }
+            .pickerStyle(.radioGroup)
+            .disabled(!engine.settings.visualizer)
+            if engine.settings.visualizerAsPage {
+                HStack {
+                    Text("Держать на экране")
+                    TextField("", value: $engine.settings.visualizerPageSeconds, format: .number).textFieldStyle(.roundedBorder).frame(width: 50)
+                    Text("с")
+                    Stepper("", value: $engine.settings.visualizerPageSeconds, in: 5...600, step: 5).labelsHidden()
+                }
+                .disabled(!engine.settings.visualizer)
+                Text("Музыка встаёт в очередь после последней страницы и показывается только пока что-то играет. Остальные страницы идут как обычно.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Пока звучит музыка, рисунок занимает весь экран, а страницы ждут. Через \(Int(MusicEngine.screenIdleAfter)) секунд тишины они возвращаются на то же место. Работает, даже если отправка страниц на бар выключена. Сообщения и таймер BUSY всё равно важнее музыки.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            if screen.owner == .guest, !engine.settings.visualizerAsPage {
+                Button { screen.dismissGuest() } label: { Label("Вернуть страницы сейчас", systemImage: "rectangle.stack") }
+                    .help("Музыка уйдёт с экрана до следующего запуска прослушивания или до паузы в музыке")
+            }
 
             Picker("Рисунок", selection: $engine.settings.visualizerStyle) {
                 ForEach(VisualizerStyle.allCases) { style in Text(style.title).tag(style) }
@@ -619,8 +639,8 @@ private struct MusicScreenCard: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
-            if engine.settings.visualizer, !screen.enabled {
-                Label("Отправка экрана на бар сейчас выключена, поэтому рисунок виден только здесь. Включите её в настройках экрана.",
+            if engine.settings.visualizer, engine.settings.visualizerAsPage, !screen.enabled {
+                Label("Отправка страниц на бар сейчас выключена, а музыка стоит в очереди как страница, поэтому на баре её не видно. Включите «Показывать на баре» в разделе «Экран» или выберите «Вместо страниц».",
                       systemImage: "exclamationmark.triangle")
                     .font(.callout)
                     .foregroundStyle(.orange)

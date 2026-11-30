@@ -168,6 +168,10 @@ nonisolated struct MusicSettings: Codable, Equatable, Sendable {
     /// Draw on the bar's screen.
     var visualizer = false
     var visualizerStyle: VisualizerStyle = .bars
+    /// True: the picture is one more page in the rotation. False: it covers the pages while music plays.
+    var visualizerAsPage = false
+    /// Seconds the picture stays on screen when it is a page.
+    var visualizerPageSeconds = 20.0
 
     init() {}
 
@@ -190,6 +194,8 @@ nonisolated struct MusicSettings: Codable, Equatable, Sendable {
         lampOrder = try c.decodeIfPresent([String].self, forKey: .lampOrder) ?? d.lampOrder
         visualizer = try c.decodeIfPresent(Bool.self, forKey: .visualizer) ?? d.visualizer
         visualizerStyle = (try? c.decodeIfPresent(VisualizerStyle.self, forKey: .visualizerStyle)) ?? d.visualizerStyle
+        visualizerAsPage = (try? c.decodeIfPresent(Bool.self, forKey: .visualizerAsPage)) ?? d.visualizerAsPage
+        visualizerPageSeconds = (try? c.decodeIfPresent(Double.self, forKey: .visualizerPageSeconds)) ?? d.visualizerPageSeconds
     }
 
     // MARK: Palettes

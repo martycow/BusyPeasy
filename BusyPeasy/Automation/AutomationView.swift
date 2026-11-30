@@ -98,6 +98,7 @@ struct AutomationView: View {
             Text("яркость")
             Slider(value: Binding(get: { Double(action.wrappedValue.level) }, set: { action.wrappedValue.level = Int($0) }), in: 1...100).frame(width: 120)
             Text("\(action.wrappedValue.level)%").monospacedDigit().frame(width: 40)
+            groupPicker(action)
         case .sound:
             Picker("", selection: action.value) {
                 ForEach(SoundLibrary.shared.sounds) { Text($0.name).tag($0.id) }
@@ -111,8 +112,21 @@ struct AutomationView: View {
                 Text("Выберите страницу").tag("")
                 ForEach(ScreenEngine.shared.pages) { Text($0.name).tag($0.id) }
             }.labelsHidden().frame(maxWidth: 220)
-        case .lightsOff, .lightsRestore:
+        case .lightsOff:
+            groupPicker(action)
+        case .lightsRestore:
             EmptyView()
+        }
+    }
+
+    /// "Every lamp" or one of the light groups.
+    @ViewBuilder
+    private func groupPicker(_ action: Binding<RuleAction>) -> some View {
+        if !lights.groups.isEmpty {
+            Picker("", selection: Binding(get: { action.wrappedValue.group ?? "" }, set: { action.wrappedValue.group = $0.isEmpty ? nil : $0 })) {
+                Text("Все лампы").tag("")
+                ForEach(lights.groups) { Text($0.name).tag($0.id) }
+            }.labelsHidden().frame(maxWidth: 170)
         }
     }
 

@@ -21,10 +21,23 @@ struct ScreenView: View {
                         .toggleStyle(.switch)
                     Spacer()
                     Button { engine.previous() } label: { Image(systemName: "chevron.left") }
-                    Text(engine.currentPage?.name ?? "—").frame(minWidth: 120)
+                    Text(engine.showingName).frame(minWidth: 120)
                     Button { engine.next() } label: { Image(systemName: "chevron.right") }
                 }
                 Text(engine.status).font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                if engine.owner == .guest, engine.guestMode == .instead {
+                    HStack {
+                        Label("Сейчас экран занят музыкой. Страницы вернутся, когда музыка замолчит.", systemImage: "waveform")
+                        Spacer()
+                        Button("Вернуть страницы сейчас") { engine.dismissGuest() }
+                    }
+                    .font(.callout)
+                    .padding(10)
+                    .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                } else if engine.owner == .timer {
+                    Label("Идёт сессия BUSY: бар показывает свой таймер. Это можно отключить в настройках (⌘,).", systemImage: "timer")
+                        .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(18)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

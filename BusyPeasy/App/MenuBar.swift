@@ -15,6 +15,7 @@ struct MenuBarPanel: View {
     private let device = DeviceModel.shared
     private let engine = ScreenEngine.shared
     private let lights = LightsModel.shared
+    private let music = MusicEngine.shared
     @Environment(\.openWindow) private var openWindow
     @State private var message = ""
 
@@ -28,7 +29,7 @@ struct MenuBarPanel: View {
                 Toggle("На баре", isOn: $engine.enabled).toggleStyle(.switch).controlSize(.small)
                 Spacer()
                 Button { engine.previous() } label: { Image(systemName: "chevron.left") }.buttonStyle(.borderless)
-                Text(engine.currentPage?.name ?? "—").font(.callout).lineLimit(1).frame(maxWidth: 130)
+                Text(engine.showingName).font(.callout).lineLimit(1).frame(maxWidth: 130)
                 Button { engine.next() } label: { Image(systemName: "chevron.right") }.buttonStyle(.borderless)
             }
 
@@ -49,6 +50,26 @@ struct MenuBarPanel: View {
                 }
             }
 
+            Divider()
+
+            HStack {
+                Label(musicTitle, systemImage: "waveform").font(.callout).lineLimit(1)
+                    .foregroundStyle(music.isOn ? .primary : .secondary)
+                Spacer()
+                Button(music.isOn ? "Остановить" : "Слушать") { music.toggle() }.controlSize(.small)
+            }
+            if music.isOn {
+                HStack {
+                    Toggle("Свет", isOn: Binding(get: { music.settings.lightsOn }, set: { music.settings.lightsOn = $0 }))
+                    Toggle("Экран бара", isOn: Binding(get: { music.settings.visualizer }, set: { music.settings.visualizer = $0 }))
+                    Spacer()
+                    if engine.owner == .guest, engine.guestMode == .instead {
+                        Button("К страницам") { engine.dismissGuest() }.controlSize(.small)
+                    }
+                }
+                .toggleStyle(.checkbox).controlSize(.small)
+            }
+
             if !lights.lights.isEmpty {
                 Divider()
                 HStack {
@@ -62,6 +83,16 @@ struct MenuBarPanel: View {
                         ForEach(lights.scenes) { scene in
                             Button(scene.name) { lights.apply(scene: scene.id) }.controlSize(.small)
                         }
+                    }
+                }
+                ForEach(lights.groups) { group in
+                    HStack {
+                        let state = lights.state(of: group)
+                        Image(systemName: "square.on.square").font(.caption).foregroundStyle(state.on ? Color(LightsView.shown(state)) : Color.gray.opacity(0.5)).frame(width: 12)
+                        Text(group.name).font(.callout.weight(.medium)).lineLimit(1)
+                        Spacer()
+                        Toggle("", isOn: Binding(get: { state.on }, set: { lights.set(.power($0), group: group.id) }))
+                            .toggleStyle(.switch).controlSize(.mini).labelsHidden()
                     }
                 }
                 ForEach(lights.activeLights.prefix(8)) { light in
@@ -89,6 +120,19 @@ struct MenuBarPanel: View {
         }
         .padding(14)
         .frame(width: 330)
+    }
+
+    private var musicTitle: String {
+        switch music.phase {
+        case .off: "Музыка: не слушаю"
+        case .starting: "Музыка: подключаюсь…"
+        case .waitingPermission: "Музыка: жду разрешения"
+        case .waitingForSound: "Музыка: звука пока нет"
+        case .listening: "Музыка: слушаю"
+        case .silent: "Музыка: тишина"
+        case .denied: "Музыка: нет доступа к звуку"
+        case .failed: "Музыка: не получилось"
+        }
     }
 
     private func send() {

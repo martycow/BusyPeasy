@@ -81,6 +81,70 @@ struct CoreTests {
         #expect(small.frames.count == 1 && small.width == 12 && abs(small.duration - 0.5) < 0.03)
     }
 
+    @Test func musicSharesTheScreenWithPages() {
+        let engine = ScreenEngine.shared
+        let savedTakeover = engine.takeover, savedMode = engine.guestMode, savedRotate = engine.rotate, savedIndex = engine.currentIndex
+        defer {
+            engine.takeover = savedTakeover; engine.guestMode = savedMode; engine.rotate = savedRotate; engine.currentIndex = savedIndex
+            engine.allowGuest(); engine.tick()
+        }
+        let music = PixelBuffer(width: 72, height: 16, fill: RGBA(255, 0, 0))
+        var playing = true
+        engine.takeover = { _ in playing ? music : nil }
+        engine.rotate = false
+
+        // covers the pages while it plays
+        engine.guestMode = .instead
+        engine.allowGuest()
+        engine.tick()
+        #expect(engine.owner == .guest && engine.frame == music && engine.showingName == engine.guestName)
+        // a message is more important than music
+        engine.notify("привет", seconds: 30)
+        engine.tick()
+        #expect(engine.owner == .message && engine.frame != music)
+        engine.dismissOverlay()
+        engine.tick()
+        #expect(engine.owner == .guest)
+        // the user sends it away: pages are back and stay back while the same music goes on
+        engine.dismissGuest()
+        engine.tick()
+        #expect(engine.owner == .pages && engine.frame != music)
+        engine.tick()
+        #expect(engine.owner == .pages)
+        // flipping pages by hand while music covers them also sends the music away
+        engine.allowGuest()
+        engine.tick()
+        #expect(engine.owner == .guest)
+        engine.next()
+        engine.tick()
+        #expect(engine.owner == .pages)
+        // the music stops and starts again: it may come back
+        playing = false
+        engine.tick()
+        #expect(engine.owner == .pages && !engine.guestAvailable)
+        playing = true
+        engine.tick()
+        #expect(engine.owner == .guest)
+
+        // as a page: one more stop after the last page, in both directions
+        engine.guestMode = .page
+        engine.tick()
+        #expect(engine.owner == .pages, "in page mode music waits for its turn")
+        let stops = engine.pages.filter(\.enabled).count
+        var sawGuest = 0
+        for _ in 0..<(stops + 1) * 2 {
+            engine.next()
+            engine.tick()
+            if engine.owner == .guest { sawGuest += 1 }
+        }
+        #expect(sawGuest == 2, "two full circles pass the music page twice")
+        // while the music page is on screen and the music stops, the pages take over at once
+        while engine.owner != .guest { engine.next(); engine.tick() }
+        playing = false
+        engine.tick()
+        #expect(engine.owner == .pages && !engine.onGuestPage)
+    }
+
     @Test func melodyMakesSamples() {
         let data = SoundLibrary.synthesize("C5:100 -:50 E5:100")
         #expect(data.count == Int(44100 * 0.25) * 2)

@@ -43,8 +43,50 @@ final class ScreenEngine {
     private(set) var sending = false
     private(set) var overlay: Overlay?
 
-    /// Something that draws the whole screen instead of pages while it returns a frame (the music visualizer).
+    /// Who draws the screen right now. One owner at a time, in this order of importance:
+    /// a message, the bar's own BUSY timer, the guest (music), the pages.
+    enum Owner: Equatable {
+        case pages, guest, message, timer
+    }
+
+    /// How the guest shares the screen with the pages.
+    enum GuestMode: String, Codable, Sendable {
+        /// Covers the pages while it has something to show; the pages come back when it stops.
+        case instead
+        /// One more page: takes its turn when pages are flipped.
+        case page
+    }
+
+    private(set) var owner: Owner = .pages
+
+    /// Something that draws the whole screen while it returns a frame: the music visualiser.
+    /// The argument is seconds since start; nil means "nothing to show now".
     @ObservationIgnored var takeover: ((Double) -> PixelBuffer?)?
+    var guestMode: GuestMode = .instead
+    var guestName = "Музыка"
+    /// Seconds the guest stays on screen as a page.
+    var guestSeconds = 20.0
+    /// True while the guest has something to show (music is playing and its picture is switched on).
+    private(set) var guestAvailable = false
+    /// The user sent the guest away ("back to pages"); it may return the next time it starts.
+    private(set) var guestDismissed = false
+    /// The guest's turn in the page rotation.
+    private(set) var onGuestPage = false
+
+    /// Name of what is on screen, for status lines: a page name or the guest's name.
+    var showingName: String {
+        owner == .guest ? guestName : (currentPage?.name ?? "—")
+    }
+
+    /// Sends the guest away until it stops and starts again.
+    func dismissGuest() {
+        guestDismissed = true
+        onGuestPage = false
+        pageShownAt = Date()
+    }
+
+    /// Lets the guest in again after `dismissGuest()`.
+    func allowGuest() { guestDismissed = false }
 
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var lastSent: PixelBuffer?
@@ -79,14 +121,40 @@ final class ScreenEngine {
         if let i = pages.firstIndex(where: { $0.id == pageID }) { currentIndex = i }
     }
 
-    func next() { step(1) }
-    func previous() { step(-1) }
+    /// The user flips pages by hand. While music covers the pages, this also sends the music away.
+    func next() { manualStep(1) }
+    func previous() { manualStep(-1) }
 
+    private func manualStep(_ direction: Int) {
+        if owner == .guest, guestMode == .instead {
+            dismissGuest()
+            return
+        }
+        step(direction)
+    }
+
+    /// Moves through the enabled pages; in `.page` mode the guest is one more stop after the last page.
     private func step(_ direction: Int) {
         let active = pages.indices.filter { pages[$0].enabled }
-        guard !active.isEmpty else { return }
+        let guestStop = guestMode == .page && guestAvailable && !guestDismissed
+        guard !active.isEmpty else {
+            onGuestPage = guestStop
+            pageShownAt = Date()
+            return
+        }
+        if onGuestPage {
+            onGuestPage = false
+            currentIndex = direction > 0 ? active[0] : active[active.count - 1]
+            return
+        }
         let position = active.firstIndex(of: currentIndex) ?? (direction > 0 ? -1 : 0)
-        currentIndex = active[(position + direction + active.count) % active.count]
+        let target = position + direction
+        if guestStop, target < 0 || target >= active.count {
+            onGuestPage = true
+            pageShownAt = Date()
+            return
+        }
+        currentIndex = active[(target + active.count) % active.count]
     }
 
     /// Shows a message over everything for a few seconds, optionally with a sound and an LED blink.
@@ -138,14 +206,34 @@ final class ScreenEngine {
                             time: time)
     }
 
-    private func tick() {
+    /// One step of the engine: choose the owner, draw, send. Runs ten times a second; tests call it directly.
+    func tick() {
         let now = Date()
         let time = now.timeIntervalSince(started)
 
-        if rotate, overlay == nil, let page = currentPage, now.timeIntervalSince(pageShownAt) >= max(2, page.duration) {
-            if pages.filter(\.enabled).count > 1 { next() } else { pageShownAt = now }
+        // The guest: is there something to show, and may it?
+        let guestFrame = takeover?(time)
+        if (guestFrame != nil) != guestAvailable { guestAvailable = guestFrame != nil }
+        if guestFrame == nil {
+            // it stopped by itself: forget that the user sent it away, and leave its page
+            if guestDismissed { guestDismissed = false }
+            if onGuestPage { onGuestPage = false; pageShownAt = now }
         }
-        if let page = currentPage, !page.enabled, pages.contains(where: \.enabled) { next() }
+        let guestCovers = guestFrame != nil && !guestDismissed && guestMode == .instead
+        if guestMode != .page, onGuestPage { onGuestPage = false }
+
+        if guestCovers {
+            // pages wait: the current one starts its time again when the music ends
+            pageShownAt = now
+        } else if rotate, overlay == nil {
+            let shownFor = now.timeIntervalSince(pageShownAt)
+            let limit = onGuestPage ? max(3, guestSeconds) : max(2, currentPage?.duration ?? 15)
+            if shownFor >= limit {
+                let stops = pages.filter(\.enabled).count + (guestMode == .page && guestAvailable && !guestDismissed ? 1 : 0)
+                if stops > 1 { step(1) } else { pageShownAt = now }
+            }
+        }
+        if !onGuestPage, let page = currentPage, !page.enabled, pages.contains(where: \.enabled) { step(1) }
 
         var new: PixelBuffer
         if let o = overlay, o.until > now {
@@ -156,8 +244,8 @@ final class ScreenEngine {
             }
         } else {
             if overlay != nil { overlay = nil }
-            if let custom = takeover?(time) {
-                new = custom
+            if let guestFrame, guestCovers || onGuestPage {
+                new = guestFrame
             } else if let page = currentPage {
                 new = render(page, time: time)
             } else {
@@ -166,15 +254,25 @@ final class ScreenEngine {
         }
         new = new.flattened()
         if new != frame { frame = new }
+        let drawnBy: Owner = overlay != nil ? .message : (guestFrame != nil && (guestCovers || onGuestPage) ? .guest : .pages)
 
         if now.timeIntervalSince(lastAlertCheck) >= 1 {
             lastAlertCheck = now
             checkAlerts(now)
         }
 
-        guard enabled, ProcessInfo.processInfo.environment["BUSYPEASY_NO_SEND"] == nil else { return }
         let device = DeviceModel.shared
-        if yieldToBusy, device.busy.isRunning, overlay == nil {
+        let timerOwns = yieldToBusy && device.busy.isRunning && overlay == nil
+        let newOwner: Owner = timerOwns ? .timer : drawnBy
+        if newOwner != owner { owner = newOwner }
+
+        // Music that covers the pages is its own switch: it goes to the bar even when pages are not sent.
+        let wanted = enabled || (drawnBy == .guest && guestMode == .instead)
+        guard wanted, ProcessInfo.processInfo.environment["BUSYPEASY_NO_SEND"] == nil, !Self.isUnderTest else {
+            if holdsScreen, !enabled { release() }
+            return
+        }
+        if timerOwns {
             if holdsScreen { release() }
             status = "Идёт сессия BUSY — экран отдан таймеру бара."
             return
@@ -196,7 +294,7 @@ final class ScreenEngine {
                 try await client.drawFrame(buffer, app: DeviceModel.appName, priority: priority, led: led)
                 self?.lastSent = buffer
                 self?.holdsScreen = true
-                self?.status = "На экране бара."
+                self?.status = self?.owner == .guest ? "На экране бара — музыка." : "На экране бара."
             } catch {
                 self?.status = error.localizedDescription
                 self?.retryAfter = Date().addingTimeInterval(3)
@@ -209,6 +307,7 @@ final class ScreenEngine {
     /// Gives the screen back to the bar.
     func release() {
         lastSent = nil
+        guard holdsScreen || !Self.isUnderTest else { return }
         holdsScreen = false
         status = "Экран не отправляется на бар."
         let client = DeviceModel.shared.client
@@ -276,6 +375,9 @@ final class ScreenEngine {
     }
 
     // MARK: First launch
+
+    /// Tests are hosted by the app itself; they must never draw on the real bar.
+    static let isUnderTest = NSClassFromString("XCTestCase") != nil
 
     static func starterPages() -> [Page] {
         func slot(_ id: String) -> WidgetInstance? {
