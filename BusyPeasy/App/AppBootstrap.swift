@@ -147,6 +147,8 @@ enum AppBootstrap {
 
     static func shutdown() async {
         Modules.stop()
+        // lamps get their old look back asynchronously; do not exit before the commands are out
+        await MusicModule.settle()
         await ScreenEngine.shared.releaseAndWait()
     }
 }
