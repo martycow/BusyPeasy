@@ -27,6 +27,67 @@ enum AppBootstrap {
             }
             return
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--icon"), CommandLine.arguments.count > i + 1 {
+            AppIconMaker.write(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
+            exit(0)
+        }
+        if CommandLine.arguments.contains("--busy-test") {
+            // Starts the saved BUSY session on the real bar for three seconds and stops it again.
+            Task {
+                let device = DeviceModel.shared
+                if device.host.isEmpty { await device.discover() }
+                let client = device.client
+                do {
+                    let before = BusyState(snapshot: try await client.busySnapshot())
+                    print("before: \(before.phase)")
+                    guard !before.isRunning else { print("a session is already running; not touching it"); exit(0) }
+                    let profile = try await client.busyProfile(slot: "busy")
+                    guard let snapshot = DeviceModel.snapshot(from: profile) else { print("FAILED: profile not understood"); exit(1) }
+                    try await client.setBusySnapshot(snapshot)
+                    try? await Task.sleep(for: .seconds(3))
+                    let during = BusyState(snapshot: try await client.busySnapshot())
+                    print("during: \(during.phase) kind=\(during.kind.rawValue) theme=\(during.theme)")
+                    device.stopBusy()
+                    try? await Task.sleep(for: .seconds(2))
+                    let after = BusyState(snapshot: try await client.busySnapshot())
+                    print("after: \(after.phase)")
+                } catch {
+                    print("FAILED \(error.localizedDescription)")
+                }
+                exit(0)
+            }
+            return
+        }
+        if CommandLine.arguments.contains("--sound-test") {
+            // Checks the sound path with the real bar, quietly: volume down to 15%, one short melody, one stock sound, volume back.
+            Task {
+                let device = DeviceModel.shared
+                if device.host.isEmpty { await device.discover() }
+                let client = device.client
+                do {
+                    let before = try await client.volume()
+                    try await client.setVolume(15)
+                    let pcm = SoundLibrary.synthesize("E6:90 C6:260", wave: "sine")
+                    try await client.upload(app: DeviceModel.appName, file: "sounds/_test.snd", data: pcm)
+                    try await client.play(app: DeviceModel.appName, path: "sounds/_test.snd")
+                    print("melody: uploaded \(pcm.count) bytes and played")
+                    try? await Task.sleep(for: .milliseconds(900))
+                    do {
+                        try await client.play(app: DeviceModel.appName, stock: "shared/sounds/volume_change.snd")
+                        print("stock sound: played")
+                    } catch {
+                        print("stock sound: FAILED \(error.localizedDescription)")
+                    }
+                    try? await Task.sleep(for: .milliseconds(900))
+                    try await client.setVolume(before)
+                    print("volume restored to \(before)")
+                } catch {
+                    print("FAILED \(error.localizedDescription)")
+                }
+                exit(0)
+            }
+            return
+        }
         if CommandLine.arguments.contains("--bar-test") {
             // End-to-end check with the real bar: draws each page for a moment, reads the screen back, compares, gives the screen back.
             Task {
