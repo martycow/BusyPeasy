@@ -166,7 +166,11 @@ nonisolated final class GoveeDriver: LightDriver, @unchecked Sendable {
             "H60B2": "Потолочный светильник", "H60A1": "Потолочный светильник", "H6022": "Настольная лампа",
             "H619A": "Лента", "H619C": "Лента", "H61A2": "Неоновая лента", "H61E1": "Лента",
         ]
-        return known[sku] ?? "Govee \(sku)"
+        if let name = known[sku] { return name }
+        // Govee model families: H60xx bulbs and lamps, H61xx strips, H70xx outdoor.
+        if sku.hasPrefix("H61") { return "Лента \(sku)" }
+        if sku.hasPrefix("H70") { return "Уличный свет \(sku)" }
+        return "Govee \(sku)"
     }
 
     private func run<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {

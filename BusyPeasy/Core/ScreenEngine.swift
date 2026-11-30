@@ -105,8 +105,20 @@ final class ScreenEngine {
 
     /// Blinks the bar's status LED with the next frame.
     func blinkLED(_ color: RGBA) {
-        pendingLED = color
-        lastSent = nil
+        if enabled {
+            pendingLED = color
+            lastSent = nil
+            return
+        }
+        // The bar takes an LED color only together with a drawing: show the current picture briefly, then give the screen back.
+        let client = DeviceModel.shared.client
+        let priority = DeviceModel.shared.priority
+        let picture = frame
+        Task {
+            try? await client.drawFrame(picture, app: DeviceModel.appName, priority: priority, led: color)
+            try? await Task.sleep(for: .seconds(3))
+            if !self.enabled { try? await client.clear(app: DeviceModel.appName) }
+        }
     }
 
     // MARK: Drawing
@@ -147,7 +159,7 @@ final class ScreenEngine {
             checkAlerts(now)
         }
 
-        guard enabled else { return }
+        guard enabled, ProcessInfo.processInfo.environment["BUSYPEASY_NO_SEND"] == nil else { return }
         let device = DeviceModel.shared
         if yieldToBusy, device.busy.isRunning, overlay == nil {
             if holdsScreen { release() }

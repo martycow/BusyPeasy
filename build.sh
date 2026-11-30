@@ -6,6 +6,7 @@
 #   ./build.sh test             unit tests
 #   ./build.sh app [--install]  Release build; --install copies it to /Applications and launches it
 #   ./build.sh sheet [dir]      draw every widget at every size into PNG sheets (default: build/sheets)
+#   ./build.sh shots [names]    save a picture of each section of the window into build/shots
 #   ./build.sh clean            remove build/
 #
 # DD=<path> overrides the DerivedData folder (use a separate one per parallel build).
@@ -74,12 +75,23 @@ cmd_sheet() {
   tmo 120 "$app" --sheet "$out"
 }
 
+# Runs the Debug app, saves a picture of each section of the window, quits. Optional: section names (screen widgets editor lights …).
+cmd_shots() {
+  local out="$PWD/build/shots"
+  mkdir -p "$out"
+  local app="$DD/Build/Products/Debug/$APP_NAME.app/Contents/MacOS/$APP_NAME"
+  [ -x "$app" ] || cmd_build
+  caffeinate -u -t 3 &
+  BUSYPEASY_NO_SEND=1 tmo 90 "$app" --shots "$out" "$@" 2>/dev/null | grep -E "saved|no window" || true
+}
+
 case "${1:-}" in
   gen) gen ;;
+  shots) shift; cmd_shots "$@" ;;
   build) cmd_build ;;
   test) cmd_test ;;
   app) cmd_app "${2:-}" ;;
   sheet) cmd_sheet "${2:-}" ;;
   clean) rm -rf build ;;
-  *) sed -n '2,11p' "$0" ;;
+  *) sed -n '2,12p' "$0" ;;
 esac

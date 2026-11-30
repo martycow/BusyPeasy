@@ -7,8 +7,9 @@ struct BusyPeasyApp: App {
     var body: some Scene {
         Window("BusyPeasy", id: "main") {
             RootView()
-                .frame(minWidth: 980, minHeight: 640)
+                .frame(minWidth: 1080, minHeight: 680)
         }
+        .defaultSize(width: 1240, height: 820)
         .windowToolbarStyle(.unified)
         .commands { AppCommands() }
 

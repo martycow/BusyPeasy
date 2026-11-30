@@ -1,0 +1,47 @@
+import AppKit
+import SwiftUI
+
+/// `BusyPeasy --shots <folder> [section …]` saves a picture of every section of the main window and quits.
+/// For checking the interface without clicking through it. Uses real devices read-only; draws nothing on the bar.
+enum Screenshots {
+    static var requested: URL? {
+        guard let i = CommandLine.arguments.firstIndex(of: "--shots"), CommandLine.arguments.count > i + 1 else { return nil }
+        return URL(fileURLWithPath: CommandLine.arguments[i + 1])
+    }
+
+    static func run(to folder: URL) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let wanted = CommandLine.arguments.drop { $0 != "--shots" }.dropFirst(2)
+        let sections = AppSection.allCases.filter { wanted.isEmpty || wanted.contains($0.rawValue) }
+        Task {
+            try? await Task.sleep(for: .seconds(7))
+            NSApp.activate(ignoringOtherApps: true)
+            if let window = NSApp.windows.first(where: { $0.title == "BusyPeasy" }) { window.setContentSize(NSSize(width: 1240, height: 820)) }
+            try? await Task.sleep(for: .seconds(1))
+            for section in sections {
+                AppState.shared.editing = nil
+                AppState.shared.section = section
+                try? await Task.sleep(for: .milliseconds(1200))
+                capture(to: folder.appendingPathComponent("\(section.rawValue).png"))
+            }
+            if wanted.isEmpty || wanted.contains("editor"), let widget = WidgetLibrary.shared.widget("clock.simple") ?? WidgetLibrary.shared.widgets.first {
+                AppState.shared.edit(widget)
+                try? await Task.sleep(for: .milliseconds(1500))
+                capture(to: folder.appendingPathComponent("editor.png"))
+            }
+            exit(0)
+        }
+    }
+
+    private static func capture(to url: URL) {
+        guard let window = NSApp.windows.first(where: { $0.title == "BusyPeasy" && $0.contentView != nil }) ?? NSApp.windows.first(where: { $0.isVisible }),
+              let view = window.contentView?.superview ?? window.contentView else {
+            print("no window for \(url.lastPathComponent)")
+            return
+        }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        print("saved \(url.lastPathComponent) \(Int(view.bounds.width))x\(Int(view.bounds.height))")
+    }
+}

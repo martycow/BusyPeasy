@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Pictures and widgets made by language models. See docs/ARCHITECTURE.md, "AI".
 enum AIModule {
+    /// Set by the app: opens a widget in the editor.
+    static var openInEditor: ((WidgetDefinition) -> Void)?
+
     static func register(_ hub: DataHub) {
     }
 

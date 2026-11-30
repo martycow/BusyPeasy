@@ -202,11 +202,39 @@ final class DeviceModel {
     /// Starts the session saved in the bar's BUSY or CUSTOM slot, as the hardware button does.
     func startBusy(slot: String = "busy") {
         Task {
-            try? await client.press(slot)
-            try? await Task.sleep(for: .milliseconds(400))
-            try? await client.press("start")
+            do {
+                let profile = try await client.busyProfile(slot: slot)
+                guard let snapshot = Self.snapshot(from: profile) else {
+                    lastError = "Бар прислал профиль таймера, который приложение не понимает."
+                    return
+                }
+                try await client.setBusySnapshot(snapshot)
+                lastError = nil
+            } catch {
+                lastError = error.localizedDescription
+            }
             await pollBusy()
         }
+    }
+
+    /// A "just started" timer state built from a saved profile.
+    nonisolated static func snapshot(from profile: [String: Any]) -> [String: Any]? {
+        guard let timer = profile["timer_settings"] as? [String: Any], let type = timer["type"] as? String else { return nil }
+        var s: [String: Any] = ["type": type, "card_id": profile["id"] as? String ?? "00000000-0000-0000-0000-000000000000", "is_paused": false]
+        s["busy_bar_settings"] = profile["busy_bar_settings"] as? [String: Any] ?? ["theme": "busy", "show_work_phase_only": false, "trigger_smart_home": true]
+        switch type {
+        case "INFINITE": break
+        case "SIMPLE":
+            s["time_left_ms"] = timer["total_time_ms"] as? Int ?? 1_500_000
+        case "INTERVAL":
+            let work = timer["interval_work_ms"] as? Int ?? 1_500_000
+            s["current_interval"] = 0
+            s["current_interval_time_total_ms"] = work
+            s["current_interval_time_left_ms"] = work
+            s["interval_settings"] = timer
+        default: return nil
+        }
+        return ["snapshot": s, "snapshot_timestamp_ms": Int(Date().timeIntervalSince1970 * 1000)]
     }
 
     func stopBusy() {

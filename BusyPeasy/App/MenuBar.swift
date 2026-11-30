@@ -1,0 +1,149 @@
+import ServiceManagement
+import SwiftUI
+
+/// The icon in the menu bar: filled while the bar is busy.
+struct MenuBarLabel: View {
+    private let device = DeviceModel.shared
+
+    var body: some View {
+        Image(systemName: device.busy.isBusy ? "rectangle.inset.filled.badge.record" : (device.reachable == true ? "rectangle.inset.filled" : "rectangle.dashed"))
+    }
+}
+
+/// The panel under the menu bar icon: the bar's screen, pages, timer and lights at a glance.
+struct MenuBarPanel: View {
+    private let device = DeviceModel.shared
+    private let engine = ScreenEngine.shared
+    private let lights = LightsModel.shared
+    @Environment(\.openWindow) private var openWindow
+    @State private var message = ""
+
+    var body: some View {
+        @Bindable var engine = engine
+        VStack(alignment: .leading, spacing: 12) {
+            BarPreview(buffer: engine.frame, scale: 4)
+                .frame(maxWidth: .infinity)
+
+            HStack {
+                Toggle("На баре", isOn: $engine.enabled).toggleStyle(.switch).controlSize(.small)
+                Spacer()
+                Button { engine.previous() } label: { Image(systemName: "chevron.left") }.buttonStyle(.borderless)
+                Text(engine.currentPage?.name ?? "—").font(.callout).lineLimit(1).frame(maxWidth: 130)
+                Button { engine.next() } label: { Image(systemName: "chevron.right") }.buttonStyle(.borderless)
+            }
+
+            HStack {
+                TextField("Сообщение на бар", text: $message).textFieldStyle(.roundedBorder).onSubmit(send)
+                Button { send() } label: { Image(systemName: "paperplane.fill") }.disabled(message.isEmpty)
+            }
+
+            Divider()
+
+            HStack {
+                Label("Таймер: \(device.busy.phase)", systemImage: "timer").font(.callout)
+                Spacer()
+                if device.busy.isRunning {
+                    Button("Стоп") { device.stopBusy() }.controlSize(.small)
+                } else {
+                    Button("Старт") { device.startBusy() }.controlSize(.small)
+                }
+            }
+
+            if !lights.lights.isEmpty {
+                Divider()
+                HStack {
+                    Label("Свет: \(lights.onCount) из \(lights.activeLights.count)", systemImage: "lightbulb.2").font(.callout)
+                    Spacer()
+                    Button("Вкл") { lights.setAll(.power(true)) }.controlSize(.small)
+                    Button("Выкл") { lights.setAll(.power(false)) }.controlSize(.small)
+                }
+                if !lights.scenes.isEmpty {
+                    FlowRow(spacing: 6) {
+                        ForEach(lights.scenes) { scene in
+                            Button(scene.name) { lights.apply(scene: scene.id) }.controlSize(.small)
+                        }
+                    }
+                }
+                ForEach(lights.activeLights.prefix(8)) { light in
+                    HStack {
+                        let state = lights.states[light.id]
+                        Circle().fill(state?.on == true ? Color(state!.kelvin > 0 ? RGBA(255, 217, 160) : state!.color) : Color.gray.opacity(0.3)).frame(width: 10, height: 10)
+                        Text(light.name).font(.callout).lineLimit(1)
+                        Spacer()
+                        Toggle("", isOn: Binding(get: { state?.on ?? false }, set: { lights.set(.power($0), for: light.id) }))
+                            .toggleStyle(.switch).controlSize(.mini).labelsHidden()
+                    }
+                }
+            }
+
+            Divider()
+            HStack {
+                Button("Открыть BusyPeasy") {
+                    openWindow(id: "main")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                Spacer()
+                Button("Выйти") { NSApp.terminate(nil) }
+            }
+            .controlSize(.small)
+        }
+        .padding(14)
+        .frame(width: 330)
+    }
+
+    private func send() {
+        let text = message.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        engine.notify(text, seconds: max(5, Double(text.count) * 0.45))
+        message = ""
+    }
+}
+
+/// The Settings window.
+struct SettingsView: View {
+    var body: some View {
+        TabView {
+            GeneralSettings().tabItem { Label("Основные", systemImage: "gearshape") }
+            AISettingsView().tabItem { Label("ИИ", systemImage: "sparkles") }
+        }
+        .frame(width: 560, height: 460)
+    }
+}
+
+private struct GeneralSettings: View {
+    private let engine = ScreenEngine.shared
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
+
+    var body: some View {
+        @Bindable var engine = engine
+        Form {
+            Section("Запуск") {
+                Toggle("Открывать BusyPeasy при входе в систему", isOn: Binding(get: { launchAtLogin }, set: { on in
+                    do {
+                        if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                        launchAtLogin = on
+                        loginError = nil
+                    } catch {
+                        loginError = "Не получилось изменить автозапуск: \(error.localizedDescription)"
+                    }
+                }))
+                if let loginError { Text(loginError).font(.caption).foregroundStyle(.orange) }
+                Text("Виджеты на баре, правила автоматизации и синхронизация света работают, только пока приложение запущено. Окно при этом можно закрыть — приложение остаётся в строке меню.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Экран бара") {
+                Toggle("Показывать виджеты на баре", isOn: $engine.enabled)
+                Toggle("Листать страницы автоматически", isOn: $engine.rotate)
+                Toggle("Уступать экран таймеру BUSY", isOn: $engine.yieldToBusy)
+                Text("Пока идёт сессия, бар показывает свой таймер. После неё виджеты возвращаются.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Данные") {
+                LabeledContent("Папка с виджетами, страницами и звуками") {
+                    Button("Показать в Finder") { NSWorkspace.shared.open(Storage.folder) }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}

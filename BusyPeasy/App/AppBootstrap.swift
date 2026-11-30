@@ -13,8 +13,63 @@ enum AppBootstrap {
             ContactSheet.write(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
             exit(0)
         }
+        if CommandLine.arguments.contains("--lights-test") {
+            // Read-only check of lamp discovery: prints what answers and quits.
+            Task {
+                let model = LightsModel.shared
+                await model.scan()
+                print("lamps: \(model.lights.count), online: \(model.online.count), error: \(model.lastError ?? "none")")
+                for light in model.lights {
+                    let s = model.states[light.id]
+                    print("  \(light.model) \(light.address) \(light.name) on=\(s?.on ?? false) brightness=\(s?.brightness ?? -1) \(s?.color.hex ?? "?") kelvin=\(s?.kelvin ?? -1)")
+                }
+                exit(0)
+            }
+            return
+        }
+        if CommandLine.arguments.contains("--bar-test") {
+            // End-to-end check with the real bar: draws each page for a moment, reads the screen back, compares, gives the screen back.
+            Task {
+                let device = DeviceModel.shared
+                if device.host.isEmpty { await device.discover() }
+                await device.refreshStatus()
+                print("bar: \(device.host) reachable=\(device.reachable == true) firmware=\(device.status.firmware) access=\(device.accessMode) busy=\(device.busy.phase)")
+                let engine = ScreenEngine.shared
+                for page in engine.pages {
+                    // let slow sources answer first
+                    _ = engine.render(page, time: 1)
+                    try? await Task.sleep(for: .seconds(2))
+                    let frame = engine.render(page, time: 1).flattened()
+                    do {
+                        let started = Date()
+                        try await device.client.drawFrame(frame, app: DeviceModel.appName, priority: device.priority)
+                        let ms = Int(Date().timeIntervalSince(started) * 1000)
+                        try? await Task.sleep(for: .milliseconds(600))
+                        let seen = try await device.client.screen()
+                        let lit = frame.pixels.indices.filter { frame.pixels[$0].luminance > 0.2 }
+                        let match = lit.filter { seen.pixels[$0].luminance > 0.05 }.count
+                        let dark = frame.pixels.indices.filter { frame.pixels[$0].luminance < 0.02 }
+                        let darkMatch = dark.filter { seen.pixels[$0].luminance < 0.1 }.count
+                        print("page \(page.name): sent in \(ms) ms, lit pixels shown \(match)/\(lit.count), dark pixels dark \(darkMatch)/\(dark.count)")
+                    } catch {
+                        print("page \(page.name): FAILED \(error.localizedDescription)")
+                    }
+                    try? await Task.sleep(for: .seconds(1))
+                }
+                try? await device.client.clear(app: DeviceModel.appName)
+                print("screen given back")
+                exit(0)
+            }
+            return
+        }
         DeviceModel.shared.start()
         ScreenEngine.shared.start()
+        if let folder = Screenshots.requested {
+            // Look, do not touch: no frames to the bar, no rules, no effects.
+            LightsModel.shared.start()
+            Screenshots.run(to: folder)
+            return
+        }
         Modules.start()
     }
 
