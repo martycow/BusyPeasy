@@ -33,6 +33,32 @@ enum AppBootstrap {
             AppIconMaker.write(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
             exit(0)
         }
+        if CommandLine.arguments.contains("--data-test") {
+            // Asks every network data source once with default settings and prints what came back.
+            Task {
+                let wanted = ["weather", "air", "crypto", "fx", "stock", "net", "http", "rss"]
+                for prefix in wanted {
+                    guard let source = DataHub.shared.source(prefix) else { print("\(prefix): not registered"); continue }
+                    var params: [String: String] = [:]
+                    if prefix == "http" { params = ["url": "https://api.github.com/repos/apple/swift", "path": "stargazers_count"] }
+                    if prefix == "rss" { params = ["url": "https://hnrss.org/frontpage"] }
+                    let started = Date()
+                    let result = await source.fetch(params: params)
+                    let ms = Int(Date().timeIntervalSince(started) * 1000)
+                    if let result {
+                        let expected = Set(source.tokens.map(\.key))
+                        let got = Set(result.values.keys).union(result.series.keys)
+                        let missing = expected.subtracting(got).sorted()
+                        let preview = result.values.sorted { $0.key < $1.key }.prefix(6).map { "\($0.key)=\($0.value)" }.joined(separator: ", ")
+                        print("\(prefix): OK in \(ms) ms, \(got.count) values\(missing.isEmpty ? "" : ", missing: \(missing.joined(separator: " "))") | \(preview)")
+                    } else {
+                        print("\(prefix): FAILED (nil) in \(ms) ms")
+                    }
+                }
+                exit(0)
+            }
+            return
+        }
         if CommandLine.arguments.contains("--busy-test") {
             // Starts the saved BUSY session on the real bar for three seconds and stops it again.
             Task {

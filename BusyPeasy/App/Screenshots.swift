@@ -16,7 +16,17 @@ enum Screenshots {
         Task {
             try? await Task.sleep(for: .seconds(7))
             NSApp.activate(ignoringOtherApps: true)
-            if let window = NSApp.windows.first(where: { $0.title == "BusyPeasy" }) { window.setContentSize(NSSize(width: 1240, height: 820)) }
+            if let window = NSApp.windows.first(where: { $0.title == "BusyPeasy" && $0.frame.width > 400 }) {
+                window.setContentSize(NSSize(width: 1240, height: 820))
+            } else {
+                // macOS remembered that the main window was closed: open one just for the pictures.
+                let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 1240, height: 820), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+                window.title = "BusyPeasy"
+                window.contentViewController = NSHostingController(rootView: RootView().frame(minWidth: 1240, minHeight: 820))
+                window.isReleasedWhenClosed = false
+                window.makeKeyAndOrderFront(nil)
+                shotWindow = window
+            }
             try? await Task.sleep(for: .seconds(1))
             for section in sections {
                 AppState.shared.editing = nil
@@ -33,8 +43,10 @@ enum Screenshots {
         }
     }
 
+    private static var shotWindow: NSWindow?
+
     private static func capture(to url: URL) {
-        guard let window = NSApp.windows.first(where: { $0.title == "BusyPeasy" && $0.contentView != nil }) ?? NSApp.windows.first(where: { $0.isVisible }),
+        guard let window = shotWindow ?? NSApp.windows.first(where: { $0.title == "BusyPeasy" && $0.frame.width > 400 }),
               let view = window.contentView?.superview ?? window.contentView else {
             print("no window for \(url.lastPathComponent)")
             return
