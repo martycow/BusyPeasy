@@ -1,0 +1,35 @@
+[
+  {"id": "clock.big", "name": "Большие часы", "category": "Время", "summary": "Часы и минуты во весь экран, двоеточие мигает.", "symbol": "clock", "refresh": 0.5,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "tz", "label": "Часовой пояс (пусто — местный)", "value": ""}],
+   "layouts": {
+     "full": [{"kind": "text", "x": 36, "y": 2, "align": "center", "font": "huge", "color": "{{param.color}}", "text": "{{time.HH}}{{time.colon}}{{time.mm}}"}],
+     "half": [{"kind": "text", "x": 18, "y": 3, "align": "center", "font": "large", "color": "{{param.color}}", "text": "{{time.HH}}{{time.colon}}{{time.mm}}"}],
+     "third": [{"kind": "text", "x": 12, "y": 1, "align": "center", "font": "medium", "color": "{{param.color}}", "text": "{{time.HH}}"}, {"kind": "text", "x": 12, "y": 9, "align": "center", "font": "medium", "color": "{{param.color}}", "text": "{{time.mm}}"}]
+   }},
+  {"id": "clock.simple", "name": "Часы с датой", "category": "Время", "summary": "Время сверху, день недели и число снизу.", "symbol": "calendar.badge.clock", "refresh": 0.5,
+   "params": [{"key": "color", "label": "Цвет времени", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет даты", "kind": "color", "value": "#FF9500"}],
+   "layouts": {
+     "full": [{"kind": "text", "x": 2, "y": 3, "font": "large", "color": "{{param.color}}", "text": "{{time.HH}}{{time.colon}}{{time.mm}}"}, {"kind": "text", "x": 70, "y": 1, "align": "right", "font": "small", "color": "{{param.accent}}", "text": "{{time.weekday}}"}, {"kind": "text", "x": 70, "y": 9, "align": "right", "font": "small", "color": "#8E8E93", "text": "{{time.day}} {{time.monthName}}"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "align": "center", "font": "medium", "color": "{{param.color}}", "text": "{{time.HH}}{{time.colon}}{{time.mm}}"}, {"kind": "text", "x": 18, "y": 9, "align": "center", "font": "tiny", "color": "{{param.accent}}", "text": "{{time.weekday}} {{time.day}}"}],
+     "third": [{"kind": "text", "x": 12, "y": 1, "align": "center", "font": "tiny", "color": "{{param.color}}", "text": "{{time.HH}}{{time.colon}}{{time.mm}}"}, {"kind": "text", "x": 12, "y": 9, "align": "center", "font": "tiny", "color": "{{param.accent}}", "text": "{{time.weekday}} {{time.day}}"}]
+   }},
+  {"id": "sys.cpu", "name": "Процессор", "category": "Mac", "summary": "Загрузка процессора с графиком.", "symbol": "cpu", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "icon", "icon": "cpu", "x": 1, "y": 0, "color": "{{sys.cpu|ramp}}"}, {"kind": "text", "x": 23, "y": 1, "align": "right", "font": "tiny", "text": "{{sys.cpu}}%"}, {"kind": "spark", "series": "sys.cpu.history", "x": 1, "y": 9, "w": 22, "h": 7, "min": 0, "max": 100, "style": "area", "color": "{{sys.cpu|ramp}}"}],
+     "half": [{"kind": "icon", "icon": "cpu", "x": 1, "y": 0, "color": "{{sys.cpu|ramp}}"}, {"kind": "text", "x": 35, "y": 0, "align": "right", "font": "small", "text": "{{sys.cpu}}%"}, {"kind": "spark", "series": "sys.cpu.history", "x": 1, "y": 9, "w": 34, "h": 7, "min": 0, "max": 100, "style": "area", "color": "{{sys.cpu|ramp}}"}],
+     "full": [{"kind": "icon", "icon": "cpu", "x": 1, "y": 0, "color": "{{sys.cpu|ramp}}"}, {"kind": "text", "x": 10, "y": 0, "font": "small", "color": "#8E8E93", "text": "CPU"}, {"kind": "text", "x": 71, "y": 0, "align": "right", "font": "small", "text": "{{sys.cpu}}%"}, {"kind": "spark", "series": "sys.cpu.history", "x": 0, "y": 9, "w": 72, "h": 7, "min": 0, "max": 100, "style": "area", "color": "{{sys.cpu|ramp}}"}]
+   },
+   "alerts": []},
+  {"id": "sys.mem", "name": "Память", "category": "Mac", "summary": "Занятая память в процентах и шкалой.", "symbol": "memorychip", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "icon", "icon": "ram", "x": 1, "y": 0, "color": "#32C8FF"}, {"kind": "text", "x": 23, "y": 1, "align": "right", "font": "tiny", "text": "{{sys.mem}}%"}, {"kind": "bar", "value": "{{sys.mem}}", "x": 1, "y": 11, "w": 22, "h": 3, "color": "{{sys.mem|ramp}}"}],
+     "half": [{"kind": "icon", "icon": "ram", "x": 1, "y": 0, "color": "#32C8FF"}, {"kind": "text", "x": 35, "y": 0, "align": "right", "font": "small", "text": "{{sys.mem}}%"}, {"kind": "bar", "value": "{{sys.mem}}", "x": 1, "y": 11, "w": 34, "h": 3, "color": "{{sys.mem|ramp}}"}],
+     "full": [{"kind": "icon", "icon": "ram", "x": 1, "y": 0, "color": "#32C8FF"}, {"kind": "text", "x": 10, "y": 0, "font": "small", "color": "#8E8E93", "text": "RAM"}, {"kind": "text", "x": 71, "y": 0, "align": "right", "font": "small", "text": "{{sys.memUsed}}/{{sys.memTotal}}G"}, {"kind": "bar", "value": "{{sys.mem}}", "x": 1, "y": 11, "w": 70, "h": 3, "color": "{{sys.mem|ramp}}"}]
+   }},
+  {"id": "sys.net", "name": "Сеть", "category": "Mac", "summary": "Скорость загрузки и отдачи.", "symbol": "arrow.up.arrow.down", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 1, "font": "tiny", "color": "#34C759", "text": "↓"}, {"kind": "text", "x": 23, "y": 1, "align": "right", "font": "tiny", "text": "{{sys.down}}"}, {"kind": "text", "x": 0, "y": 9, "font": "tiny", "color": "#FF9500", "text": "↑"}, {"kind": "text", "x": 23, "y": 9, "align": "right", "font": "tiny", "text": "{{sys.up}}"}],
+     "half": [{"kind": "text", "x": 1, "y": 0, "font": "small", "color": "#34C759", "text": "↓"}, {"kind": "text", "x": 35, "y": 0, "align": "right", "font": "small", "text": "{{sys.down}}"}, {"kind": "text", "x": 1, "y": 9, "font": "small", "color": "#FF9500", "text": "↑"}, {"kind": "text", "x": 35, "y": 9, "align": "right", "font": "small", "text": "{{sys.up}}"}],
+     "full": [{"kind": "text", "x": 1, "y": 0, "font": "small", "color": "#34C759", "text": "↓ {{sys.down}}"}, {"kind": "text", "x": 71, "y": 0, "align": "right", "font": "small", "color": "#FF9500", "text": "↑ {{sys.up}}"}, {"kind": "spark", "series": "sys.down.history", "x": 0, "y": 9, "w": 72, "h": 7, "min": 0, "style": "area", "color": "#34C759"}]
+   }}
+]

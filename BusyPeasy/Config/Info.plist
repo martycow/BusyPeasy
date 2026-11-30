@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>ru</string>
+	<key>CFBundleDisplayName</key><string>BusyPeasy</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSLocalNetworkUsageDescription</key><string>BusyPeasy находит BUSY Bar и лампы в вашей сети и управляет ими напрямую.</string>
+	<key>NSBonjourServices</key>
+	<array><string>_http._tcp</string></array>
+	<key>NSAudioCaptureUsageDescription</key><string>BusyPeasy слушает звук Mac, чтобы свет и экран BUSY Bar двигались под музыку. Звук никуда не записывается и не отправляется.</string>
+	<key>NSAppleEventsUsageDescription</key><string>BusyPeasy спрашивает у «Музыки» и Spotify, что сейчас играет, чтобы показать это на BUSY Bar.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key><string>BusyPeasy показывает ближайшее событие календаря на BUSY Bar.</string>
+	<key>NSRemindersFullAccessUsageDescription</key><string>BusyPeasy показывает число незавершённых напоминаний на BUSY Bar.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key><true/>
+		<key>NSAllowsArbitraryLoads</key><true/>
+	</dict>
+</dict>
+</plist>
