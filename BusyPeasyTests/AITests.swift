@@ -414,8 +414,12 @@ struct AITests {
             w.layouts["third"]!.append(layer)
         }
         #expect(spark.contains { $0.contains("history key") && $0.contains("sys.cpu.history") })
-        let wide = try problems { $0.layouts["third"]![0].font = .huge }
-        #expect(wide.contains { $0.contains("px wide") && $0.contains("24-pixel canvas") })
+        // long enough to stick out whatever the sample value is
+        let wide = try problems {
+            $0.layouts["third"]![0].font = .huge
+            $0.layouts["third"]![0].text = "{{time.weekPercent}}% недели"
+        }
+        #expect(wide.contains { $0.contains("px wide") && $0.contains("24-pixel canvas") }, "\(wide)")
     }
 
     @Test func widgetAnswerParserRepairsAndExplains() throws {
