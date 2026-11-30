@@ -86,6 +86,12 @@ final class AISettings {
         defaults.set(model, forKey: "ai.model.text.\(id.rawValue)")
     }
 
+    /// The image model to use: the user's pick, else the default (the field may be left empty).
+    var resolvedImageModel: String {
+        let picked = imageModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        return picked.isEmpty ? OpenAIProvider.defaultImageModel : picked
+    }
+
     func textModelList(_ id: AIProviderID) -> [AIModelInfo] { (models[id] ?? []).filter { !$0.makesImages } }
     var imageModelList: [AIModelInfo] { (models[.openai] ?? []).filter(\.makesImages) }
 
@@ -154,7 +160,7 @@ final class AISettings {
             checks[id] = Check(ok: false, text: error.fullText)
             return
         }
-        checks[id] = Check(ok: true, text: Self.checkText(id, models: models[id] ?? [], textModel: textModel(id), imageModel: imageModel))
+        checks[id] = Check(ok: true, text: Self.checkText(id, models: models[id] ?? [], textModel: textModel(id), imageModel: resolvedImageModel))
     }
 
     /// What a successful check means, in plain words.

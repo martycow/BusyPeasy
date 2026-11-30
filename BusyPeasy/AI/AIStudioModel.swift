@@ -256,7 +256,8 @@ final class AIStudioModel {
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private var pictureTask: Task<Void, Never>?
     @ObservationIgnored private var widgetTask: Task<Void, Never>?
-    @ObservationIgnored private var methods: [AIProviderID: PictureMethod] = [:]
+    /// The user's pick of a method per provider (observed: the method picker shows it).
+    private var methods: [AIProviderID: PictureMethod] = [:]
 
     private init() {
         pictureTarget = PixelTarget(rawValue: defaults.string(forKey: "ai.picture.target") ?? "") ?? .full
@@ -268,10 +269,11 @@ final class AIStudioModel {
 
     // MARK: Picture
 
-    /// The method for a provider: the user's pick, else the usual one. Providers without an image endpoint always draw by pixels.
+    /// The method for a provider: the user's pick, else the usual one for the chosen size (icons come out better by pixels).
+    /// Providers without an image endpoint always draw by pixels.
     func method(for provider: AIProviderID) -> PictureMethod {
         guard provider.makesImages else { return .pixels }
-        return methods[provider] ?? .imageModel
+        return methods[provider] ?? PictureMethod.preferred(for: provider, target: pictureTarget)
     }
 
     func setMethod(_ method: PictureMethod, for provider: AIProviderID) {
@@ -313,7 +315,7 @@ final class AIStudioModel {
                     self.picture.show(pixels: answer.buffer, prompt: prompt, name: PictureDraft.suggestedName(prompt), notes: answer.notes)
                     self.picture.remember(in: self.history, origin: id.rawValue, model: model, method: .pixels)
                 case .imageModel:
-                    let model = settings.imageModel
+                    let model = settings.resolvedImageModel
                     let data = try await PictureGenerator.image(prompt: prompt, target: target, colors: colors, allowText: allowText,
                                                                 provider: provider, model: model, quality: quality) { self.pictureStatus = $0 }
                     guard let source = SourceBitmap(data: data) else {
