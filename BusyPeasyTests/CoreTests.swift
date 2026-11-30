@@ -62,6 +62,25 @@ struct CoreTests {
         }
     }
 
+    @Test func animationLoopsAndSurvivesGIF() throws {
+        var a = PixelBuffer(width: 24, height: 16, fill: .black), b = PixelBuffer(width: 24, height: 16, fill: .black)
+        a.fillRect(x: 2, y: 2, w: 6, h: 6, RGBA(255, 0, 0))
+        b.fillRect(x: 12, y: 8, w: 6, h: 6, RGBA(0, 255, 0))
+        let animation = PixelAnimation(frames: [a, b], delays: [0.2, 0.3])
+        #expect(animation.duration == 0.5 && animation.isAnimated)
+        #expect(animation.frame(at: 0.1) == a && animation.frame(at: 0.25) == b && animation.frame(at: 0.55) == a)
+        #expect(animation.index(at: 0.49) == 1 && animation.index(at: 1.05) == 0)
+        let data = try #require(animation.gifData())
+        let back = try #require(PixelAnimation.from(imageData: data))
+        #expect(back.frames.count == 2 && back.width == 24 && back.height == 16)
+        #expect(back.frames[0][3, 3].r > 200 && back.frames[0][3, 3].g < 60)
+        #expect(back.frames[1][13, 9].g > 200 && back.frames[1][3, 3].r < 60)
+        #expect(abs(back.delays[0] - 0.2) < 0.02 && abs(back.delays[1] - 0.3) < 0.02)
+        // scaled on reading, and thinned to a frame limit with the time kept
+        let small = try #require(PixelAnimation.from(imageData: data, width: 12, height: 8, maxFrames: 1))
+        #expect(small.frames.count == 1 && small.width == 12 && abs(small.duration - 0.5) < 0.03)
+    }
+
     @Test func melodyMakesSamples() {
         let data = SoundLibrary.synthesize("C5:100 -:50 E5:100")
         #expect(data.count == Int(44100 * 0.25) * 2)

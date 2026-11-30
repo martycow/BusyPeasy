@@ -149,6 +149,7 @@ final class AssetStore {
     static let shared = AssetStore()
 
     private var cache: [String: PixelBuffer] = [:]
+    private var animations: [String: PixelAnimation] = [:]
     private(set) var ids: [String] = []
 
     private init() { reload() }
@@ -161,26 +162,66 @@ final class AssetStore {
 
     func reload() {
         let files = (try? FileManager.default.contentsOfDirectory(at: Self.folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        ids = files.filter { $0.pathExtension == "png" }
+        ids = files.filter { $0.pathExtension == "png" || $0.pathExtension == "gif" }
             .sorted { (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                 > (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast }
             .map { $0.deletingPathExtension().lastPathComponent }
     }
 
+    /// The picture, or the first frame of an animated one.
     func buffer(_ id: String) -> PixelBuffer? {
         if let hit = cache[id] { return hit }
+        if let animation = animation(id) { return animation.frames.first }
         let url = Self.folder.appendingPathComponent(id + ".png")
         guard let data = try? Data(contentsOf: url), let buffer = PixelBuffer.from(imageData: data) else { return nil }
         cache[id] = buffer
         return buffer
     }
 
+    /// The picture as it looks `time` seconds in: the right frame of an animated one, the picture itself otherwise.
+    func buffer(_ id: String, time: Double) -> PixelBuffer? {
+        if let animation = animation(id) { return animation.frame(at: time) }
+        return buffer(id)
+    }
+
+    /// Nil for still pictures.
+    func animation(_ id: String) -> PixelAnimation? {
+        if let hit = animations[id] { return hit }
+        let url = Self.folder.appendingPathComponent(id + ".gif")
+        guard let data = try? Data(contentsOf: url), let animation = PixelAnimation.from(imageData: data) else { return nil }
+        animations[id] = animation
+        return animation
+    }
+
+    func isAnimated(_ id: String) -> Bool { animation(id)?.isAnimated == true }
+
+    /// Saves an animated picture as a GIF and returns its id. One frame is saved as a still picture.
+    @discardableResult
+    func save(_ animation: PixelAnimation, name: String) -> String {
+        guard animation.frames.count > 1 else { return save(animation.frames.first ?? PixelBuffer(width: 1, height: 1), name: name) }
+        let id = Self.cleanID(name)
+        try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(id + ".png"))
+        if let data = animation.gifData() {
+            try? data.write(to: Self.folder.appendingPathComponent(id + ".gif"), options: .atomic)
+        }
+        cache[id] = nil
+        animations[id] = animation
+        reload()
+        return id
+    }
+
+    private static func cleanID(_ name: String) -> String {
+        let cleaned = name.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" }
+        let id = String(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return id.isEmpty ? "image-\(Int(Date().timeIntervalSince1970))" : id
+    }
+
     /// Saves a picture and returns its id. The id is the cleaned name; an existing picture with that name is replaced.
     @discardableResult
     func save(_ buffer: PixelBuffer, name: String) -> String {
-        let cleaned = name.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" }
-        var id = String(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        if id.isEmpty { id = "image-\(Int(Date().timeIntervalSince1970))" }
+        let id = Self.cleanID(name)
+        try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(id + ".gif"))
+        animations[id] = nil
         if let data = buffer.pngData() {
             try? data.write(to: Self.folder.appendingPathComponent(id + ".png"), options: .atomic)
         }
@@ -191,7 +232,9 @@ final class AssetStore {
 
     func delete(_ id: String) {
         try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(id + ".png"))
+        try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(id + ".gif"))
         cache[id] = nil
+        animations[id] = nil
         reload()
     }
 }

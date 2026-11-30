@@ -14,6 +14,8 @@ final class ScreenEngine {
         var background = RGBA.black
         var until: Date
         var frame: PixelBuffer?
+        var animation: PixelAnimation?
+        var started = Date()
     }
 
     var pages: [Page] = [] { didSet { if pages != oldValue { Storage.save(pages, to: "pages.json") } } }
@@ -101,6 +103,13 @@ final class ScreenEngine {
         if let sound { SoundLibrary.shared.play(sound) }
     }
 
+    /// Plays an animated picture over everything for a few seconds.
+    func notify(animation: PixelAnimation, seconds: Double = 8, sound: String? = nil, led: RGBA? = nil) {
+        overlay = Overlay(text: "", until: Date().addingTimeInterval(seconds), animation: animation)
+        if let led { pendingLED = led }
+        if let sound { SoundLibrary.shared.play(sound) }
+    }
+
     func dismissOverlay() { overlay = nil }
 
     /// Blinks the bar's status LED with the next frame.
@@ -140,7 +149,11 @@ final class ScreenEngine {
 
         var new: PixelBuffer
         if let o = overlay, o.until > now {
-            new = o.frame ?? Self.messageFrame(o.text, color: o.color, background: o.background, time: time)
+            if let animation = o.animation {
+                new = Self.centered(animation.frame(at: now.timeIntervalSince(o.started)))
+            } else {
+                new = o.frame.map(Self.centered) ?? Self.messageFrame(o.text, color: o.color, background: o.background, time: time)
+            }
         } else {
             if overlay != nil { overlay = nil }
             if let custom = takeover?(time) {
@@ -207,6 +220,14 @@ final class ScreenEngine {
         guard holdsScreen else { return }
         holdsScreen = false
         try? await DeviceModel.shared.client.clear(app: DeviceModel.appName)
+    }
+
+    /// A picture of any size in the middle of a black 72×16 screen.
+    static func centered(_ picture: PixelBuffer) -> PixelBuffer {
+        if picture.width == PageRenderer.width, picture.height == PageRenderer.height { return picture }
+        var out = PixelBuffer(width: PageRenderer.width, height: PageRenderer.height, fill: .black)
+        out.blit(picture, x: (PageRenderer.width - picture.width) / 2, y: (PageRenderer.height - picture.height) / 2)
+        return out
     }
 
     static func messageFrame(_ text: String, color: RGBA, background: RGBA, time: Double) -> PixelBuffer {

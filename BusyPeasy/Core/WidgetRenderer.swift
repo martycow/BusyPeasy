@@ -64,7 +64,7 @@ enum WidgetRenderer {
         case .spark: drawSpark(layer, &out, ctx, params, color)
         case .image:
             let id = Template.render(layer.icon ?? "", ctx, params: params)
-            guard var image = AssetStore.shared.buffer(id.hasPrefix("asset:") ? String(id.dropFirst(6)) : id) else { return }
+            guard var image = AssetStore.shared.buffer(id.hasPrefix("asset:") ? String(id.dropFirst(6)) : id, time: time) else { return }
             if let w = layer.w, let h = layer.h, w != image.width || h != image.height, let cg = image.cgImage() {
                 image = PixelBuffer.from(cgImage: cg, width: w, height: h, fit: false, smooth: true)
             }
