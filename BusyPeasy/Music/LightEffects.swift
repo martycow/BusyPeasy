@@ -131,6 +131,8 @@ nonisolated struct EffectEngine: Sendable {
             case .pulse:
                 color = PaletteMath.pick(colors, paletteStep - 1).mixed(with: PaletteMath.pick(colors, paletteStep), fade)
                 drive = pow(energy(lamp.band, f, auto: f.bass), 1.4) * activity
+                // a kick lasts a few hundredths of a second: the lamp must get to full brightness within it
+                attack *= 0.25
 
             case .spectrum:
                 var place = (Double(index) + 0.5) / Double(max(1, count))
