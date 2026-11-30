@@ -9,6 +9,8 @@ enum AppBootstrap {
         guard !started else { return }
         started = true
         registerSources()
+        // Under unit tests the app is only a host: do not talk to real devices.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil { return }
         if let i = CommandLine.arguments.firstIndex(of: "--sheet"), CommandLine.arguments.count > i + 1 {
             ContactSheet.write(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
             exit(0)
