@@ -1,0 +1,689 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The "ИИ-студия" screen: a picture by description, a widget by description, a picture from a file.
+struct AIStudioView: View {
+    @Bindable private var model = AIStudioModel.shared
+    @State private var dropTargeted = false
+
+    var body: some View {
+        Screen("ИИ-студия", subtitle: "Картинки и виджеты для бара: по описанию или из файла") {
+            Picker("Раздел", selection: $model.tab) {
+                ForEach(AIStudioModel.Tab.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 420)
+
+            switch model.tab {
+            case .picture: AIPictureTab(model: model)
+            case .widget: AIWidgetTab(model: model)
+            case .importing: AIImportTab(model: model)
+            }
+
+            if model.tab != .widget { AIHistoryStrip(model: model) }
+        }
+        .onDrop(of: [.fileURL, .image], isTargeted: $dropTargeted) { model.handleDrop($0) }
+        .overlay {
+            if dropTargeted {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(.tint, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
+                    .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay { Label("Отпустите, чтобы превратить картинку в точки", systemImage: "square.and.arrow.down").font(.title3) }
+                    .padding(12)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+/// A running request: what is happening, for how long, and a way to stop it.
+private struct AIBusyRow: View {
+    let status: String
+    let started: Date?
+    let cancel: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text(status)
+            if let started {
+                TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                    Text("\(max(0, Int(timeline.date.timeIntervalSince(started)))) с")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Button("Отменить", action: cancel)
+        }
+    }
+}
+
+/// An error in plain words: what happened, what to do, and the server's own words in small print.
+private struct AIErrorBox: View {
+    let error: AIError
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(error.message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            if !error.hint.isEmpty { Text(error.hint) }
+            if !error.detail.isEmpty {
+                Text("Ответ сервера: " + error.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            if error.kind == .noKey || error.kind == .badKey || error.kind == .modelMissing {
+                SettingsLink { Text("Открыть настройки") }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Which provider does the work, which model it will use, and what is missing when it is not ready.
+private struct AIProviderRow: View {
+    let title: String
+    @Binding var provider: AIProviderID
+    /// The model that will be asked, as a name for the user.
+    let modelName: String
+
+    var body: some View {
+        let settings = AISettings.shared
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Picker(title, selection: $provider) {
+                    ForEach(AIProviderID.allCases) { Text($0.title).tag($0) }
+                }
+                .frame(maxWidth: 380)
+                Spacer()
+            }
+            if settings.isConfigured(provider) {
+                HStack(spacing: 6) {
+                    Text("Модель: \(modelName).").foregroundStyle(.secondary)
+                    SettingsLink { Text("Изменить в настройках") }.buttonStyle(.link)
+                }
+                .font(.callout)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Для \(provider.shortTitle) нужен ключ API.", systemImage: "key")
+                        .foregroundStyle(.orange)
+                    if provider == .openai {
+                        Text("Войти через подписку ChatGPT нельзя: OpenAI не разрешает это сторонним программам. Ключ API создаётся отдельно на platform.openai.com и оплачивается отдельно от подписки. Без ключа можно сделать картинку в приложении ChatGPT и перетащить файл в это окно — раздел «Импорт».")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    SettingsLink { Text("Вставить ключ в настройках") }
+                }
+            }
+        }
+    }
+
+    /// The text model's name for the user; LM Studio without a pick takes the first suitable one.
+    static func textModelName(_ id: AIProviderID) -> String {
+        let name = AISettings.shared.textModel(id)
+        return name.isEmpty ? "первая подходящая из загруженных в LM Studio" : name
+    }
+}
+
+// MARK: - Picture
+
+private struct AIPictureTab: View {
+    @Bindable var model: AIStudioModel
+
+    var body: some View {
+        @Bindable var settings = AISettings.shared
+        let provider = settings.pictureProvider
+        let method = model.method(for: provider)
+
+        Card("Что нарисовать", symbol: "paintbrush.pointed") {
+            TextField("Описание", text: $model.picturePrompt, prompt: Text("Например: рыжий кот спит, пиксель-арт"), axis: .vertical)
+                .lineLimit(2...5)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { model.generatePicture() }
+
+            AIProviderRow(title: "Кто рисует", provider: $settings.pictureProvider,
+                          modelName: method == .imageModel ? settings.resolvedImageModel : AIProviderRow.textModelName(provider))
+
+            if provider.makesImages {
+                Picker("Способ", selection: Binding(get: { model.method(for: provider) }, set: { model.setMethod($0, for: provider) })) {
+                    ForEach(PictureMethod.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 380)
+            }
+            Text(method == .imageModel
+                 ? "Модель рисует большую картинку, а приложение уменьшает её до точек бара. Лучше для сцен на весь экран."
+                 : "Текстовая модель сразу пишет картинку по точкам. Лучше для значков; так рисуют Claude и модели в LM Studio.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 16) {
+                Picker("Размер", selection: $model.pictureTarget) {
+                    ForEach(PixelTarget.allCases) { Text($0.title).tag($0) }
+                }
+                .frame(maxWidth: 260)
+                Stepper("Цветов: \(model.pictureColors)", value: $model.pictureColors, in: 2...16)
+                    .fixedSize()
+                Toggle("Можно надписи", isOn: $model.allowText)
+                    .help("Без этого модель просят рисовать без букв и цифр: на 16 точках в высоту они редко читаются.")
+                Spacer()
+            }
+            if method == .imageModel {
+                Picker("Качество большой картинки", selection: $model.quality) {
+                    Text("Низкое — дешевле, для бара хватает").tag("low")
+                    Text("Среднее").tag("medium")
+                    Text("Высокое — дороже и дольше").tag("high")
+                }
+                .frame(maxWidth: 460)
+            }
+
+            if let status = model.pictureStatus {
+                AIBusyRow(status: status, started: model.pictureStarted) { model.cancelPicture() }
+            } else {
+                HStack(spacing: 12) {
+                    Button(model.picture.buffer == nil ? "Нарисовать" : "Нарисовать ещё раз") { model.generatePicture() }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .disabled(model.picturePrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    if model.picture.buffer != nil {
+                        Text("Прежняя картинка останется в истории.").font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if let error = model.pictureError { AIErrorBox(error: error) }
+        }
+
+        PictureResultView(model: model, draft: model.picture)
+    }
+}
+
+// MARK: - Result of a picture: preview, conversion, pixel editor, actions
+
+private struct PictureResultView: View {
+    let model: AIStudioModel
+    @Bindable var draft: PictureDraft
+
+    var body: some View {
+        if let buffer = draft.buffer {
+            Card("Результат", symbol: "square.grid.3x3.fill") {
+                preview(buffer)
+                HStack(spacing: 6) {
+                    Text("\(buffer.width)×\(buffer.height) точек, цветов: \(buffer.colorCount).")
+                    if draft.edited { Text("Есть правки по точкам.") }
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                ForEach(draft.notes, id: \.self) { note in
+                    Text(note).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            if draft.source != nil { ConversionCard(draft: draft) }
+            PixelEditorCard(draft: draft)
+            actions(buffer)
+        }
+    }
+
+    @ViewBuilder private func preview(_ buffer: PixelBuffer) -> some View {
+        if buffer.width == PageRenderer.width, buffer.height == PageRenderer.height {
+            BarPreview(buffer: buffer.flattened(), scale: 8)
+        } else {
+            HStack(alignment: .center, spacing: 28) {
+                PixelPreview(buffer: buffer.flattened(), scale: buffer.width <= 16 ? 12 : 9)
+                VStack(alignment: .leading, spacing: 6) {
+                    BarPreview(buffer: buffer.flattened().centered(width: PageRenderer.width, height: PageRenderer.height, fill: .black), scale: 4)
+                    Text("Так это выглядит на экране бара").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func actions(_ buffer: PixelBuffer) -> some View {
+        Card("Что сделать с картинкой", symbol: "square.and.arrow.down") {
+            HStack {
+                Text("Название")
+                TextField("Название", text: $draft.name)
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 260)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { showButton; pictureButton; iconButton(buffer); widgetButton }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) { showButton; pictureButton }
+                    HStack(spacing: 10) { iconButton(buffer); widgetButton }
+                }
+            }
+            if let note = model.actionNote {
+                Label(note, systemImage: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var showButton: some View {
+        Button("Показать на баре", systemImage: "play.rectangle") { model.showOnBar(draft) }
+            .help("Показывает картинку на экране бара 10 секунд. Картинка меньше экрана встаёт по центру.")
+    }
+
+    private var pictureButton: some View {
+        Button("Сохранить как картинку", systemImage: "photo") { model.saveAsPicture(draft) }
+            .help("Картинка появится в списке сохранённых и подойдёт для слоя «Картинка» в виджете.")
+    }
+
+    @ViewBuilder private func iconButton(_ buffer: PixelBuffer) -> some View {
+        if buffer.width <= 24 {
+            Button("Сохранить как значок", systemImage: "star.square") { model.saveAsIcon(draft) }
+                .help("Значок появится в списке значков под этим названием.")
+        }
+    }
+
+    private var widgetButton: some View {
+        Button("Сделать виджет", systemImage: "rectangle.3.group") { model.makeWidget(draft) }
+            .help("Создаёт в библиотеке виджет, который показывает эту картинку в любом из трёх размеров.")
+    }
+}
+
+/// The settings between the big picture and the LED pixels. Every change is converted again at once.
+private struct ConversionCard: View {
+    @Bindable var draft: PictureDraft
+
+    var body: some View {
+        Card("Как превратить в точки", symbol: "slider.horizontal.3") {
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
+                GridRow {
+                    Text("Размер")
+                    Picker("Размер", selection: $draft.target) {
+                        ForEach(PixelTarget.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 240)
+                }
+                GridRow {
+                    Text("Кадр")
+                    Picker("Кадр", selection: $draft.options.fit) {
+                        ForEach(ConversionOptions.Fit.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 320)
+                    .help("Заполнить — картинка занимает всё место, лишнее обрезается. Вписать — видна целиком, по краям пусто. Растянуть — сжимается по форме.")
+                }
+                GridRow {
+                    Text("Фон")
+                    Picker("Фон", selection: $draft.options.background) {
+                        ForEach(ConversionOptions.Background.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 320)
+                    .help("В чёрный — точки фона не горят. Прозрачный — под картинкой видны другие слои виджета.")
+                }
+                slider("Порог фона", $draft.options.threshold, 0...1)
+                    .help("Насколько точка должна отличаться от фона, чтобы остаться в картинке.")
+                slider("Приближение", $draft.options.zoom, 0.5...4)
+                slider("Сдвиг вбок", $draft.options.offsetX, -1...1)
+                slider("Сдвиг вверх-вниз", $draft.options.offsetY, -1...1)
+                slider("Резкость", $draft.options.sharpen, 0...1)
+                slider("Контраст", $draft.options.contrast, 0...1)
+                slider("Насыщенность", $draft.options.saturation, 0...1)
+                GridRow {
+                    Text("Цвета")
+                    Stepper(draft.options.colors == 0 ? "Без ограничения" : "Не больше \(draft.options.colors)", value: colors, in: 0...32)
+                        .fixedSize()
+                }
+            }
+            Toggle("Обрезать пустые поля вокруг рисунка", isOn: $draft.options.trim)
+            HStack {
+                Button("Вернуть обычные настройки") { draft.options = .preferred(for: draft.target) }
+                if draft.edited {
+                    Text("Правки по точкам пропадут при смене настроек; вернуть их можно кнопкой «Отменить правку».")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// 0 = no limit, otherwise at least two colors: the stepper skips 1.
+    private var colors: Binding<Int> {
+        Binding(get: { draft.options.colors }, set: { new in
+            let old = draft.options.colors
+            draft.options.colors = new == 1 ? (old == 0 ? 2 : 0) : new
+        })
+    }
+
+    private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
+        GridRow {
+            Text(title)
+            Slider(value: value, in: range).frame(maxWidth: 320)
+        }
+    }
+}
+
+/// A tiny pixel editor: click or drag to paint single LEDs.
+private struct PixelEditorCard: View {
+    @Bindable var draft: PictureDraft
+    @State private var color = Color.white
+    @State private var tool = Tool.brush
+    @State private var stroking = false
+
+    enum Tool: String, CaseIterable, Identifiable {
+        case brush, eraser, pipette
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .brush: "Кисть"
+            case .eraser: "Ластик"
+            case .pipette: "Пипетка"
+            }
+        }
+    }
+
+    var body: some View {
+        if let buffer = draft.buffer {
+            let scale = Self.scale(for: buffer)
+            Card("Правка по точкам", symbol: "pencil.tip") {
+                PixelPreview(buffer: buffer, scale: scale, dots: false, showGrid: true)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                            .onChanged { value in
+                                let x = Int((value.location.x / scale).rounded(.down)), y = Int((value.location.y / scale).rounded(.down))
+                                if !stroking {
+                                    stroking = true
+                                    if tool != .pipette { draft.beginStroke() }
+                                }
+                                touch(x, y)
+                            }
+                            .onEnded { _ in
+                                stroking = false
+                                if tool == .pipette { tool = .brush }
+                            }
+                    )
+                HStack(spacing: 12) {
+                    Picker("Инструмент", selection: $tool) {
+                        ForEach(Tool.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 260)
+                    ColorPicker("Цвет кисти", selection: $color, supportsOpacity: false)
+                        .labelsHidden()
+                        .help("Цвет кисти")
+                    HStack(spacing: 4) {
+                        ForEach(draft.palette, id: \.self) { swatch in
+                            Button {
+                                color = Color(swatch)
+                                tool = .brush
+                            } label: {
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .fill(Color(swatch))
+                                    .frame(width: 18, height: 18)
+                                    .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(.primary.opacity(0.25), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .help("Цвет из картинки: \(swatch.hex)")
+                        }
+                    }
+                    Spacer()
+                    Button("Отменить правку", systemImage: "arrow.uturn.backward") { draft.undo() }
+                        .disabled(!draft.canUndo)
+                }
+                Text("Щёлкните по точке или ведите мышью. Ластик гасит точки, пипетка берёт цвет из картинки.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Points per LED: as big as fits a 640-point row, at most 22.
+    static func scale(for buffer: PixelBuffer) -> CGFloat {
+        min(22, (640 / CGFloat(max(1, buffer.width))).rounded(.down))
+    }
+
+    private func touch(_ x: Int, _ y: Int) {
+        guard let buffer = draft.buffer, x >= 0, y >= 0, x < buffer.width, y < buffer.height else { return }
+        switch tool {
+        case .brush:
+            draft.paint(x: x, y: y, color.rgba)
+        case .eraser:
+            // Pictures with a see-through background stay see-through where erased.
+            draft.paint(x: x, y: y, buffer.pixels.contains { $0.a == 0 } ? .clear : RGBA(0, 0, 0))
+        case .pipette:
+            let p = buffer[x, y]
+            if p.a > 0 { color = Color(RGBA(p.r, p.g, p.b)) }
+        }
+    }
+}
+
+// MARK: - Widget
+
+private struct AIWidgetTab: View {
+    @Bindable var model: AIStudioModel
+
+    private static let examples = [
+        "Время до пятницы и процент рабочей недели",
+        "Крупные часы с секундами и дата под ними",
+        "Загрузка процессора числом и графиком",
+    ]
+
+    var body: some View {
+        @Bindable var settings = AISettings.shared
+        Card("Что должен показывать виджет", symbol: "wand.and.stars") {
+            TextField("Описание", text: $model.widgetPrompt, prompt: Text("Например: время до пятницы и процент рабочей недели"), axis: .vertical)
+                .lineLimit(2...6)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { model.generateWidget() }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Примеры — щёлкните, чтобы подставить:").font(.callout).foregroundStyle(.secondary)
+                ForEach(Self.examples, id: \.self) { example in
+                    Button(example) { model.widgetPrompt = example }
+                        .buttonStyle(.link)
+                        .font(.callout)
+                }
+            }
+            AIProviderRow(title: "Кто придумывает", provider: $settings.widgetProvider,
+                          modelName: AIProviderRow.textModelName(settings.widgetProvider))
+            Text("Модель получает список данных, которые приложение умеет показывать, и собирает из них виджет для трёх размеров. Данных, которых в приложении нет, она добавить не может.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let status = model.widgetStatus {
+                AIBusyRow(status: status, started: model.widgetStarted) { model.cancelWidget() }
+            } else {
+                Button(model.widgetResult == nil ? "Придумать виджет" : "Придумать заново") { model.generateWidget() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(model.widgetPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            if let error = model.widgetError { AIErrorBox(error: error) }
+        }
+
+        if let result = model.widgetResult {
+            WidgetResultCard(model: model, result: result)
+        }
+    }
+}
+
+private struct WidgetResultCard: View {
+    let model: AIStudioModel
+    let result: WidgetGeneration
+    @State private var started = Date()
+    @State private var showAnswer = false
+
+    var body: some View {
+        Card("Результат", symbol: "rectangle.3.group") {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(result.widget.name).font(.title3.bold())
+                if !result.widget.summary.isEmpty { Text(result.widget.summary).foregroundStyle(.secondary) }
+            }
+
+            // Redrawn twice a second with sample data, so clocks tick and blinking layers blink.
+            TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
+                let context = DataHub.shared.sampleContext
+                let time = timeline.date.timeIntervalSince(started)
+                HStack(alignment: .bottom, spacing: 16) {
+                    ForEach(WidgetSize.allCases) { size in
+                        VStack(alignment: .leading, spacing: 6) {
+                            PixelPreview(buffer: WidgetRenderer.render(result.widget, size: size, ctx: context,
+                                                                       params: result.widget.defaultParams, time: time).flattened(), scale: 4)
+                            Text("\(size.title) · \(size.width)×\(WidgetSize.height)").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+
+            if result.problems.isEmpty {
+                Label(result.attempts > 1 ? "Проверка пройдена со второй попытки: модель исправила свои ошибки." : "Проверка пройдена: все три размера рисуются, данные и значки существуют.",
+                      systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Модель исправила не всё. Виджет можно сохранить и поправить в редакторе:", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    ForEach(result.problems) { problem in
+                        Text("• " + problem.text).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
+            HStack(spacing: 10) {
+                Button("Сохранить в библиотеку", systemImage: "tray.and.arrow.down") { model.saveWidget() }
+                    .buttonStyle(.borderedProminent)
+                if AIModule.openInEditor != nil {
+                    Button("Открыть в редакторе", systemImage: "square.and.pencil") { model.openWidgetInEditor() }
+                }
+                if model.savedWidgetID != nil {
+                    Label("Сохранён в библиотеку виджетов.", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                }
+            }
+
+            DisclosureGroup("Ответ модели", isExpanded: $showAnswer) {
+                ScrollView {
+                    Text(result.answer)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 220)
+            }
+        }
+    }
+}
+
+// MARK: - Import
+
+private struct AIImportTab: View {
+    let model: AIStudioModel
+    @State private var choosing = false
+
+    var body: some View {
+        @Bindable var draft = model.imported
+        Card("Картинка из файла", symbol: "square.and.arrow.down.on.square") {
+            Text("Перетащите файл с картинкой в это окно, выберите файл или вставьте картинку из буфера обмена. Приложение превратит её в точки бара; ИИ и ключи для этого не нужны.")
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Button("Выбрать файл…", systemImage: "folder") { choosing = true }
+                Button("Вставить из буфера", systemImage: "doc.on.clipboard") { model.paste() }
+                    .keyboardShortcut("v", modifiers: [.command, .shift])
+                if draft.buffer == nil || draft.source == nil {
+                    Picker("Размер", selection: $draft.target) {
+                        ForEach(PixelTarget.allCases) { Text($0.title).tag($0) }
+                    }
+                    .frame(maxWidth: 260)
+                }
+                Spacer()
+            }
+            Text("Так подходит и картинка из приложения ChatGPT: попросите там, например, «пиксель-арт на чёрном фоне, широкая полоса», сохраните файл и перетащите сюда. Подписка ChatGPT к этому приложению напрямую не подключается — только ключ API.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let error = model.importError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .fileImporter(isPresented: $choosing, allowedContentTypes: [.image]) { result in
+            if case .success(let url) = result { model.importFile(url) }
+        }
+
+        PictureResultView(model: model, draft: model.imported)
+    }
+}
+
+// MARK: - History
+
+/// Recent results as a strip of thumbnails. A click brings a picture back as it was left.
+private struct AIHistoryStrip: View {
+    let model: AIStudioModel
+    @State private var confirmClear = false
+
+    var body: some View {
+        let items = model.history.items
+        if !items.isEmpty {
+            Card("История", symbol: "clock.arrow.circlepath") {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .bottom, spacing: 14) {
+                        ForEach(items) { item in
+                            Button { model.open(item) } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    if let buffer = model.history.buffer(item.id) {
+                                        PixelPreview(buffer: buffer.flattened(), scale: item.target.isIcon ? 4 : 2)
+                                    }
+                                    Text(item.prompt)
+                                        .font(.caption)
+                                        .lineLimit(1)
+                                        .frame(maxWidth: 144, alignment: .leading)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .help(Self.details(item))
+                            .contextMenu {
+                                Button("Открыть") { model.open(item) }
+                                Button("Удалить из истории", role: .destructive) { model.history.delete(item.id) }
+                            }
+                        }
+                    }
+                    .padding(.bottom, 8)
+                }
+                HStack {
+                    Text("Хранятся последние \(AIHistoryStore.limit) картинок. Щелчок возвращает картинку вместе с её настройками.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Очистить историю…") { confirmClear = true }
+                }
+                .confirmationDialog("Удалить все картинки из истории?", isPresented: $confirmClear) {
+                    Button("Удалить все", role: .destructive) { model.history.clear() }
+                    Button("Оставить", role: .cancel) {}
+                } message: {
+                    Text("Сохранённые картинки, значки и виджеты останутся.")
+                }
+            }
+        }
+    }
+
+    static func details(_ item: AIHistoryItem) -> String {
+        var lines = [item.prompt, item.target.title]
+        if item.origin == "import" {
+            lines.append("Из файла")
+        } else {
+            let who = AIProviderID(rawValue: item.origin)?.shortTitle ?? item.origin
+            lines.append(item.model.isEmpty ? who : "\(who), \(item.model)")
+            if let method = item.method { lines.append("Способ: \(method.title)") }
+        }
+        lines.append(item.date.formatted(date: .abbreviated, time: .shortened))
+        return lines.joined(separator: "\n")
+    }
+}
