@@ -1,0 +1,91 @@
+[
+  {"id": "weather.now", "name": "Погода сейчас", "category": "Погода", "summary": "Значок погоды, температура и одно слово о погоде.", "symbol": "cloud.sun", "refresh": 30,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}, {"key": "units", "label": "Градусы", "kind": "choice", "value": "C", "options": ["C", "F"]}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.temp}}°", "font": "small", "color": "{{weather.color}}", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 35, "y": 0, "text": "{{weather.temp}}°", "font": "medium", "color": "{{weather.color}}", "align": "right"}, {"kind": "text", "x": 0, "y": 9, "text": "{{weather.text}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 0, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 8, "y": 1, "text": "{{weather.text}}", "font": "small"}, {"kind": "text", "x": 8, "y": 9, "text": "{{weather.city|trunc:7}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 3, "text": "{{weather.temp}}°", "font": "bold", "color": "{{weather.color}}", "align": "right"}]
+   }},
+  {"id": "weather.detail", "name": "Погода подробно", "category": "Погода", "summary": "Температура, как ощущается, ветер и влажность.", "symbol": "thermometer.medium", "refresh": 30,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}, {"key": "units", "label": "Градусы", "kind": "choice", "value": "C", "options": ["C", "F"]}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{weather.temp}}°", "font": "small", "color": "{{weather.color}}", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.feels}}°", "font": "small", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "icon", "x": 0, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{weather.temp}}°", "font": "small", "color": "{{weather.color}}", "align": "right"}, {"kind": "text", "x": 35, "y": 9, "text": "{{weather.wind}}м/с", "font": "normal", "align": "right"}],
+     "full": [{"kind": "icon", "x": 0, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 9, "y": 1, "text": "{{weather.temp}}°", "font": "small", "color": "{{weather.color}}"}, {"kind": "text", "x": 71, "y": 1, "text": "как {{weather.feels}}°", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "icon", "x": 0, "y": 9, "icon": "wind", "color": "#8E8E93"}, {"kind": "text", "x": 9, "y": 9, "text": "{{weather.wind}}м/с", "font": "normal"}, {"kind": "icon", "x": 43, "y": 9, "icon": "drop"}, {"kind": "text", "x": 71, "y": 9, "text": "{{weather.humidity}}%", "font": "small", "color": "#32C8FF", "align": "right"}]
+   }},
+  {"id": "weather.range", "name": "Максимум и минимум", "category": "Погода", "summary": "Самая высокая и самая низкая температура сегодня.", "symbol": "thermometer.sun", "refresh": 60,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}, {"key": "units", "label": "Градусы", "kind": "choice", "value": "C", "options": ["C", "F"]}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "↑{{weather.high}}°", "font": "small", "color": "#FF9500", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "↓{{weather.low}}°", "font": "small", "color": "#32C8FF", "align": "center"}],
+     "half": [{"kind": "icon", "x": 2, "y": 4, "icon": "thermo"}, {"kind": "text", "x": 35, "y": 1, "text": "↑{{weather.high}}°", "font": "small", "color": "#FF9500", "align": "right"}, {"kind": "text", "x": 35, "y": 9, "text": "↓{{weather.low}}°", "font": "small", "color": "#32C8FF", "align": "right"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "thermo"}, {"kind": "text", "x": 10, "y": 4, "text": "↑{{weather.high}}°", "font": "normal", "color": "#FF9500"}, {"kind": "text", "x": 71, "y": 4, "text": "↓{{weather.low}}°", "font": "normal", "color": "#32C8FF", "align": "right"}]
+   }},
+  {"id": "weather.forecast", "name": "Прогноз на сутки", "category": "Погода", "summary": "График температуры: прошедшие сутки и следующие.", "symbol": "chart.xyaxis.line", "refresh": 60,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}, {"key": "units", "label": "Градусы", "kind": "choice", "value": "C", "options": ["C", "F"]}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{weather.temp}}°", "font": "tiny", "color": "{{weather.color}}", "align": "center"}, {"kind": "spark", "x": 0, "y": 7, "w": 24, "h": 9, "series": "weather.temp.forecast", "color": "{{weather.color}}", "style": "area"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 6, "y": 9, "text": "{{weather.temp}}", "font": "tiny", "color": "{{weather.color}}", "align": "center"}, {"kind": "spark", "x": 12, "y": 1, "w": 24, "h": 14, "series": "weather.temp.forecast", "color": "{{weather.color}}", "style": "area"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{weather.icon}}"}, {"kind": "text", "x": 0, "y": 9, "text": "{{weather.temp}}°", "font": "small", "color": "{{weather.color}}"}, {"kind": "spark", "x": 23, "y": 1, "w": 24, "h": 14, "series": "weather.temp.history", "color": "#8E8E93", "style": "area"}, {"kind": "rect", "x": 47, "y": 1, "w": 1, "h": 14, "color": "#48484A"}, {"kind": "spark", "x": 48, "y": 1, "w": 24, "h": 14, "series": "weather.temp.forecast", "color": "{{weather.color}}", "style": "area"}]
+   }},
+  {"id": "weather.tomorrow", "name": "Погода завтра", "category": "Погода", "summary": "Значок и температура на завтра.", "symbol": "calendar.badge.clock", "refresh": 60,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}, {"key": "units", "label": "Градусы", "kind": "choice", "value": "C", "options": ["C", "F"]}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{weather.tomorrowIcon}}"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.tomorrowHigh}}°", "font": "small", "color": "#FF9500", "align": "center"}],
+     "half": [{"kind": "text", "x": 1, "y": 1, "text": "ЗАВТРА", "font": "tiny", "color": "#8E8E93"}, {"kind": "icon", "x": 27, "y": 0, "icon": "{{weather.tomorrowIcon}}"}, {"kind": "text", "x": 1, "y": 10, "text": "{{weather.tomorrowHigh}}°", "font": "tiny", "color": "#FF9500"}, {"kind": "text", "x": 36, "y": 10, "text": "{{weather.tomorrowLow}}°", "font": "tiny", "color": "#32C8FF", "align": "right"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "Завтра", "font": "small", "color": "#8E8E93"}, {"kind": "icon", "x": 0, "y": 9, "icon": "{{weather.tomorrowIcon}}"}, {"kind": "text", "x": 9, "y": 9, "text": "{{weather.tomorrowText}}", "font": "small"}, {"kind": "text", "x": 71, "y": 1, "text": "{{weather.tomorrowHigh}}°", "font": "small", "color": "#FF9500", "align": "right"}, {"kind": "text", "x": 71, "y": 9, "text": "{{weather.tomorrowLow}}°", "font": "small", "color": "#32C8FF", "align": "right"}]
+   }},
+  {"id": "weather.rain", "name": "Осадки", "category": "Погода", "summary": "Вероятность осадков сегодня и график на сутки вперёд.", "symbol": "umbrella", "refresh": 60,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "umbrella"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.rain}}%", "font": "small", "color": "#32C8FF", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "umbrella"}, {"kind": "text", "x": 35, "y": 1, "text": "{{weather.rain}}%", "font": "small", "color": "#32C8FF", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{weather.rain}}", "color": "#32C8FF"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "umbrella"}, {"kind": "text", "x": 11, "y": 1, "text": "Осадки", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 11, "y": 9, "text": "{{weather.rain}}%", "font": "small", "color": "#32C8FF"}, {"kind": "spark", "x": 47, "y": 1, "w": 24, "h": 14, "series": "weather.rain.forecast", "color": "#32C8FF", "style": "bars", "min": 0, "max": 100}]
+   }},
+  {"id": "weather.wind", "name": "Ветер", "category": "Погода", "summary": "Скорость ветра и откуда он дует.", "symbol": "wind", "refresh": 60,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{weather.wind}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.windDir}}", "font": "small", "color": "#32C8FF", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "wind", "color": "#32C8FF"}, {"kind": "text", "x": 35, "y": 1, "text": "{{weather.windDir}}", "font": "small", "color": "#32C8FF", "align": "right"}, {"kind": "text", "x": 18, "y": 9, "text": "{{weather.wind}} м/с", "font": "normal", "align": "center"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "wind", "color": "#32C8FF"}, {"kind": "text", "x": 11, "y": 3, "text": "{{weather.wind}}", "font": "large"}, {"kind": "text", "x": 27, "y": 5, "text": "м/с", "font": "normal", "color": "#8E8E93"}, {"kind": "text", "x": 70, "y": 4, "text": "{{weather.windDir}}", "font": "normal", "color": "#32C8FF", "align": "right"}]
+   }},
+  {"id": "weather.uv", "name": "УФ-индекс", "category": "Погода", "summary": "Самый высокий ультрафиолетовый индекс за день.", "symbol": "sun.max.trianglebadge.exclamationmark", "refresh": 300,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "УФ {{weather.uv}}", "font": "small", "color": "{{weather.uvColor}}", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{weather.uv}}", "color": "{{weather.uvColor}}", "max": 11}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "sun"}, {"kind": "text", "x": 10, "y": 1, "text": "УФ", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 35, "y": 0, "text": "{{weather.uv}}", "font": "normal", "color": "{{weather.uvColor}}", "align": "right"}, {"kind": "bar", "x": 2, "y": 10, "w": 32, "h": 4, "value": "{{weather.uv}}", "color": "{{weather.uvColor}}", "max": 11, "style": "segments", "radius": 11}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "sun"}, {"kind": "text", "x": 11, "y": 1, "text": "УФ-индекс", "font": "small", "color": "#8E8E93"}, {"kind": "bar", "x": 11, "y": 10, "w": 43, "h": 4, "value": "{{weather.uv}}", "color": "{{weather.uvColor}}", "max": 11, "style": "segments", "radius": 11}, {"kind": "text", "x": 71, "y": 3, "text": "{{weather.uv}}", "font": "large", "color": "{{weather.uvColor}}", "align": "right"}]
+   }},
+  {"id": "air.quality", "name": "Качество воздуха", "category": "Погода", "summary": "Индекс качества воздуха и оценка словом.", "symbol": "aqi.medium", "refresh": 300,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "AQI", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{air.aqi}}", "font": "small", "color": "{{air.color}}", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "leaf"}, {"kind": "text", "x": 35, "y": 0, "text": "{{air.aqi}}", "font": "normal", "color": "{{air.color}}", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{air.percent}}", "color": "{{air.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "leaf"}, {"kind": "text", "x": 11, "y": 1, "text": "Воздух", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 11, "y": 9, "text": "{{air.text}}", "font": "small", "color": "{{air.color}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{air.aqi}}", "font": "large", "color": "{{air.color}}", "align": "right"}]
+   },
+   "alerts": [{"when": "{{air.aqi}} > 150", "sound": "beep2", "led": "#FF3B30", "cooldown": 7200}]},
+  {"id": "sky.sun", "name": "Восход и закат", "category": "Погода", "summary": "Когда солнце встаёт и садится, и какая часть дня прошла.", "symbol": "sunrise", "refresh": 60,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{sky.sunrise}}", "font": "tiny", "color": "#FFD60A", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{sky.sunset}}", "font": "tiny", "color": "#FF9500", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "sunrise"}, {"kind": "text", "x": 35, "y": 1, "text": "{{sky.sunrise}}", "font": "small", "align": "right"}, {"kind": "icon", "x": 1, "y": 9, "icon": "sunset"}, {"kind": "text", "x": 35, "y": 9, "text": "{{sky.sunset}}", "font": "small", "align": "right"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "sunrise"}, {"kind": "text", "x": 10, "y": 1, "text": "{{sky.sunrise}}", "font": "small"}, {"kind": "icon", "x": 38, "y": 0, "icon": "sunset"}, {"kind": "text", "x": 71, "y": 1, "text": "{{sky.sunset}}", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 11, "w": 70, "h": 3, "value": "{{sky.sunPercent}}", "color": "#FFD60A"}]
+   }},
+  {"id": "sky.day", "name": "Долгота дня", "category": "Погода", "summary": "Сколько длится световой день и на сколько минут он изменился со вчера.", "symbol": "sun.horizon", "refresh": 300,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{sky.dayLength}}", "font": "small", "color": "#FFD60A", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{sky.dayDelta|sign}}м", "font": "normal", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{sky.dayLength}}", "font": "normal", "color": "#FFD60A", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{sky.dayDelta|sign}}мин", "font": "normal", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "sun"}, {"kind": "text", "x": 11, "y": 3, "text": "{{sky.dayLength}}", "font": "large", "color": "#FFD60A"}, {"kind": "text", "x": 71, "y": 4, "text": "{{sky.dayDelta|sign}}м", "font": "normal", "color": "#8E8E93", "align": "right"}]
+   }},
+  {"id": "sky.moon", "name": "Луна", "category": "Погода", "summary": "Фаза луны и сколько процентов диска освещено.", "symbol": "moonphase.waxing.gibbous", "refresh": 600,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{sky.moonIcon}}"}, {"kind": "text", "x": 12, "y": 9, "text": "{{sky.moonPercent}}%", "font": "small", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{sky.moonIcon}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{sky.moonPercent}}%", "font": "small", "align": "right"}, {"kind": "text", "x": 0, "y": 9, "text": "{{sky.moonShort}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "{{sky.moonIcon}}"}, {"kind": "text", "x": 12, "y": 1, "text": "{{sky.moonShort}}", "font": "small"}, {"kind": "text", "x": 71, "y": 1, "text": "{{sky.moonPercent}}%", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "bar", "x": 12, "y": 11, "w": 59, "h": 2, "value": "{{sky.moonCycle}}", "color": "#C8E6FF"}]
+   }},
+  {"id": "weather.pressure", "name": "Давление и влажность", "category": "Погода", "summary": "Атмосферное давление в миллиметрах и влажность воздуха.", "symbol": "barometer", "refresh": 300,
+   "params": [{"key": "city", "label": "Город (пусто — по вашему адресу в сети)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{weather.pressure}}", "font": "small", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{weather.humidity}}%", "font": "small", "color": "#32C8FF", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{weather.pressure}}мм", "font": "normal", "align": "center"}, {"kind": "icon", "x": 5, "y": 9, "icon": "drop"}, {"kind": "text", "x": 13, "y": 9, "text": "{{weather.humidity}}%", "font": "small", "color": "#32C8FF"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "gauge", "color": "#8E8E93"}, {"kind": "text", "x": 10, "y": 3, "text": "{{weather.pressure}}", "font": "large"}, {"kind": "text", "x": 32, "y": 5, "text": "мм", "font": "normal", "color": "#8E8E93"}, {"kind": "icon", "x": 44, "y": 4, "icon": "drop"}, {"kind": "text", "x": 71, "y": 5, "text": "{{weather.humidity}}%", "font": "small", "color": "#32C8FF", "align": "right"}]
+   }}
+]

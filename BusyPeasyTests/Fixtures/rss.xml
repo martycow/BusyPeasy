@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss
+        version="2.0"
+        xmlns:content="http://purl.org/rss/1.0/modules/content/"
+        xmlns:dc="http://purl.org/dc/elements/1.1/"
+        xmlns:media="http://search.yahoo.com/mrss/"
+        xmlns:atom="http://www.w3.org/2005/Atom"
+        xmlns:georss="http://www.georss.org/georss">
+  <channel>
+    <atom:link href="https://nplus1.ru/rss" rel="self" type="application/rss+xml"/>
+    <title><![CDATA[N + 1 — главное издание о науке, технике и технологиях]]></title>
+    <link>
+    <![CDATA[https://nplus1.ru/rss]]></link>
+          <image>
+        <url>https://staticn1.nplus1.ru/image-new/logo.png</url>
+        <title><![CDATA[N + 1 — главное издание о науке, технике и технологиях]]></title>
+        <link>
+        <![CDATA[https://nplus1.ru/rss]]></link>
+      </image>
+        <description><![CDATA[]]></description>
+    <language>ru</language>
+    <pubDate>Mon, 30 Nov 2026 11:56:31 +0300</pubDate>
+
+          <item>
+        <title><![CDATA[Частота возникновения лихорадки денге возросла в 34 раза за 35 лет]]></title>
+        <guid>https://nplus1.ru/news/2026/11/30/rise-of-dengue</guid>
+        <link>https://nplus1.ru/news/2026/11/30/rise-of-dengue</link>
+        <description><![CDATA[Частота возникновения лихорадки денге возросла в 34 раза за 35 лет]]></description>
+        <dc:creator><![CDATA[Олег Лищук            <OLEG.LISCHUK@gmail.com>
+          ]]>
+        </dc:creator>
+        <pubDate>Mon, 30 Nov 2026 11:58:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158690/3e0caa82-07cc-4bd2-a150-9d622920449d/6b09ce188ad02_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158690/3e0caa82-07cc-4bd2-a150-9d622920449d/6b09ce188ad02_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Ахён Лим (Ahyoung Lim) из Лондонской школы гигиены и тропической медицины и ее коллеги из Великобритании, США и Южной Африки проанализировали данные наблюдений в 143 странах с 1990 по 2024 год и пришли к выводу, что за это время глобальная частота возникновения лихорадки денге увеличилась в 34 раза. Для анализа данных исследователи разработали байесовскую пространственно-временную схему с использованием вложенной лапласовской аппроксимации, информацию по странам с пробелами в данных восстанавливали по локальной и глобальной динамике заболеваемости в каждый период времени. Автоматизированный алгоритм выбирал данные при наличии наблюдений из множественных источников, приоритизируя наиболее качественные записи для каждой комбинации времени и места. Результаты представлены на ежегодном слете Американского общества тропической медицины и гигиены.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[В сосуде из старинной китайской гробницы нашли ароматические вещества]]></title>
+        <guid>https://nplus1.ru/news/2026/11/30/star-anise-or-fennel</guid>
+        <link>https://nplus1.ru/news/2026/11/30/star-anise-or-fennel</link>
+        <description><![CDATA[Китайские ученые проанализировали химический состав жидкости, которая сохранилась в сосуде из старинной гробницы, относящейся к VII или VIII веку нашей эры. Они обнаружили, что в состав жидкости входили органические ароматические вещества: анетол и анизальдегид. Вероятно, их получили при переработке бадьяна или фенхеля методом паровой дистилляции. Об этом сообщается в статье, опубликованной в журнале Archaeometry.]]></description>
+        <dc:creator><![CDATA[Михаил Подрезов            <mvpodrezov@gmail.com>
+          ]]>
+        </dc:creator>
+        <pubDate>Mon, 30 Nov 2026 07:56:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1159062/93800389-c49f-4c2f-8b6d-f0e966210af9/6b0b00d3d0d05_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1159062/93800389-c49f-4c2f-8b6d-f0e966210af9/6b0b00d3d0d05_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Китайские ученые проанализировали химический состав жидкости, которая сохранилась в сосуде из старинной гробницы, относящейся к VII или VIII веку нашей эры. Они обнаружили, что в состав жидкости входили органические ароматические вещества: анетол и анизальдегид. Вероятно, их получили при переработке бадьяна или фенхеля методом паровой дистилляции. Об этом сообщается в статье, опубликованной в журнале Archaeometry.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[Египтяне использовали сосновую и кедровую смолы для бальзамирования крокодилов]]></title>
+        <guid>https://nplus1.ru/news/2026/11/30/egyptian-crocodiles</guid>
+        <link>https://nplus1.ru/news/2026/11/30/egyptian-crocodiles</link>
+        <description><![CDATA[Британские ученые исследовали семь крокодильих мумий, хранящихся в музеях Лондона, и выяснили с помощью химических анализов, какие вещества использовали древние египтяне при бальзамировании этих рептилий. По всей видимости, в арсенал бальзамировщиков входили сосновая смола или вар, кедровая смола, которые применялись вместе с пчелиным воском и, возможно, прочими материалами. Об этом сообщается в статье, которую опубликовали в журнале Scientific Reports.]]></description>
+        <dc:creator><![CDATA[Михаил Подрезов            <mvpodrezov@gmail.com>
+          ]]>
+        </dc:creator>
+        <pubDate>Mon, 30 Nov 2026 07:00:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158878/68694bca-5f9b-45b2-9c7e-fc860930c6d7/6b0a9bb6e8a94_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158878/68694bca-5f9b-45b2-9c7e-fc860930c6d7/6b0a9bb6e8a94_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Британские ученые исследовали семь крокодильих мумий, хранящихся в музеях Лондона, и выяснили с помощью химических анализов, какие вещества использовали древние египтяне при бальзамировании этих рептилий. По всей видимости, в арсенал бальзамировщиков входили сосновая смола или вар, кедровая смола, которые применялись вместе с пчелиным воском и, возможно, прочими материалами. Об этом сообщается в статье, которую опубликовали в журнале Scientific Reports.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[В данных ATLAS нашли возможный след туннелирования вакуума]]></title>
+        <guid>https://nplus1.ru/news/2026/11/30/first-glimpse-of-vacuum-tunnelling</guid>
+        <link>https://nplus1.ru/news/2026/11/30/first-glimpse-of-vacuum-tunnelling</link>
+        <description><![CDATA[В данных ATLAS нашли возможный след туннелирования вакуума]]></description>
+        <dc:creator><![CDATA[Дмитрий Рудик            <rudik.dmitry@mail.ru>
+          ]]>
+        </dc:creator>
+        <pubDate>Mon, 30 Nov 2026 06:51:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1159301/d556663e-c07c-4e2d-8c7e-83831bf91e6a/6b0ca494abbd1_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1159301/d556663e-c07c-4e2d-8c7e-83831bf91e6a/6b0ca494abbd1_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Физики из эксперимента ATLAS на Большом адронном коллайдере обнаружили избыток событий, в которых частицы разлетались примерно равномерно во всех направлениях. Такой разлет ожидают при квантовом туннелировании между конфигурациями вакуума сильного взаимодействия. Статистическая значимость избытка относительно модели обычных протонных столкновений составила 3,5 стандартного отклонения, сообщается в препринте, опубликованном на arXiv.org.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[Палеонтологи описали второй вид птиц из меловых отложений Австралии]]></title>
+        <guid>https://nplus1.ru/news/2026/11/30/tenuicruris-piscanexum</guid>
+        <link>https://nplus1.ru/news/2026/11/30/tenuicruris-piscanexum</link>
+        <description><![CDATA[Палеонтологи описали второй вид птиц из меловых отложений Австралии]]></description>
+        <dc:creator><![CDATA[Сергей Коленов            <sergey-k-0@yandex.ru>
+          ]]>
+        </dc:creator>
+        <pubDate>Mon, 30 Nov 2026 06:39:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1159206/5c616295-f493-4ed0-89e8-0c7722220460/6b0c668461e2b_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1159206/5c616295-f493-4ed0-89e8-0c7722220460/6b0c668461e2b_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Палеонтологи обнаружили на раннемеловой формации Тулебук в австралийском штате Квинсленд голено-предплюсну древней птицы, возраст которой оценили примерно в 105 миллионов лет. Анализ показал, что обладательница кости принадлежала к неизвестному ранее роду и виду энанциорнисов. Ей дали название Tenuicruris piscanexum. О том, как выглядели и какой образ жизни вели эти пернатые, сказать трудно. Однако, вероятно, они населяли побережье мелководного внутреннего моря Эроманга, которое в те времена покрывало значительную часть Австралии, и питались рыбой и морскими беспозвоночными. Как отмечается в журнале Journal of Vertebrate Paleontology, T. piscanexum — всего лишь вторая австралийская птица из мелового периода, получившая научное описание. Первой был энанциорнис Nanantius eos в 1986 году.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[«Джеймс Уэбб» отыскал самого далекого кандидата в маленькую красную точку]]></title>
+        <guid>https://nplus1.ru/news/2026/11/28/cw-lrd-z10</guid>
+        <link>https://nplus1.ru/news/2026/11/28/cw-lrd-z10</link>
+        <description><![CDATA[«Джеймс Уэбб» отыскал самого далекого кандидата в маленькую красную точку]]></description>
+        <dc:creator><![CDATA[Александр Войтюк            <carbonlifes@gmail.com>
+          ]]>
+        </dc:creator>
+        <pubDate>Sat, 28 Nov 2026 17:38:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1159012/85fd6c18-351e-4fc7-bcaa-834c4d096cd4/6b0adb64f108f_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1159012/85fd6c18-351e-4fc7-bcaa-834c4d096cd4/6b0adb64f108f_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Инфракрасный космический телескоп «Джеймс Уэбб» обнаружил самого далекого на сегодня кандидата в маленькую красную точку, существовавшего уже спустя 400–500 миллионов лет после Большого Взрыва. Предполагается, что это активное ядро галактики, содержащее растущую массивную черную дыру, которое поможет наложить более строгие ограничения на модели формирования сверхмассивных черных дыр в ранней Вселенной. Статья опубликована в журнале Astrophysical Journal Letters.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[Четыре потенциальных спутника Млечного Пути оказались ультратусклыми крошечными галактиками]]></title>
+        <guid>https://nplus1.ru/news/2026/11/28/new-tiny-satellites-mw</guid>
+        <link>https://nplus1.ru/news/2026/11/28/new-tiny-satellites-mw</link>
+        <description><![CDATA[Четыре потенциальных спутника Млечного Пути оказались ультратусклыми крошечными галактиками]]></description>
+        <dc:creator><![CDATA[Александр Войтюк            <carbonlifes@gmail.com>
+          ]]>
+        </dc:creator>
+        <pubDate>Sat, 28 Nov 2026 17:03:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158212/6ec2f6be-163a-4f32-81cb-bf856e627b16/6b09334b291b7_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158212/6ec2f6be-163a-4f32-81cb-bf856e627b16/6b09334b291b7_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Астрономы в рамках наземного обзора неба UNIONS обнаружили четыре новых кандидата в ультратусклые карликовые галактики, оказавшиеся также спутниками Млечного Пути. Две из найденных систем настолько компактны и маломассивны, что для подтверждения их галактической природы понадобятся более глубокие наблюдения. Препринт работы доступен на сайте arXiv.org.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[В домах и других помещениях в США и Канаде насчитали почти 2100 видов живых организмов]]></title>
+        <guid>https://nplus1.ru/news/2026/11/28/never-home-alone-usa-canada</guid>
+        <link>https://nplus1.ru/news/2026/11/28/never-home-alone-usa-canada</link>
+        <description><![CDATA[В домах и других помещениях в США и Канаде насчитали почти 2100 видов живых организмов]]></description>
+        <dc:creator><![CDATA[Сергей Коленов            <sergey-k-0@yandex.ru>
+          ]]>
+        </dc:creator>
+        <pubDate>Sat, 28 Nov 2026 13:39:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158598/1460b105-3681-4494-84b9-26590ea3dc3c/6b09a69ee458c_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158598/1460b105-3681-4494-84b9-26590ea3dc3c/6b09a69ee458c_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[В домах, офисах, школах, аэропортах и других помещениях на территории США и Канады можно встретить почти 2100 разных видов живых организмов. К такому выводу пришли Брэдли Аллф (Bradley C. Allf) из Университета штата Колорадо и его коллеги. В 2018 году они запустили на онлайн-платформе iNaturalist проект Never Home Alone («Никогда не один дома»). Его участников просили поделиться фотографиями диких живых организмов, которых они встретили внутри своего дома или других человеческих построек. Изображения домашних животных и комнатных растений не принимались. В 2023 году Аллф с соавторами приступил к анализу данных, которые поступили от американских и канадских участников проекта. Полученные результаты они опубликовали в журнале Ecology.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[Телеуправляемый андроид Unitree подрался с ненастоящим медведем]]></title>
+        <guid>https://nplus1.ru/news/2026/11/28/unitree-avatar3</guid>
+        <link>https://nplus1.ru/news/2026/11/28/unitree-avatar3</link>
+        <description><![CDATA[Телеуправляемый андроид Unitree подрался с ненастоящим медведем]]></description>
+        <dc:creator><![CDATA[Андрей Фокин            <and24h@mail.ru>
+          ]]>
+        </dc:creator>
+        <pubDate>Sat, 28 Nov 2026 13:32:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158842/e9ad9309-749d-45cc-b92a-96ac29a6b877/6b0a689a578a8_cover-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158842/e9ad9309-749d-45cc-b92a-96ac29a6b877/6b0a689a578a8_cover-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Китайская компания Unitree Robotics представила новую версию системы телеуправления человекоподобными роботами Embodied Avatar V3.0 Guardian, которая позволяет андроидам в реальном времени повторять движения всего тела человека-оператора. По данным разработчиков система поддерживает два режима работы: стандартный с показателем синхронизации 99,8 процента и end-to-end задержкой 100 миллисекунд и режим движения (motion mode) с синхронизацией 99,5 процента с задержкой 80 миллисекунд. В демонстрационном видео робот H2-X отрабатывает удары на противнике человеческого роста в костюме медведя, ролик можно посмотреть в соцсети X и на YouTube.]]>
+        </content:encoded>
+      </item>
+          <item>
+        <title><![CDATA[Лжемурашки]]></title>
+        <guid>https://nplus1.ru/material/2026/11/27/aesthetic-chills</guid>
+        <link>https://nplus1.ru/material/2026/11/27/aesthetic-chills</link>
+        <description><![CDATA[Музыка, фильмы, литература, пламенные речи, религиозные ритуалы, занятия наукой вообще и математикой в частности — могут вызвать холодок благоговения, который пробегает по затылку, шее, спине и предплечьям. В научной литературе этот тип мурашек называют эстетический озноб (aesthetic chills) или фриссон. Судя по всему, эстетические мурашки — универсальный эмоциональный феномен, который встречается во всех культурах — более 90 процентов людей хотя бы раз в жизни испытывали фриссон. Но очевидное явление совершенно не очевидно с точки зрения физиологии: почему нас знобит от прекрасного?]]></description>
+        <dc:creator><![CDATA[Мария Пази            <info@nplus1.ru >
+          ]]>
+        </dc:creator>
+        <pubDate>Fri, 27 Nov 2026 18:40:00 +0300</pubDate>
+                                    <media:content url="https://minio.nplus1.ru/app-images/media-revisions/1158569/8a603f7d-514c-4183-932c-151c1256d4f4/0376aa61ad378eeccf07b513ec440bf1-share.png" type="image/jpeg"/>
+          <enclosure url="https://minio.nplus1.ru/app-images/media-revisions/1158569/8a603f7d-514c-4183-932c-151c1256d4f4/0376aa61ad378eeccf07b513ec440bf1-share.png" length="0" type="image/jpeg"/>
+                          <media:rating scheme="urn:simple">nonadult</media:rating>
+        <content:encoded>
+          <![CDATA[Музыка, фильмы, литература, пламенные речи, религиозные ритуалы, занятия наукой вообще и математикой в частности — могут вызвать холодок благоговения, который пробегает по затылку, шее, спине и предплечьям. В научной литературе этот тип мурашек называют эстетический озноб (aesthetic chills) или фриссон. Судя по всему, эстетические мурашки — универсальный эмоциональный феномен, который встречается во всех культурах — более 90 процентов людей хотя бы раз в жизни испытывали фриссон. Но очевидное явление совершенно не очевидно с точки зрения физиологии: почему нас знобит от прекрасного?]]>
+        </content:encoded>
+      </item>
+      </channel>
+</rss>

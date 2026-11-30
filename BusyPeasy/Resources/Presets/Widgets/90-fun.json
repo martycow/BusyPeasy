@@ -1,0 +1,147 @@
+[
+  {"id": "fun.dice", "name": "Кубики", "category": "Забавное", "summary": "Два игральных кубика, которые сами бросаются раз в несколько секунд.", "symbol": "dice", "refresh": 0.5,
+   "params": [{"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 2, "y": 4, "icon": "{{fun.diceIcon}}"}, {"kind": "icon", "x": 14, "y": 4, "icon": "{{fun.dice2Icon}}"}],
+     "half": [{"kind": "icon", "x": 2, "y": 4, "icon": "{{fun.diceIcon}}"}, {"kind": "icon", "x": 12, "y": 4, "icon": "{{fun.dice2Icon}}"}, {"kind": "text", "x": 35, "y": 4, "text": "{{fun.diceSum}}", "font": "normal", "color": "#FFD60A", "align": "right"}],
+     "full": [{"kind": "icon", "x": 10, "y": 4, "icon": "{{fun.diceIcon}}"}, {"kind": "icon", "x": 22, "y": 4, "icon": "{{fun.dice2Icon}}"}, {"kind": "text", "x": 36, "y": 4, "text": "= {{fun.diceSum}}", "font": "normal", "color": "#FFD60A"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.coin", "name": "Монетка", "category": "Забавное", "summary": "Орёл или решка — когда не можете решить.", "symbol": "centsign.circle", "refresh": 0.5,
+   "params": [{"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{fun.coinIcon}}"}, {"kind": "text", "x": 12, "y": 10, "text": "{{fun.coin|upper}}", "font": "tiny", "color": "#FFD60A", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "{{fun.coinIcon}}"}, {"kind": "text", "x": 35, "y": 5, "text": "{{fun.coin}}", "font": "small", "color": "#FFD60A", "align": "right"}],
+     "full": [{"kind": "icon", "x": 12, "y": 4, "icon": "{{fun.coinIcon}}"}, {"kind": "text", "x": 24, "y": 4, "text": "{{fun.coin}}", "font": "normal", "color": "#FFD60A"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.ball", "name": "Шар предсказаний", "category": "Забавное", "summary": "Задайте вопрос про себя и посмотрите на ответ шара.", "symbol": "8.circle", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Новый ответ каждые, секунд", "kind": "number", "value": "20"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "ball8"}, {"kind": "text", "x": 0, "y": 9, "text": "{{fun.ball}}", "font": "small", "color": "{{fun.ballColor}}", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{fun.ball}}", "font": "normal", "color": "{{fun.ballColor}}", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "ball8"}, {"kind": "text", "x": 10, "y": 4, "text": "{{fun.ball}}", "font": "normal", "color": "{{fun.ballColor}}", "align": "center", "w": 62, "scroll": true}]
+   }},
+  {"id": "fun.yesno", "name": "Да или нет", "category": "Забавное", "summary": "Случайный ответ: да или нет.", "symbol": "questionmark.circle", "refresh": 0.5,
+   "params": [{"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 4, "text": "{{fun.yesno}}", "font": "normal", "color": "{{fun.yesnoColor}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 3, "text": "{{fun.yesno}}", "font": "large", "color": "{{fun.yesnoColor}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 36, "y": 3, "text": "{{fun.yesno}}", "font": "huge", "color": "{{fun.yesnoColor}}", "align": "center"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.number", "name": "Случайное число", "category": "Забавное", "summary": "Число от 1 до того, что вы зададите.", "symbol": "number.circle", "refresh": 0.5,
+   "params": [{"key": "max", "label": "Самое большое число", "kind": "number", "value": "100"}, {"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 4, "text": "{{fun.number}}", "font": "normal", "color": "{{fun.color}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 3, "text": "{{fun.number}}", "font": "large", "color": "{{fun.color}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 36, "y": 3, "text": "{{fun.number}}", "font": "huge", "color": "{{fun.color}}", "align": "center"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.card", "name": "Случайная карта", "category": "Забавное", "summary": "Карта из колоды: вытягивается сама раз в несколько секунд.", "symbol": "suit.heart", "refresh": 0.5,
+   "params": [{"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "rect", "x": 1, "y": 0, "w": 22, "h": 16, "color": "#8E8E93", "style": "stroke"}, {"kind": "text", "x": 12, "y": 4, "text": "{{fun.card}}", "font": "normal", "color": "{{fun.cardColor}}", "align": "center"}],
+     "half": [{"kind": "rect", "x": 7, "y": 0, "w": 22, "h": 16, "color": "#8E8E93", "style": "stroke"}, {"kind": "text", "x": 18, "y": 4, "text": "{{fun.card}}", "font": "normal", "color": "{{fun.cardColor}}", "align": "center"}],
+     "full": [{"kind": "rect", "x": 25, "y": 0, "w": 22, "h": 16, "color": "#8E8E93", "style": "stroke"}, {"kind": "text", "x": 36, "y": 4, "text": "{{fun.card}}", "font": "normal", "color": "{{fun.cardColor}}", "align": "center"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.rps", "name": "Камень, ножницы, бумага", "category": "Забавное", "summary": "Что выбросит BUSY Bar? Сыграйте с ним.", "symbol": "hand.raised", "refresh": 0.5,
+   "params": [{"key": "every", "label": "Новый бросок каждые, секунд", "kind": "number", "value": "10"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 4, "icon": "{{fun.rpsIcon}}"}],
+     "half": [{"kind": "icon", "x": 14, "y": 0, "icon": "{{fun.rpsIcon}}"}, {"kind": "text", "x": 18, "y": 10, "text": "{{fun.rps|upper}}", "font": "tiny", "align": "center"}],
+     "full": [{"kind": "icon", "x": 8, "y": 4, "icon": "{{fun.rpsIcon}}"}, {"kind": "text", "x": 20, "y": 4, "text": "{{fun.rps}}", "font": "normal"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{fun.progress}}", "color": "#48484A"}]
+   }},
+  {"id": "fun.lotto", "name": "Лотерея", "category": "Забавное", "summary": "Шесть счастливых чисел из 45.", "symbol": "ticket", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Новые числа каждые, секунд", "kind": "number", "value": "60"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{fun.lotto}}", "font": "small", "color": "#FFD60A", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 5, "text": "{{fun.lotto}}", "font": "small", "color": "#FFD60A", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 36, "y": 5, "text": "{{fun.lotto}}", "font": "tiny", "color": "#FFD60A", "align": "center"}, {"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 1, "color": "#48484A"}, {"kind": "rect", "x": 0, "y": 15, "w": 72, "h": 1, "color": "#48484A"}]
+   }},
+  {"id": "anim.rainbow", "name": "Радуга", "category": "Забавное", "summary": "Плавный перелив цветов.", "symbol": "rainbow", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "rect", "x": 0, "y": 0, "w": 24, "h": 16, "color": "{{anim.rainbow}}", "style": "gradient", "color2": "{{anim.rainbow3}}"}],
+     "half": [{"kind": "rect", "x": 0, "y": 0, "w": 36, "h": 16, "color": "{{anim.rainbow}}", "style": "gradient", "color2": "{{anim.rainbow3}}"}],
+     "full": [{"kind": "rect", "x": 0, "y": 0, "w": 72, "h": 16, "color": "{{anim.rainbow}}", "style": "gradient", "color2": "{{anim.rainbow3}}"}]
+   }},
+  {"id": "anim.wave", "name": "Волны", "category": "Забавное", "summary": "Две волны бегут навстречу друг другу.", "symbol": "water.waves", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "spark", "x": 0, "y": 0, "w": 24, "h": 16, "series": "anim.wave2", "color": "#0A84FF", "style": "area"}, {"kind": "spark", "x": 0, "y": 3, "w": 24, "h": 13, "series": "anim.wave", "color": "#32C8FF", "style": "line"}],
+     "half": [{"kind": "spark", "x": 0, "y": 0, "w": 36, "h": 16, "series": "anim.wave2", "color": "#0A84FF", "style": "area"}, {"kind": "spark", "x": 0, "y": 3, "w": 36, "h": 13, "series": "anim.wave", "color": "#32C8FF", "style": "line"}],
+     "full": [{"kind": "spark", "x": 0, "y": 0, "w": 72, "h": 16, "series": "anim.wave2", "color": "#0A84FF", "style": "area"}, {"kind": "spark", "x": 0, "y": 3, "w": 72, "h": 13, "series": "anim.wave", "color": "#32C8FF", "style": "line"}]
+   }},
+  {"id": "anim.pulse", "name": "Пульс", "category": "Забавное", "summary": "Сердце бьётся, по экрану бежит линия кардиограммы.", "symbol": "waveform.path.ecg", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "spark", "x": 0, "y": 1, "w": 24, "h": 14, "series": "anim.pulseLine", "color": "#FF3B30", "style": "line"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "heart-{{anim.frame2}}"}, {"kind": "spark", "x": 10, "y": 1, "w": 26, "h": 14, "series": "anim.pulseLine", "color": "#FF3B30", "style": "line"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "heart-{{anim.frame2}}"}, {"kind": "spark", "x": 10, "y": 1, "w": 62, "h": 14, "series": "anim.pulseLine", "color": "#FF3B30", "style": "line"}]
+   }},
+  {"id": "anim.fire", "name": "Огонь", "category": "Забавное", "summary": "Пляшущее пламя — для уюта.", "symbol": "flame", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "spark", "x": 0, "y": 2, "w": 24, "h": 14, "series": "anim.fire", "color": "#FF3B30", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 8, "w": 24, "h": 8, "series": "anim.fire", "color": "#FFD60A", "style": "bars", "min": 0.3, "max": 1.2}],
+     "half": [{"kind": "spark", "x": 0, "y": 2, "w": 36, "h": 14, "series": "anim.fire", "color": "#FF3B30", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 8, "w": 36, "h": 8, "series": "anim.fire", "color": "#FFD60A", "style": "bars", "min": 0.3, "max": 1.2}],
+     "full": [{"kind": "spark", "x": 0, "y": 2, "w": 72, "h": 14, "series": "anim.fire", "color": "#FF3B30", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 8, "w": 72, "h": 8, "series": "anim.fire", "color": "#FFD60A", "style": "bars", "min": 0.3, "max": 1.2}]
+   }},
+  {"id": "anim.rain", "name": "Цифровой дождь", "category": "Забавное", "summary": "Зелёные капли падают, как в «Матрице».", "symbol": "cloud.rain", "refresh": 0.1,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#34C759"}, {"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "spark", "x": 0, "y": 0, "w": 24, "h": 16, "series": "anim.rain", "color": "{{param.color}}", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 3, "w": 24, "h": 13, "series": "anim.rain", "color": "#000000", "style": "bars", "min": 0, "max": 1}],
+     "half": [{"kind": "spark", "x": 0, "y": 0, "w": 36, "h": 16, "series": "anim.rain", "color": "{{param.color}}", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 3, "w": 36, "h": 13, "series": "anim.rain", "color": "#000000", "style": "bars", "min": 0, "max": 1}],
+     "full": [{"kind": "spark", "x": 0, "y": 0, "w": 72, "h": 16, "series": "anim.rain", "color": "{{param.color}}", "style": "bars", "min": 0, "max": 1}, {"kind": "spark", "x": 0, "y": 3, "w": 72, "h": 13, "series": "anim.rain", "color": "#000000", "style": "bars", "min": 0, "max": 1}]
+   }},
+  {"id": "anim.eq", "name": "Эквалайзер-украшение", "category": "Забавное", "summary": "Столбики, которые пляшут сами по себе, без звука.", "symbol": "chart.bar.xaxis", "refresh": 0.1,
+   "params": [{"key": "color", "label": "Цвет слева", "kind": "color", "value": "#BF5AF2"}, {"key": "color2", "label": "Цвет справа", "kind": "color", "value": "#FF9500"}, {"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "spectrum", "x": 0, "y": 0, "w": 24, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}],
+     "half": [{"kind": "spectrum", "x": 0, "y": 0, "w": 36, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}],
+     "full": [{"kind": "spectrum", "x": 0, "y": 0, "w": 72, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}]
+   }},
+  {"id": "fun.cow", "name": "Корова-подружка", "category": "Забавное", "summary": "Корова моргает и говорит добрые слова.", "symbol": "pawprint", "refresh": 0.1,
+   "params": [{"key": "every", "label": "Новая фраза каждые, секунд", "kind": "number", "value": "120"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 4, "icon": "cow-{{anim.blink}}"}],
+     "half": [{"kind": "icon", "x": 2, "y": 4, "icon": "cow-{{anim.blink}}"}, {"kind": "text", "x": 35, "y": 4, "text": "МУ!", "font": "normal", "color": "#FF375F", "align": "right"}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "cow-{{anim.blink}}"}, {"kind": "text", "x": 12, "y": 4, "text": "{{quote.cheer}}", "font": "normal", "color": "#FF375F", "w": 60, "scroll": true}]
+   }},
+  {"id": "fun.pacman", "name": "Пакман", "category": "Забавное", "summary": "Жёлтый обжора щёлкает ртом и гонится за точками.", "symbol": "gamecontroller", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 3, "y": 4, "icon": "pac-{{anim.frame2}}"}, {"kind": "rect", "x": 13, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 19, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}],
+     "half": [{"kind": "icon", "x": 2, "y": 4, "icon": "pac-{{anim.frame2}}"}, {"kind": "rect", "x": 12, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 18, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "icon", "x": 26, "y": 4, "icon": "ghost-red"}],
+     "full": [{"kind": "icon", "x": 4, "y": 4, "icon": "pac-{{anim.frame2}}"}, {"kind": "rect", "x": 15, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 22, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 29, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 36, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 43, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "rect", "x": 50, "y": 7, "w": 2, "h": 2, "color": "#FFFFFF"}, {"kind": "icon", "x": 54, "y": 4, "icon": "ghost-red"}, {"kind": "icon", "x": 63, "y": 4, "icon": "ghost"}]
+   }},
+  {"id": "fun.invaders", "name": "Космические захватчики", "category": "Забавное", "summary": "Пришельцы из старой игры перебирают лапками.", "symbol": "sparkles", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 4, "icon": "invader-{{anim.frame2}}"}],
+     "half": [{"kind": "icon", "x": 5, "y": 4, "icon": "invader-{{anim.frame2}}"}, {"kind": "icon", "x": 23, "y": 4, "icon": "invader-{{anim.frame2}}"}],
+     "full": [{"kind": "icon", "x": 4, "y": 4, "icon": "invader-{{anim.frame2}}"}, {"kind": "icon", "x": 18, "y": 4, "icon": "invader-{{anim.frame2}}"}, {"kind": "icon", "x": 32, "y": 4, "icon": "invader-{{anim.frame2}}"}, {"kind": "icon", "x": 46, "y": 4, "icon": "invader-{{anim.frame2}}"}, {"kind": "icon", "x": 60, "y": 4, "icon": "invader-{{anim.frame2}}"}]
+   }},
+  {"id": "clock.binary", "name": "Двоичные часы", "category": "Забавное", "summary": "Время нулями и единицами: сверху часы, снизу минуты.", "symbol": "01.square", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{time.binH}}", "font": "tiny", "color": "#34C759", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{time.binM}}", "font": "tiny", "color": "#34C759", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 1, "text": "{{time.binH}}", "font": "small", "color": "#34C759", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{time.binM}}", "font": "small", "color": "#34C759", "align": "center"}],
+     "full": [{"kind": "text", "x": 36, "y": 4, "text": "{{time.binH}}:{{time.binM}}", "font": "normal", "color": "#34C759", "align": "center"}]
+   }},
+  {"id": "clock.rainbow", "name": "Радужные часы", "category": "Забавное", "summary": "Часы, которые плавно меняют цвет.", "symbol": "clock.badge", "refresh": 0.1,
+   "params": [{"key": "speed", "label": "Скорость (1 — обычная)", "kind": "number", "value": "1"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 5, "text": "{{time.HH}}:{{time.mm}}", "font": "tiny", "color": "{{anim.rainbow}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 3, "text": "{{time.HH}}{{time.colon}}{{time.mm}}", "font": "large", "color": "{{anim.rainbow}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 36, "y": 3, "text": "{{time.HH}}{{time.colon}}{{time.mm}}", "font": "huge", "color": "{{anim.rainbow}}", "align": "center"}]
+   }},
+  {"id": "count.since", "name": "Дней без происшествий", "category": "Забавное", "summary": "Счётчик дней с выбранной даты: без багов, без сладкого, без опозданий.", "symbol": "calendar.badge.checkmark", "refresh": 60,
+   "params": [{"key": "date", "label": "С какой даты считать (2026-01-01)", "value": "2026-01-01"}, {"key": "label", "label": "Подпись", "value": "без багов"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{count.since}}", "font": "normal", "color": "#34C759", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "дней", "font": "small", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{count.since}}", "font": "normal", "color": "#34C759", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "дней", "font": "small", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 3, "text": "{{count.since}}", "font": "bold", "color": "#34C759"}, {"kind": "text", "x": 27, "y": 1, "text": "дней", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 27, "y": 9, "text": "{{param.label}}", "font": "small", "w": 45, "scroll": true}]
+   }},
+  {"id": "sky.zodiac", "name": "Знак зодиака", "category": "Забавное", "summary": "Какой сейчас знак зодиака и время года.", "symbol": "star.circle", "refresh": 600,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "star"}, {"kind": "text", "x": 0, "y": 9, "text": "{{sky.zodiac}}", "font": "small", "color": "#BF5AF2", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 18, "y": 2, "text": "{{sky.zodiac|upper}}", "font": "tiny", "color": "#BF5AF2", "align": "center"}, {"kind": "text", "x": 18, "y": 9, "text": "{{sky.season|upper}}", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "star"}, {"kind": "text", "x": 12, "y": 0, "text": "{{sky.zodiac}}", "font": "normal", "color": "#BF5AF2"}, {"kind": "text", "x": 12, "y": 9, "text": "{{sky.season}}", "font": "small", "color": "#8E8E93"}]
+   }}
+]

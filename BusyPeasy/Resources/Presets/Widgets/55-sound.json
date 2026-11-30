@@ -1,0 +1,46 @@
+[
+  {"id": "audio.spectrum", "name": "Спектр звука", "category": "Звук", "summary": "Столбики частот того, что сейчас звучит на Mac.", "symbol": "waveform", "refresh": 0.1,
+   "params": [{"key": "color", "label": "Цвет слева", "kind": "color", "value": "#34C759"}, {"key": "color2", "label": "Цвет справа", "kind": "color", "value": "#FF375F"}],
+   "layouts": {
+     "third": [{"kind": "spectrum", "x": 0, "y": 0, "w": 24, "h": 16, "series": "audio.bands", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}],
+     "half": [{"kind": "spectrum", "x": 0, "y": 0, "w": 36, "h": 16, "series": "audio.bands", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}],
+     "full": [{"kind": "spectrum", "x": 0, "y": 0, "w": 72, "h": 16, "series": "audio.bands", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2}]
+   }},
+  {"id": "audio.level", "name": "Уровень звука", "category": "Звук", "summary": "Насколько громко сейчас звучит Mac, шкалой из сегментов.", "symbol": "speaker.wave.2", "refresh": 0.1,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{audio.level}}", "font": "tiny", "align": "center"}, {"kind": "bar", "x": 2, "y": 8, "w": 19, "h": 6, "value": "{{audio.level}}", "color": "{{audio.level|ramp}}", "style": "segments", "radius": 5}],
+     "half": [{"kind": "text", "x": 1, "y": 1, "text": "VU", "font": "tiny", "color": "#8E8E93"}, {"kind": "text", "x": 36, "y": 1, "text": "{{audio.level}}", "font": "tiny", "align": "right"}, {"kind": "bar", "x": 1, "y": 8, "w": 34, "h": 6, "value": "{{audio.level}}", "color": "{{audio.level|ramp}}", "style": "segments", "radius": 7}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "VU", "font": "tiny", "color": "#8E8E93"}, {"kind": "text", "x": 72, "y": 1, "text": "{{audio.level}}", "font": "tiny", "align": "right"}, {"kind": "bar", "x": 1, "y": 8, "w": 69, "h": 6, "value": "{{audio.level}}", "color": "{{audio.level|ramp}}", "style": "segments", "radius": 14}]
+   }},
+  {"id": "audio.bpm", "name": "Темп музыки", "category": "Звук", "summary": "Сколько ударов в минуту в музыке, которая сейчас играет. Точка мигает в такт.", "symbol": "metronome", "refresh": 0.1,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{audio.bpm}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 12, "y": 10, "text": "BPM", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "text", "x": 14, "y": 0, "text": "{{audio.bpm}}", "font": "normal", "align": "center"}, {"kind": "text", "x": 14, "y": 10, "text": "BPM", "font": "tiny", "color": "#8E8E93", "align": "center"}, {"kind": "rect", "x": 29, "y": 5, "w": 5, "h": 5, "color": "#FF375F", "radius": 2, "visibleIf": "{{audio.beat}} == 1"}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "note", "color": "#FF375F"}, {"kind": "text", "x": 12, "y": 3, "text": "{{audio.bpm}}", "font": "large"}, {"kind": "text", "x": 36, "y": 6, "text": "BPM", "font": "small", "color": "#8E8E93"}, {"kind": "rect", "x": 60, "y": 4, "w": 8, "h": 8, "color": "#FF375F", "radius": 4, "visibleIf": "{{audio.beat}} == 1"}]
+   }},
+  {"id": "audio.wave", "name": "Волна громкости", "category": "Звук", "summary": "График громкости за последние секунды.", "symbol": "waveform.path", "refresh": 0.1,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#32C8FF"}],
+   "layouts": {
+     "third": [{"kind": "spark", "x": 0, "y": 0, "w": 24, "h": 16, "series": "audio.level.history", "color": "{{param.color}}", "style": "area", "min": 0, "max": 100}],
+     "half": [{"kind": "spark", "x": 0, "y": 0, "w": 36, "h": 16, "series": "audio.level.history", "color": "{{param.color}}", "style": "area", "min": 0, "max": 100}],
+     "full": [{"kind": "spark", "x": 0, "y": 0, "w": 72, "h": 16, "series": "audio.level.history", "color": "{{param.color}}", "style": "area", "min": 0, "max": 100}]
+   }},
+  {"id": "audio.tone", "name": "Низкие, средние, высокие", "category": "Звук", "summary": "Три столбика: сколько в звуке басов, середины и верхов.", "symbol": "slider.vertical.3", "refresh": 0.1,
+   "layouts": {
+     "third": [{"kind": "bar", "x": 1, "y": 0, "w": 6, "h": 16, "value": "{{audio.bass}}", "color": "#FF3B30", "style": "v"}, {"kind": "bar", "x": 9, "y": 0, "w": 6, "h": 16, "value": "{{audio.mid}}", "color": "#FFD60A", "style": "v"}, {"kind": "bar", "x": 17, "y": 0, "w": 6, "h": 16, "value": "{{audio.treble}}", "color": "#32C8FF", "style": "v"}],
+     "half": [{"kind": "bar", "x": 1, "y": 0, "w": 10, "h": 10, "value": "{{audio.bass}}", "color": "#FF3B30", "style": "v"}, {"kind": "bar", "x": 13, "y": 0, "w": 10, "h": 10, "value": "{{audio.mid}}", "color": "#FFD60A", "style": "v"}, {"kind": "bar", "x": 25, "y": 0, "w": 10, "h": 10, "value": "{{audio.treble}}", "color": "#32C8FF", "style": "v"}, {"kind": "text", "x": 6, "y": 11, "text": "НЧ", "font": "tiny", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 18, "y": 11, "text": "СЧ", "font": "tiny", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 30, "y": 11, "text": "ВЧ", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "full": [{"kind": "bar", "x": 3, "y": 0, "w": 20, "h": 10, "value": "{{audio.bass}}", "color": "#FF3B30", "style": "v"}, {"kind": "bar", "x": 26, "y": 0, "w": 20, "h": 10, "value": "{{audio.mid}}", "color": "#FFD60A", "style": "v"}, {"kind": "bar", "x": 49, "y": 0, "w": 20, "h": 10, "value": "{{audio.treble}}", "color": "#32C8FF", "style": "v"}, {"kind": "text", "x": 13, "y": 11, "text": "НИЗ", "font": "tiny", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 36, "y": 11, "text": "СЕР", "font": "tiny", "color": "#8E8E93", "align": "center"}, {"kind": "text", "x": 59, "y": 11, "text": "ВЕРХ", "font": "tiny", "color": "#8E8E93", "align": "center"}]
+   }},
+  {"id": "mac.volume", "name": "Громкость Mac", "category": "Звук", "summary": "Громкость звука на Mac. Значок перечёркнут, когда звук выключен.", "symbol": "speaker.wave.3", "refresh": 0.5,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{mac.volumeIcon}}"}, {"kind": "bar", "x": 2, "y": 10, "w": 20, "h": 4, "value": "{{mac.volume}}", "color": "#32C8FF"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{mac.volumeIcon}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{mac.volume}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{mac.volume}}", "color": "#32C8FF"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "{{mac.volumeIcon}}"}, {"kind": "text", "x": 11, "y": 3, "text": "{{mac.volume}}%", "font": "large"}, {"kind": "bar", "x": 42, "y": 6, "w": 29, "h": 4, "value": "{{mac.volume}}", "color": "#32C8FF"}]
+   }},
+  {"id": "mac.output", "name": "Куда идёт звук", "category": "Звук", "summary": "Название устройства, через которое Mac сейчас играет звук.", "symbol": "hifispeaker", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "headphones", "color": "#32C8FF"}, {"kind": "text", "x": 0, "y": 9, "text": "{{mac.output}}", "font": "small", "align": "center", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{mac.output}}", "font": "normal", "align": "center", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "headphones", "color": "#32C8FF"}, {"kind": "text", "x": 12, "y": 4, "text": "{{mac.output}}", "font": "normal", "w": 60, "scroll": true}]
+   }}
+]

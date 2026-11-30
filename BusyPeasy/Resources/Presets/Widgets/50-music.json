@@ -1,0 +1,34 @@
+[
+  {"id": "music.now", "name": "Сейчас играет", "category": "Музыка", "summary": "Название и исполнитель из «Музыки» или Spotify, внизу — сколько трека прошло.", "symbol": "music.note", "refresh": 0.5,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{music.icon}}", "color": "#34C759", "visibleIf": "{{music.active}} == 1"}, {"kind": "text", "x": 0, "y": 9, "text": "{{music.title}}", "font": "small", "w": 25, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 9, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}],
+     "half": [{"kind": "text", "x": 0, "y": 0, "text": "{{music.title}}", "font": "normal", "w": 36, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "text", "x": 0, "y": 9, "text": "{{music.artist}}", "font": "small", "color": "#8E8E93", "w": 36, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "bar", "x": 0, "y": 15, "w": 36, "h": 1, "value": "{{music.percent}}", "color": "#34C759", "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 15, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}],
+     "full": [{"kind": "icon", "x": 1, "y": 1, "icon": "{{music.icon}}", "color": "#34C759", "visibleIf": "{{music.active}} == 1"}, {"kind": "text", "x": 10, "y": 0, "text": "{{music.title}}", "font": "normal", "w": 62, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "text", "x": 10, "y": 9, "text": "{{music.artist}}", "font": "small", "color": "#8E8E93", "w": 62, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "bar", "x": 0, "y": 15, "w": 72, "h": 1, "value": "{{music.percent}}", "color": "#34C759", "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 4, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}, {"kind": "text", "x": 14, "y": 4, "text": "Тишина", "font": "normal", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}]
+   }},
+  {"id": "music.title", "name": "Трек крупно", "category": "Музыка", "summary": "Исполнитель и название большими буквами бегущей строкой.", "symbol": "textformat.size", "refresh": 0.5,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#34C759"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 4, "text": "{{music.title}}", "font": "normal", "color": "{{param.color}}", "w": 24, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 9, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{music.line}}", "font": "normal", "color": "{{param.color}}", "w": 36, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 15, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}],
+     "full": [{"kind": "text", "x": 0, "y": 3, "text": "{{music.line}}", "font": "huge", "color": "{{param.color}}", "w": 72, "scroll": true, "visibleIf": "{{music.active}} == 1"}, {"kind": "icon", "x": 33, "y": 4, "icon": "note", "color": "#48484A", "visibleIf": "{{music.active}} == 0"}]
+   }},
+  {"id": "music.progress", "name": "Прогресс трека", "category": "Музыка", "summary": "Сколько прошло и сколько длится трек, со шкалой.", "symbol": "timeline.selection", "refresh": 0.5,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{music.position}}", "font": "tiny", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{music.percent}}", "color": "#34C759"}],
+     "half": [{"kind": "icon", "x": 1, "y": 1, "icon": "{{music.icon}}", "color": "#34C759"}, {"kind": "text", "x": 35, "y": 1, "text": "{{music.left}}", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{music.percent}}", "color": "#34C759"}],
+     "full": [{"kind": "icon", "x": 1, "y": 1, "icon": "{{music.icon}}", "color": "#34C759"}, {"kind": "text", "x": 10, "y": 1, "text": "{{music.position}}", "font": "small"}, {"kind": "text", "x": 71, "y": 1, "text": "{{music.duration}}", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{music.percent}}", "color": "#34C759"}]
+   }},
+  {"id": "music.eq", "name": "Пляшущие столбики", "category": "Музыка", "summary": "Столбики танцуют, пока играет музыка, и замирают на паузе. Не слушает звук — только украшение.", "symbol": "chart.bar", "refresh": 0.1,
+   "params": [{"key": "color", "label": "Цвет слева", "kind": "color", "value": "#34C759"}, {"key": "color2", "label": "Цвет справа", "kind": "color", "value": "#32C8FF"}],
+   "layouts": {
+     "third": [{"kind": "spectrum", "x": 0, "y": 0, "w": 24, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2, "visibleIf": "{{music.playing}} == 1"}, {"kind": "icon", "x": 9, "y": 4, "icon": "pause", "color": "#48484A", "visibleIf": "{{music.playing}} == 0"}],
+     "half": [{"kind": "spectrum", "x": 0, "y": 0, "w": 36, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2, "visibleIf": "{{music.playing}} == 1"}, {"kind": "icon", "x": 15, "y": 4, "icon": "pause", "color": "#48484A", "visibleIf": "{{music.playing}} == 0"}],
+     "full": [{"kind": "spectrum", "x": 0, "y": 0, "w": 72, "h": 16, "series": "anim.bars", "color": "{{param.color}}", "color2": "{{param.color2}}", "radius": 2, "visibleIf": "{{music.playing}} == 1"}, {"kind": "icon", "x": 33, "y": 4, "icon": "pause", "color": "#48484A", "visibleIf": "{{music.playing}} == 0"}]
+   }},
+  {"id": "music.player", "name": "Плеер", "category": "Музыка", "summary": "Какой плеер работает, играет он или стоит, и сколько осталось до конца трека.", "symbol": "play.circle", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{music.icon}}", "color": "#34C759"}, {"kind": "text", "x": 12, "y": 10, "text": "{{music.state|upper}}", "font": "tiny", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "icon", "x": 15, "y": 0, "icon": "note", "color": "#FF375F"}, {"kind": "text", "x": 0, "y": 9, "text": "{{music.state|cap}}", "font": "small", "align": "center", "w": 36}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "note", "color": "#FF375F"}, {"kind": "text", "x": 12, "y": 1, "text": "{{music.app}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 12, "y": 9, "text": "{{music.state|cap}}", "font": "small"}, {"kind": "text", "x": 71, "y": 5, "text": "{{music.left}}", "font": "small", "align": "right", "visibleIf": "{{music.active}} == 1"}]
+   }}
+]
