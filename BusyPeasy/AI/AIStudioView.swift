@@ -175,6 +175,23 @@ private struct AIPictureTab: View {
                     .help("Без этого модель просят рисовать без букв и цифр: на 16 точках в высоту они редко читаются.")
                 Spacer()
             }
+            HStack(spacing: 16) {
+                Toggle("Анимация", isOn: $model.animated)
+                    .help("Короткий зацикленный мультик из нескольких кадров вместо неподвижной картинки.")
+                if model.animated {
+                    Stepper("Кадров: \(model.frameCount)", value: $model.frameCount, in: 2...12).fixedSize()
+                    Stepper("Скорость: \(Int(model.framesPerSecond)) кадр/с", value: $model.framesPerSecond, in: 1...15, step: 1).fixedSize()
+                }
+                Spacer()
+            }
+            if model.animated {
+                Text(method == .imageModel
+                     ? "Модель рисует все кадры на одном листе, приложение режет его на кадры. Модели для картинок хуже держат одинаковый рисунок из кадра в кадр: если герой «прыгает», попробуйте способ «По точкам» — для небольших размеров он обычно даёт более чистую петлю."
+                     : "Модель пишет все кадры сразу, с одной палитрой. Чем больше кадров и шире картинка, тем длиннее ответ и тем чаще модель ошибается: начните с 3–4 кадров.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if method == .imageModel {
                 Picker("Качество большой картинки", selection: $model.quality) {
                     Text("Низкое — дешевле, для бара хватает").tag("low")
@@ -210,12 +227,22 @@ private struct PictureResultView: View {
     let model: AIStudioModel
     @Bindable var draft: PictureDraft
 
+    @State private var playing = true
+
     var body: some View {
         if let buffer = draft.buffer {
-            Card("Результат", symbol: "square.grid.3x3.fill") {
-                preview(buffer)
+            Card(draft.isAnimated ? "Результат: анимация" : "Результат", symbol: draft.isAnimated ? "film" : "square.grid.3x3.fill") {
+                if let animation = draft.animation, playing {
+                    TimelineView(.periodic(from: .now, by: max(0.03, draft.frameSeconds / 2))) { timeline in
+                        preview(animation.frame(at: timeline.date.timeIntervalSinceReferenceDate))
+                    }
+                } else {
+                    preview(buffer)
+                }
+                if draft.isAnimated { frameStrip }
                 HStack(spacing: 6) {
                     Text("\(buffer.width)×\(buffer.height) точек, цветов: \(buffer.colorCount).")
+                    if draft.isAnimated { Text("Кадров: \(draft.frames.count).") }
                     if draft.edited { Text("Есть правки по точкам.") }
                 }
                 .font(.callout)
@@ -225,8 +252,51 @@ private struct PictureResultView: View {
                 }
             }
             if draft.source != nil { ConversionCard(draft: draft) }
-            PixelEditorCard(draft: draft)
+            if !(draft.isAnimated && playing) { PixelEditorCard(draft: draft) }
             actions(buffer)
+        }
+    }
+
+    /// Thumbnails of the frames, playback and the per-frame buttons.
+    private var frameStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Array(draft.frames.enumerated()), id: \.offset) { index, frame in
+                        Button {
+                            draft.frameIndex = index
+                            playing = false
+                        } label: {
+                            VStack(spacing: 2) {
+                                PixelPreview(buffer: frame.flattened(), scale: frame.width > 36 ? 2 : (frame.width > 16 ? 3 : 4), dots: false)
+                                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(index == draft.frameIndex && !playing ? Color.accentColor : .clear, lineWidth: 2))
+                                Text("\(index + 1)").font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.bottom, 4)
+            }
+            HStack(spacing: 10) {
+                Button(playing ? "Пауза" : "Играть", systemImage: playing ? "pause.fill" : "play.fill") { playing.toggle() }
+                Divider().frame(height: 18)
+                Button("Дублировать кадр", systemImage: "plus.square.on.square") { playing = false; draft.duplicateFrame() }
+                    .labelStyle(.iconOnly).help("Вставить копию выбранного кадра после него")
+                Button("Удалить кадр", systemImage: "trash") { playing = false; draft.deleteFrame() }
+                    .labelStyle(.iconOnly).help("Удалить выбранный кадр").disabled(draft.frames.count < 2)
+                Button("Кадр раньше", systemImage: "arrow.left") { playing = false; draft.moveFrame(by: -1) }
+                    .labelStyle(.iconOnly).help("Передвинуть выбранный кадр ближе к началу").disabled(draft.frameIndex == 0)
+                Button("Кадр позже", systemImage: "arrow.right") { playing = false; draft.moveFrame(by: 1) }
+                    .labelStyle(.iconOnly).help("Передвинуть выбранный кадр ближе к концу").disabled(draft.frameIndex >= draft.frames.count - 1)
+                Divider().frame(height: 18)
+                Text("Скорость")
+                Slider(value: Binding(get: { 1 / max(0.03, draft.frameSeconds) }, set: { draft.frameSeconds = 1 / max(1, $0) }), in: 1...15, step: 1)
+                    .frame(width: 140)
+                Text("\(Int((1 / max(0.03, draft.frameSeconds)).rounded())) кадр/с").monospacedDigit().foregroundStyle(.secondary)
+            }
+            Text(playing ? "Щёлкните по кадру, чтобы остановить и править его по точкам ниже." : "Правки ниже относятся к кадру \(draft.frameIndex + 1).")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -254,10 +324,10 @@ private struct PictureResultView: View {
                     .frame(maxWidth: 260)
             }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { showButton; pictureButton; iconButton(buffer); widgetButton }
+                HStack(spacing: 10) { showButton; pictureButton; iconButton(buffer); widgetButton; gifButton }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) { showButton; pictureButton }
-                    HStack(spacing: 10) { iconButton(buffer); widgetButton }
+                    HStack(spacing: 10) { iconButton(buffer); widgetButton; gifButton }
                 }
             }
             if let note = model.actionNote {
@@ -270,7 +340,14 @@ private struct PictureResultView: View {
 
     private var showButton: some View {
         Button("Показать на баре", systemImage: "play.rectangle") { model.showOnBar(draft) }
-            .help("Показывает картинку на экране бара 10 секунд. Картинка меньше экрана встаёт по центру.")
+            .help("Показывает картинку на экране бара 10 секунд, анимацию — несколько кругов. Картинка меньше экрана встаёт по центру.")
+    }
+
+    @ViewBuilder private var gifButton: some View {
+        if draft.isAnimated {
+            Button("Экспорт GIF…", systemImage: "square.and.arrow.up") { model.exportGIF(draft) }
+                .help("Сохраняет анимацию в файл GIF, увеличенную в 8 раз, чтобы её можно было посмотреть где угодно.")
+        }
     }
 
     private var pictureButton: some View {
@@ -281,7 +358,8 @@ private struct PictureResultView: View {
     @ViewBuilder private func iconButton(_ buffer: PixelBuffer) -> some View {
         if buffer.width <= 24 {
             Button("Сохранить как значок", systemImage: "star.square") { model.saveAsIcon(draft) }
-                .help("Значок появится в списке значков под этим названием.")
+                .help(draft.isAnimated ? "Значки не двигаются: сохранится только первый кадр."
+                                       : "Значок появится в списке значков под этим названием.")
         }
     }
 
@@ -590,8 +668,11 @@ private struct AIImportTab: View {
     var body: some View {
         @Bindable var draft = model.imported
         Card("Картинка из файла", symbol: "square.and.arrow.down.on.square") {
-            Text("Перетащите файл с картинкой в это окно, выберите файл или вставьте картинку из буфера обмена. Приложение превратит её в точки бара; ИИ и ключи для этого не нужны.")
+            Text("Перетащите файл с картинкой в это окно, выберите файл или вставьте картинку из буфера обмена. Приложение превратит её в точки бара; ИИ и ключи для этого не нужны. Анимированный GIF станет анимацией.")
                 .fixedSize(horizontal: false, vertical: true)
+            Stepper("Из длинного GIF брать не больше кадров: \(model.importMaxFrames)", value: Binding(get: { model.importMaxFrames }, set: { model.importMaxFrames = $0 }), in: 2...48)
+                .fixedSize()
+                .help("Кадры берутся равномерно по всей длине, общая длительность сохраняется. Действует на следующий импорт.")
             HStack(spacing: 10) {
                 Button("Выбрать файл…", systemImage: "folder") { choosing = true }
                 Button("Вставить из буфера", systemImage: "doc.on.clipboard") { model.paste() }
@@ -640,6 +721,11 @@ private struct AIHistoryStrip: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     if let buffer = model.history.buffer(item.id) {
                                         PixelPreview(buffer: buffer.flattened(), scale: item.target.isIcon ? 4 : 2)
+                                            .overlay(alignment: .topTrailing) {
+                                                if item.isAnimated {
+                                                    Image(systemName: "film").font(.caption2).padding(2).background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 3)).padding(2)
+                                                }
+                                            }
                                     }
                                     Text(item.prompt)
                                         .font(.caption)
@@ -676,6 +762,7 @@ private struct AIHistoryStrip: View {
 
     static func details(_ item: AIHistoryItem) -> String {
         var lines = [item.prompt, item.target.title]
+        if item.isAnimated { lines.append(String(localized: "Анимация, кадров: \(item.frameCount ?? 0)")) }
         if item.origin == "import" {
             lines.append("Из файла")
         } else {

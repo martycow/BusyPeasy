@@ -140,9 +140,76 @@ nonisolated enum ImageConversion {
     }
 
     static func convert(_ source: SourceBitmap, width: Int, height: Int, options o: ConversionOptions) -> PixelBuffer {
+        var (out, lit) = sampled(source, width: width, height: height, options: o, content: nil)
+        if o.colors > 0 { out = limited(out, lit: lit, colors: o.colors) }
+        return finished(out, lit: lit, background: o.background)
+    }
+
+    /// The frames of an animation, converted so that they stay one picture: the same crop in every frame
+    /// (with "trim", the box that holds the subject in all frames) and one set of colors for all of them.
+    static func convertFrames(_ sources: [SourceBitmap], width: Int, height: Int, options o: ConversionOptions) -> [PixelBuffer] {
+        guard sources.count > 1 else { return sources.map { convert($0, width: width, height: height, options: o) } }
+        let content = o.trim ? sharedContent(sources, tolerance: o.threshold) : nil
+        var parts = sources.map { sampled($0, width: width, height: height, options: o, content: content ?? ContentBox.whole) }
+        if o.colors > 0 {
+            // one palette from the lit pixels of all frames, so a color does not flicker between frames
+            var all: [RGBA] = []
+            for part in parts { for i in part.0.pixels.indices where part.lit[i] { all.append(RGBA(part.0.pixels[i].r, part.0.pixels[i].g, part.0.pixels[i].b)) } }
+            if !all.isEmpty {
+                var strip = PixelBuffer(width: all.count, height: 1)
+                strip.pixels = all
+                let (palette, map) = strip.quantized(limit: max(1, o.colors))
+                var n = 0
+                for f in parts.indices {
+                    for i in parts[f].0.pixels.indices where parts[f].lit[i] {
+                        parts[f].0.pixels[i] = palette[map[n]]
+                        n += 1
+                    }
+                }
+            }
+        }
+        return parts.map { finished($0.0, lit: $0.lit, background: o.background) }
+    }
+
+    static func convertFrames(_ sources: [SourceBitmap], to target: PixelTarget, options: ConversionOptions) -> [PixelBuffer] {
+        convertFrames(sources, width: target.width, height: target.height, options: options)
+    }
+
+    /// A box inside a picture, in parts of its width and height (0…1).
+    struct ContentBox: Equatable, Sendable {
+        var x: Double, y: Double, w: Double, h: Double
+        static let whole = ContentBox(x: 0, y: 0, w: 1, h: 1)
+    }
+
+    /// The box that holds everything that is not background, or nil when the picture is all background.
+    static func content(_ source: SourceBitmap, tolerance: Double) -> ContentBox? {
+        let sw = source.width, sh = source.height
+        guard sw > 0, sh > 0 else { return nil }
+        let mask = backgroundMask(source, tolerance: tolerance)
+        var minX = sw, maxX = -1, minY = sh, maxY = -1
+        for y in 0..<sh { for x in 0..<sw where !mask[y * sw + x] { minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y) } }
+        guard maxX >= minX, maxY >= minY else { return nil }
+        return ContentBox(x: Double(minX) / Double(sw), y: Double(minY) / Double(sh),
+                          w: Double(maxX - minX + 1) / Double(sw), h: Double(maxY - minY + 1) / Double(sh))
+    }
+
+    /// The smallest box that holds the subject in every frame, so trimming does not make the subject jump or change size.
+    static func sharedContent(_ sources: [SourceBitmap], tolerance: Double) -> ContentBox? {
+        var x0 = 1.0, y0 = 1.0, x1 = 0.0, y1 = 0.0
+        for source in sources {
+            guard let box = content(source, tolerance: tolerance) else { continue }
+            x0 = min(x0, box.x); y0 = min(y0, box.y); x1 = max(x1, box.x + box.w); y1 = max(y1, box.y + box.h)
+        }
+        guard x1 > x0, y1 > y0 else { return nil }
+        return ContentBox(x: x0, y: y0, w: x1 - x0, h: y1 - y0)
+    }
+
+    /// Steps 1–5: the LED pixels before the color limit, and which of them are lit.
+    /// `content`: the box to show when trimming; nil = find it in this picture.
+    private static func sampled(_ source: SourceBitmap, width: Int, height: Int, options o: ConversionOptions, content: ContentBox?) -> (PixelBuffer, lit: [Bool]) {
         var out = PixelBuffer(width: width, height: height)
         let sw = source.width, sh = source.height
-        guard sw > 0, sh > 0, width > 0, height > 0 else { return out }
+        guard sw > 0, sh > 0, width > 0, height > 0 else { return (out, [Bool](repeating: false, count: max(0, width * height))) }
 
         // 1. Which source pixels are background.
         let removeBackground = o.background != .keep
@@ -151,7 +218,9 @@ nonisolated enum ImageConversion {
 
         // 2. The part of the source to show.
         var base = (x: 0.0, y: 0.0, w: Double(sw), h: Double(sh))
-        if o.trim {
+        if o.trim, let content {
+            base = (content.x * Double(sw), content.y * Double(sh), max(1, content.w * Double(sw)), max(1, content.h * Double(sh)))
+        } else if o.trim {
             var minX = sw, maxX = -1, minY = sh, maxY = -1
             for y in 0..<sh { for x in 0..<sw where !mask[y * sw + x] { minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y) } }
             if maxX >= minX, maxY >= minY {
@@ -237,15 +306,17 @@ nonisolated enum ImageConversion {
             }
         }
 
-        // 6. Fewer colors.
-        if o.colors > 0 { out = limited(out, lit: lit, colors: o.colors) }
+        return (out, lit)
+    }
 
-        // 7. The background as asked.
+    /// Step 7 (after the color limit): the background as asked.
+    private static func finished(_ buffer: PixelBuffer, lit: [Bool], background: ConversionOptions.Background) -> PixelBuffer {
+        var out = buffer
         for i in out.pixels.indices {
             if lit[i] {
                 out.pixels[i].a = 255
             } else {
-                out.pixels[i] = o.background == .transparent ? .clear : .black
+                out.pixels[i] = background == .transparent ? .clear : .black
             }
         }
         return out

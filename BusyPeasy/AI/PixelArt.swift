@@ -243,11 +243,13 @@ nonisolated enum PixelAnswerParser {
         return try build(rows: rows, palette: palette, width: width, height: height)
     }
 
+    static let paletteKeys = ["palette", "colors", "legend", "colours"]
+
     /// Palette and rows from a JSON object, accepting the common variations of key names and shapes.
-    private static func read(_ object: [String: Any]) -> ([Character: RGBA], [String]) {
+    static func read(_ object: [String: Any]) -> ([Character: RGBA], [String]) {
         var palette: [Character: RGBA] = [:]
         var indexed: [RGBA] = []
-        for key in ["palette", "colors", "legend", "colours"] {
+        for key in paletteKeys {
             if let dict = object[key] as? [String: Any] {
                 for (k, v) in dict {
                     guard let ch = k.first, k.count == 1, let hex = v as? String, let color = RGBA(hex: hex) else { continue }
@@ -307,8 +309,13 @@ nonisolated enum PixelAnswerParser {
     /// Reads a non-JSON answer: palette lines like `a = #FF0000` or `"a": "#FF0000"`, and the longest run of
     /// lines that look like rows of the picture.
     private static func readLoose(_ text: String, width: Int) -> ([Character: RGBA], [String]) {
+        let best = looseRuns(text, width: width).max { $0.count < $1.count } ?? []
+        return (loosePalette(text), best)
+    }
+
+    /// Every `x: #hex` pair anywhere in the text, quoted or not.
+    static func loosePalette(_ text: String) -> [Character: RGBA] {
         var palette: [Character: RGBA] = [:]
-        // every `x: #hex` pair anywhere in the text, quoted or not
         let pattern = #"(?<![A-Za-z0-9#])["']?([A-Za-z0-9@*+%&$])["']?\s*[:=]\s*["']?(#[0-9A-Fa-f]{3,8})\b"#
         if let regex = try? NSRegularExpression(pattern: pattern) {
             let ns = text as NSString
@@ -317,9 +324,14 @@ nonisolated enum PixelAnswerParser {
                 if let ch = key.first, let color = RGBA(hex: ns.substring(with: match.range(at: 2))) { palette[ch] = color }
             }
         }
-        var best: [String] = [], run: [String] = []
+        return palette
+    }
+
+    /// Runs of lines that look like rows of a picture, in the order they are written.
+    static func looseRuns(_ text: String, width: Int) -> [[String]] {
+        var runs: [[String]] = [], run: [String] = []
         func flush() {
-            if run.count > best.count { best = run }
+            if !run.isEmpty { runs.append(run) }
             run = []
         }
         for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
@@ -334,10 +346,11 @@ nonisolated enum PixelAnswerParser {
             if looksLikeRow { run.append(line) } else { flush() }
         }
         flush()
-        return (palette, best)
+        return runs
     }
 
-    private static func build(rows input: [String], palette: [Character: RGBA], width: Int, height: Int) throws -> PixelAnswer {
+    /// `allowBlank`: a frame of an animation may be empty (something blinks); a still picture may not.
+    static func build(rows input: [String], palette: [Character: RGBA], width: Int, height: Int, allowBlank: Bool = false) throws -> PixelAnswer {
         var rows = input.map { Array($0) }
         var notes: [String] = []
         var problems: [String] = []
@@ -397,7 +410,10 @@ nonisolated enum PixelAnswerParser {
         }
         var minX = gw, maxX = -1, minY = gh, maxY = -1
         for y in 0..<gh { for x in 0..<gw where colored[y][x].a > 0 { minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y) } }
-        guard maxX >= 0 else { throw PixelParseError(problems: ["The picture is empty: every pixel is \".\"."]) }
+        guard maxX >= 0 else {
+            if allowBlank { return PixelAnswer(buffer: out, notes: notes) }
+            throw PixelParseError(problems: ["The picture is empty: every pixel is \".\"."])
+        }
         let ox = origin(gw, width, minX, maxX), oy = origin(gh, height, minY, maxY)
         for y in 0..<height {
             for x in 0..<width {
@@ -405,7 +421,7 @@ nonisolated enum PixelAnswerParser {
                 if sx >= 0, sy >= 0, sy < gh, sx < gw { out[x, y] = colored[sy][sx] }
             }
         }
-        if out.isBlank {
+        if out.isBlank, !allowBlank {
             throw PixelParseError(problems: ["The picture is empty or too dark to see: use bright colors for the lit pixels."])
         }
         return PixelAnswer(buffer: out, notes: notes)
@@ -434,8 +450,8 @@ nonisolated enum AnswerText {
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Every top-level `{…}` in the text, biggest first. Braces inside strings are skipped.
-    static func jsonObjects(in text: String) -> [String] {
+    /// Every top-level `{…}` in the text, biggest first (or in the order they are written). Braces inside strings are skipped.
+    static func jsonObjects(in text: String, ordered: Bool = false) -> [String] {
         var out: [String] = []
         let chars = Array(text)
         var depth = 0, start = -1
@@ -457,6 +473,6 @@ nonisolated enum AnswerText {
             default: break
             }
         }
-        return out.sorted { $0.count > $1.count }
+        return ordered ? out : out.sorted { $0.count > $1.count }
     }
 }

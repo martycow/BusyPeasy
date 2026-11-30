@@ -817,4 +817,173 @@ struct AITests {
         again.clear()
         #expect(AIHistoryStore(folder: folder).items.isEmpty)
     }
+
+    // MARK: Animation
+
+    static let twoFrames = ##"{"palette": {"r": "#FF3B30", "y": "#FFD60A"}, "frames": [["rr......", "rr......", "........", "........", "........", "........", "........", "yyyyyyyy"], ["......rr", "......rr", "........", "........", "........", "........", "........", "yyyyyyyy"]]}"##
+
+    @Test func framesAnswerCleanAndMessy() throws {
+        let clean = try PixelAnswerParser.parseFrames(Self.twoFrames, width: 8, height: 8, count: 2)
+        #expect(clean.frames.count == 2 && clean.notes.isEmpty)
+        #expect(clean.frames[0][0, 0] == RGBA(hex: "#FF3B30") && clean.frames[0][7, 0].a == 0)
+        #expect(clean.frames[1][7, 0] == RGBA(hex: "#FF3B30") && clean.frames[1][0, 0].a == 0)
+        // what does not move is identical in both frames
+        #expect(clean.frames[0][3, 7] == clean.frames[1][3, 7])
+
+        // prose, a code fence and frames written as objects with "rows"
+        let fenced = "Вот анимация:\n```json\n{\"palette\": {\"g\": \"#00FF00\"}, \"frames\": [{\"rows\": [\"g...\", \"....\", \"....\", \"....\"]}, {\"rows\": [\".g..\", \"....\", \"....\", \"....\"]}, {\"rows\": [\"..g.\", \"....\", \"....\", \"....\"]}]}\n```\nГотово!"
+        let three = try PixelAnswerParser.parseFrames(fenced, width: 4, height: 4, count: 3)
+        #expect(three.frames.count == 3 && three.frames[2][2, 0].g == 255)
+
+        // one JSON object per frame
+        let separate = "{\"palette\": {\"b\": \"#0000FF\"}, \"rows\": [\"b.\", \"..\"]}\n{\"rows\": [\".b\", \"..\"]}"
+        #expect(try PixelAnswerParser.parseFrames(separate, width: 2, height: 2, count: 2).frames.count == 2)
+
+        // a different number of frames than asked is accepted and noted
+        let fewer = try PixelAnswerParser.parseFrames(Self.twoFrames, width: 8, height: 8, count: 4)
+        #expect(fewer.frames.count == 2 && fewer.notes.count == 1)
+
+        // a blank frame is fine in an animation (something blinks)
+        let blink = "{\"palette\": {\"w\": \"#FFFFFF\"}, \"frames\": [[\"ww\", \"ww\"], [\"..\", \"..\"]]}"
+        let blinking = try PixelAnswerParser.parseFrames(blink, width: 2, height: 2, count: 2)
+        #expect(blinking.frames[1].isBlank && !blinking.frames[0].isBlank)
+    }
+
+    @Test func framesAnswerProblemsAreReported() {
+        func problems(_ text: String, _ w: Int = 8, _ h: Int = 8, _ n: Int = 2) -> [String] {
+            do { _ = try PixelAnswerParser.parseFrames(text, width: w, height: h, count: n); return [] } catch let e as PixelParseError { return e.problems } catch { return ["?"] }
+        }
+        #expect(problems("no picture here").first?.contains("No frames") == true)
+        #expect(problems("{\"palette\": {\"r\": \"#FF0000\"}, \"frames\": [[\"rr\", \"rr\"]]}", 2, 2).first?.contains("Only one frame") == true)
+        // identical frames: nothing moves
+        let same = "{\"palette\": {\"r\": \"#FF0000\"}, \"frames\": [[\"r.\", \"..\"], [\"r.\", \"..\"]]}"
+        #expect(problems(same, 2, 2).first?.contains("identical") == true)
+        // a character that is not in the palette is named with its frame
+        let unknown = "{\"palette\": {\"r\": \"#FF0000\"}, \"frames\": [[\"r.\", \"..\"], [\"q.\", \"..\"]]}"
+        #expect(problems(unknown, 2, 2).contains { $0.hasPrefix("Frame 2:") })
+        #expect(problems("{\"palette\": {}, \"frames\": [[\"..\", \"..\"], [\"..\", \"..\"]]}", 2, 2).first?.contains("empty") == true)
+    }
+
+    @Test func framePromptAndRetryNameTheNumbers() {
+        let prompt = PixelPrompt.frames("кот машет хвостом", target: .third, frames: 5, colors: 4, allowText: false)
+        #expect(prompt.contains("кот машет хвостом") && prompt.contains("exactly 5 frames") && prompt.contains("24 columns") && prompt.contains("16 rows"))
+        #expect(prompt.contains("loop") && prompt.contains("identical") && prompt.contains("at most 4 colors"))
+        let retry = PixelPrompt.retryFrames(problems: ["Frame 2: row 3 is too short"], target: .third, frames: 5)
+        #expect(retry.contains("Frame 2") && retry.contains("exactly 5 frames") && retry.contains("16 rows") && retry.contains("24 characters"))
+    }
+
+    @Test func spriteSheetPlanAndCutting() throws {
+        for target in PixelTarget.allCases {
+            for frames in [2, 4, 6, 9, 12] {
+                for model in ["gpt-image-1", "gpt-image-2"] {
+                    let sheet = SpriteSheet.plan(for: target, frames: frames, model: model)
+                    #expect(sheet.cells >= frames && sheet.cells - frames < max(sheet.columns, sheet.rows), "\(target) \(frames): \(sheet)")
+                    let size = sheet.pixelSize
+                    #expect(size.width / Double(sheet.columns) >= 120 && size.height / Double(sheet.rows) >= 120, "cells too small: \(sheet)")
+                    if model == "gpt-image-1" { #expect(["1024x1024", "1536x1024", "1024x1536"].contains(sheet.size)) }
+                    let prompt = PixelPrompt.spriteSheet("кот", target: target, sheet: sheet, frames: frames, colors: 5, allowText: false)
+                    #expect(prompt.contains("\(sheet.columns) column") && prompt.contains("\(sheet.rows) row") && prompt.contains("exactly \(frames) frames"))
+                }
+            }
+        }
+        // the wide strip stacks its frames: one column, cells much wider than high
+        let strip = SpriteSheet.plan(for: .full, frames: 6, model: "gpt-image-1")
+        #expect(strip.columns == 1 && strip.rows == 6 && strip.cellAspect > 3)
+        // icons use near-square cells
+        let icons = SpriteSheet.plan(for: .icon16, frames: 4, model: "gpt-image-1")
+        #expect(icons.cellAspect > 0.6 && icons.cellAspect < 1.6)
+
+        // cutting: a 3×2 sheet where every cell is one flat color
+        let sheet = SpriteSheet(size: "300x200", columns: 3, rows: 2, cellNote: "")
+        let colors: [RGBA] = [RGBA(255, 0, 0), RGBA(0, 255, 0), RGBA(0, 0, 255), RGBA(255, 255, 0), RGBA(0, 255, 255), RGBA(255, 0, 255)]
+        var big = PixelBuffer(width: 300, height: 200, fill: .black)
+        for i in 0..<6 { big.fillRect(x: (i % 3) * 100, y: (i / 3) * 100, w: 100, h: 100, colors[i]) }
+        let cells = sheet.cut(try #require(big.cgImage()), frames: 5)
+        #expect(cells.count == 5)
+        for (i, cell) in cells.enumerated() {
+            let frame = ImageConversion.convert(cell, width: 4, height: 4, options: { var o = ConversionOptions(); o.background = .keep; o.colors = 0; o.contrast = 0; o.saturation = 0; o.sharpen = 0; return o }())
+            let p = frame[2, 2]
+            #expect(abs(Int(p.r) - Int(colors[i].r)) < 40 && abs(Int(p.g) - Int(colors[i].g)) < 40 && abs(Int(p.b) - Int(colors[i].b)) < 40, "cell \(i) has the wrong color: \(p)")
+        }
+    }
+
+    @Test func gifImportKeepsTimeAndThinsFrames() throws {
+        var frames: [PixelBuffer] = []
+        for i in 0..<10 {
+            var f = PixelBuffer(width: 40, height: 20, fill: .black)
+            f.fillRect(x: i * 3, y: 4, w: 8, h: 8, RGBA(255, 200, 0))
+            frames.append(f)
+        }
+        let gif = try #require(PixelAnimation(frames: frames, delays: Array(repeating: 0.1, count: 10)).gifData())
+        #expect(AnimatedImport.frameCount(gif) == 10)
+        let all = try #require(AnimatedImport.read(gif, maxFrames: 24))
+        #expect(all.sources.count == 10 && abs(all.seconds - 0.1) < 0.02)
+        let thinned = try #require(AnimatedImport.read(gif, maxFrames: 5))
+        #expect(thinned.sources.count == 5 && abs(thinned.seconds - 0.2) < 0.03, "half the frames, each for twice as long")
+        // a still picture is not an animation
+        #expect(AnimatedImport.frameCount(try #require(frames[0].pngData())) == 1)
+
+        let draft = PictureDraft()
+        draft.show(sources: thinned.sources, seconds: thinned.seconds, target: .half, prompt: "gif", name: "gif")
+        #expect(draft.isAnimated && draft.frames.count == 5 && draft.frames.allSatisfy { $0.width == 36 && $0.height == 16 })
+        #expect(Set(draft.frames).count > 1, "the square moves from frame to frame")
+        // one palette for all frames: the square has the same color everywhere
+        let lit = Set(draft.frames.flatMap { $0.pixels.filter { $0.a > 0 && $0.r > 60 } }.map(\.hex))
+        #expect(lit.count <= draft.options.colors || draft.options.colors == 0)
+    }
+
+    @Test func draftFrameOperationsAndHistoryRoundTrip() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("busypeasy-ai-tests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AIHistoryStore(folder: folder)
+        let parsed = try PixelAnswerParser.parseFrames(Self.twoFrames, width: 8, height: 8, count: 2)
+        let draft = PictureDraft()
+        draft.show(frames: parsed.frames, seconds: 0.2, prompt: "мигалка", name: "blinker")
+        #expect(draft.isAnimated && draft.target == .icon8 && draft.animation?.duration == 0.4)
+        draft.remember(in: store, origin: "anthropic", model: "m", method: .pixels)
+        let a = draft.frames[0], b = draft.frames[1]
+
+        // editing one frame leaves the other untouched
+        draft.frameIndex = 1
+        draft.beginStroke()
+        draft.paint(x: 0, y: 3, RGBA(0, 0, 255))
+        #expect(draft.frames[0] == a && draft.frames[1] != b && draft.frames[1][0, 3] == RGBA(0, 0, 255))
+        let edited = draft.frames[1]
+
+        // duplicate, move, delete — and undo of each
+        draft.duplicateFrame()
+        #expect(draft.frames.count == 3 && draft.frameIndex == 2 && draft.frames[2] == edited)
+        draft.moveFrame(by: 1)
+        #expect(draft.frameIndex == 2, "the last frame cannot move later")
+        draft.moveFrame(by: -1)
+        draft.moveFrame(by: -1)
+        #expect(draft.frameIndex == 0 && draft.frames[0] == edited && draft.frames[1] == a)
+        draft.deleteFrame()
+        #expect(draft.frames.count == 2 && draft.frames[0] == a && draft.frames[1] == edited)
+        draft.undo()
+        #expect(draft.frames.count == 3 && draft.frames[0] == edited)
+        draft.deleteFrame(); draft.deleteFrame()
+        #expect(draft.frames.count == 1 && !draft.isAnimated)
+        draft.deleteFrame()
+        #expect(draft.frames.count == 1, "the last frame stays")
+        draft.undo(); draft.undo()
+        #expect(draft.frames.count == 3)
+
+        // history keeps every frame, the speed and transparency
+        draft.frameSeconds = 0.5
+        draft.flush(to: store)
+        let reopened = AIHistoryStore(folder: folder)
+        let item = try #require(reopened.items.first)
+        #expect(item.isAnimated && item.frameCount == 3 && item.frameSeconds == 0.5)
+        let again = PictureDraft()
+        again.show(item: item, store: reopened)
+        #expect(again.frames == draft.frames && again.frameSeconds == 0.5 && again.frames[1][7, 0].a == 0)
+
+        // the widget made from it has an animated picture at every size
+        let small = PictureWidgetBuilder.animatedPieces(frames: draft.frames, sources: [], options: draft.options, size: .third)
+        #expect(small.frames.count == 3 && small.x == 8 && small.y == 4, "an 8×8 loop sits in the middle of 24×16")
+        // GIF export is enlarged
+        let gif = try #require(draft.animation?.gifData(scale: 8))
+        #expect(PixelAnimation.from(imageData: gif)?.width == 64)
+    }
 }
