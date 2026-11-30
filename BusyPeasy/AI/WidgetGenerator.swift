@@ -119,7 +119,8 @@ nonisolated enum WidgetPrompt {
         - rect: "w", "h", "style": "fill" (default; "radius" rounds the corners), "stroke", "gradient" (left to right, "color" to "color2"), "gradient_v".
         - bar: "value" (a template that gives a number, as a string), "min" and "max" (numbers, default 0 and 100), "w", "h", "color", "color2" (the track), "style": "h" (default), "v", "dots", "segments" ("radius" = how many segments).
         - spark: "series" (a history key from the data list), "w", "h", "min"/"max" (default: automatic), "style": "line", "bars", "area".
-        - image and spectrum: do not use them.
+        - spectrum: bars of the sound spectrum. "series" (default "audio.bands"), "w", "h", "radius" = width of one bar, "color" to "color2" across the bars. It moves only while the user listens to sound in the Music section.
+        - image: do not use it.
         "x", "y", "w", "h", "radius" are whole numbers. "text", "value", "color", "icon", "visibleIf" are strings.
         """
     }
@@ -357,7 +358,13 @@ enum WidgetValidator {
                         add("Графику нужна история, а «\(series)» ею не является.",
                             "\(name): \"series\" must be a history key. Histories that exist: \(catalog.seriesKeys.sorted().joined(separator: ", ")).")
                     }
-                case .image, .spectrum:
+                case .spectrum:
+                    let series = layer.series ?? "audio.bands"
+                    if !catalog.seriesKeys.contains(series) {
+                        add("Спектру нужна история, а «\(series)» ею не является.",
+                            "\(name): \"series\" must be a history key, normally \"audio.bands\".")
+                    }
+                case .image:
                     add("Слой «\(layer.kind.title)» в виджете от ИИ не поддерживается.", "\(name): do not use \"\(layer.kind.rawValue)\" layers.")
                 case .icon:
                     let icon = (layer.icon ?? "").trimmingCharacters(in: .whitespaces)
@@ -425,7 +432,8 @@ enum WidgetValidator {
                         "the text at y=\(layer.y) with font \(fontName) (\(font.capHeight) px high) goes outside rows 0…15.")
             }
             if let w = layer.w, w > 0 {
-                if layer.x < 0 || layer.x + w > width {
+                // One pixel over is allowed: the last column of a fixed-width letter is empty, so a box of five 5-pixel letters is 25 wide.
+                if layer.x < 0 || layer.x + w > width + 1 {
                     return ("поле текста выходит за край.", "the text box x=\(layer.x), w=\(w) goes outside the \(width)-pixel canvas.")
                 }
                 let tw = font.width(of: text)

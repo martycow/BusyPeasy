@@ -382,8 +382,8 @@ struct AITests {
             return WidgetValidator.problems(widget, catalog: catalog, context: ctx).map(\.english)
         }
         // unknown key
-        let unknownKey = try problems { $0.layouts["full"]![1].text = "{{weather.temp}}°" }
-        #expect(unknownKey.count == 1 && unknownKey[0].contains("\"weather.temp\" does not exist") && unknownKey[0].contains("Sources that exist"))
+        let unknownKey = try problems { $0.layouts["full"]![1].text = "{{nosuch.temp}}°" }
+        #expect(unknownKey.count == 1 && unknownKey[0].contains("\"nosuch.temp\" does not exist") && unknownKey[0].contains("Sources that exist"))
         let unknownKeyOfKnownSource = try problems { $0.layouts["full"]![1].text = "{{time.untilFriday}}" }
         #expect(unknownKeyOfKnownSource.contains { $0.contains("time.untilFriday") && $0.contains("time.weekPercent") })
         // missing size
@@ -464,7 +464,7 @@ struct AITests {
         for size in WidgetSize.allCases { #expect(prompt.contains("\"\(size.rawValue)\" = \(size.width)×16")) }
         #expect(prompt.contains("sys.cpu.history") && prompt.contains("Histories"))
         #expect(prompt.contains("## Examples of real widgets") && !catalog.examples.isEmpty)
-        #expect(!prompt.contains("\"id\":\"") || !prompt.contains("-4"), "layer ids are stripped from the examples")
+        #expect(prompt.range(of: "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-", options: .regularExpression) == nil, "layer ids are stripped from the examples")
         #expect(catalog.keys.contains("time.weekPercent") && catalog.seriesKeys.contains("sys.cpu.history"))
     }
 

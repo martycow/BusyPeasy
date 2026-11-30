@@ -24,7 +24,5 @@ enum DataModule {
         hub.register(QuoteSource())
         hub.register(FunSource())
         hub.register(AnimSource())
-        // Stand-in for the music module's `audio.*` source; see AudioPlaceholder.swift. Delete this line at merge.
-        hub.register(AudioSource())
     }
 }
