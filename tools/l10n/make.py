@@ -28,7 +28,12 @@ def main():
         table.update(json.load(open(path, encoding="utf-8")))
     problems = []
     for ru, en in table.items():
-        if [m for m in SPEC.findall(ru)] != [m for m in SPEC.findall(en)]:
+        a, b = SPEC.findall(ru), SPEC.findall(en)
+        # an example like {{param.ключ}} is text, not a value: its translation may differ
+        if len(a) == len(b):
+            b = [x if not re.search("[А-Яа-яЁё]", x) else y for x, y in zip(a, b)]
+            a = [x if not re.search("[А-Яа-яЁё]", x) else y for x, y in zip(a, b)]
+        if a != b:
             problems.append(f"placeholders differ:\n   {ru!r}\n   {en!r}")
         if not en.strip() and ru.strip():
             problems.append(f"empty translation for {ru!r}")
