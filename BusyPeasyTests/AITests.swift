@@ -701,6 +701,89 @@ struct AITests {
         #expect(AISettings.checkText(.lmstudio, models: [AIModelInfo(id: "qwen/qwen3", name: "qwen/qwen3")], textModel: "", imageModel: "").contains("«qwen/qwen3»"))
     }
 
+    // MARK: Studio
+
+    @Test func pictureDraftConvertsEditsAndUndoes() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("busypeasy-ai-tests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AIHistoryStore(folder: folder)
+        let source = try #require(SourceBitmap(cgImage: Self.scene(1536, 512)))
+        let draft = PictureDraft()
+        draft.show(source: source, target: .full, prompt: "круг и квадрат", name: "scene")
+        let first = try #require(draft.buffer)
+        #expect(first.width == 72 && first.height == 16 && !first.isBlank && !draft.edited && !draft.canUndo)
+        draft.remember(in: store, origin: "openai", model: "m", method: .imageModel)
+        let id = try #require(draft.historyID)
+
+        // another size converts the same big picture again
+        draft.target = .half
+        #expect(draft.buffer?.width == 36)
+        draft.target = .full
+        #expect(draft.buffer == first)
+
+        // one stroke is one undo step; points outside the picture are ignored
+        let blue = RGBA(1, 2, 250)
+        draft.beginStroke()
+        draft.paint(x: 0, y: 0, blue)
+        draft.paint(x: 1, y: 0, blue)
+        draft.paint(x: 99, y: 0, blue)
+        #expect(draft.edited && draft.canUndo && draft.buffer?[1, 0] == blue)
+        draft.flush(to: store)
+        #expect(AIHistoryStore(folder: folder).buffer(id)?[0, 0] == blue)
+        draft.undo()
+        #expect(draft.buffer == first && !draft.canUndo)
+
+        // changing a setting converts again, and undo brings the hand edits back
+        draft.beginStroke()
+        draft.paint(x: 5, y: 5, blue)
+        let edited = draft.buffer
+        draft.options.fit = .fit
+        #expect(!draft.edited && draft.buffer != edited)
+        draft.undo()
+        #expect(draft.buffer == edited)
+
+        // a picture comes back from the history as it was left
+        draft.flush(to: store)
+        let reopened = AIHistoryStore(folder: folder)
+        let item = try #require(reopened.items.first)
+        let again = PictureDraft()
+        again.show(item: item, store: reopened)
+        #expect(again.buffer == edited && again.source != nil && again.target == .full && again.options.fit == .fit && again.historyID == id)
+        #expect(again.prompt == "круг и квадрат")
+
+        #expect(PictureDraft.suggestedName("Рыжий кот спит на окне") == "рыжий-кот-спит")
+        #expect(PictureDraft.suggestedName("!!!") == "picture")
+    }
+
+    @Test func pictureBecomesAWidgetAtThreeSizes() throws {
+        let source = try #require(SourceBitmap(cgImage: Self.scene(1536, 512)))
+        let options = ConversionOptions()
+        let full = ImageConversion.convert(source, to: .full, options: options)
+
+        // a screen-shaped picture with its big source: every size is converted from the source
+        let fromSource = PictureWidgetBuilder.pieces(buffer: full, source: source, options: options)
+        #expect(Set(fromSource.map(\.size)) == Set(WidgetSize.allCases) && fromSource.count == 3)
+        for piece in fromSource {
+            #expect(piece.buffer.width == piece.size.width && piece.buffer.height == WidgetSize.height && piece.x == 0 && piece.y == 0, "\(piece.size.rawValue)")
+            #expect(!piece.buffer.isBlank, "\(piece.size.rawValue) is blank")
+        }
+        #expect(fromSource.first { $0.size == .full }?.buffer == full)
+
+        // an icon is put in the middle of every size, pixel for pixel
+        var icon = PixelBuffer(width: 8, height: 8)
+        icon.fillRect(x: 1, y: 1, w: 6, h: 6, RGBA(255, 0, 0))
+        for piece in PictureWidgetBuilder.pieces(buffer: icon, source: nil, options: options) {
+            #expect(piece.buffer == icon && piece.x == (piece.size.width - 8) / 2 && piece.y == 4, "\(piece.size.rawValue)")
+        }
+
+        // pixels with no big source (drawn by a text model): the smaller sizes get a shrunk copy that still shows both shapes
+        for piece in PictureWidgetBuilder.pieces(buffer: full, source: nil, options: options) {
+            #expect(piece.buffer.width <= piece.size.width && piece.buffer.height <= WidgetSize.height && !piece.buffer.isBlank, "\(piece.size.rawValue)")
+            #expect(piece.x + piece.buffer.width <= piece.size.width && piece.x >= 0 && piece.y >= 0, "\(piece.size.rawValue)")
+            #expect(piece.buffer.pixels.contains(where: isRed) && piece.buffer.pixels.contains(where: isGreen), "\(piece.size.rawValue) lost a shape")
+        }
+    }
+
     // MARK: History
 
     @Test func historyKeepsResultsOnDisk() throws {
