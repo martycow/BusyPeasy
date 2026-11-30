@@ -94,12 +94,16 @@ nonisolated enum WidgetPrompt {
         let kinds = Layer.Kind.allCases.map(\.rawValue).joined(separator: ", ")
         let params = WidgetParam.Kind.allCases.map(\.rawValue).joined(separator: ", ")
         let colors = RGBA.named.keys.filter { $0 != "grey" && $0 != "clear" }.sorted().joined(separator: ", ")
-        return String(localized: """
+        // A prompt for the model, not interface text: it is never translated, but it names the language the widget must be in.
+        let language = Loc.isRussian ? "Russian" : "English"
+        let sample = Loc.isRussian ? (name: "Короткое имя", category: "Раздел", summary: "Одно предложение о том, что показывает виджет.", label: "Цвет")
+                                   : (name: "Short name", category: "Section", summary: "One sentence about what the widget shows.", label: "Color")
+        return """
         ## Widget format
         {
-          "id": "user.short-latin-name", "name": "Короткое имя", "category": "Раздел", "summary": "Одно предложение о том, что показывает виджет.",
+          "id": "user.short-latin-name", "name": "\(sample.name)", "category": "\(sample.category)", "summary": "\(sample.summary)",
           "symbol": "an SF Symbol name for the library list", "refresh": 1,
-          "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}],
+          "params": [{"key": "color", "label": "\(sample.label)", "kind": "color", "value": "#FFFFFF"}],
           "layouts": {
             "third": [ layers ],
             "half":  [ layers ],
@@ -109,7 +113,7 @@ nonisolated enum WidgetPrompt {
         Sizes: \(sizes). Coordinates are pixels from the top-left corner of the widget; x grows right, y grows down, rows are 0…15.
         "refresh" is seconds between redraws: 1 for clocks and timers, 0.5 when something blinks, 5…60 for slow values.
         "params" are settings the user can change; kinds: \(params) ("choice" also has "options": ["a", "b"]). "value" is always a string. Read a setting in a template as {{param.key}}.
-        "name", "category", "summary" and param labels are in Russian.
+        "name", "category", "summary" and param labels are in \(language).
 
         ## Layers
         Layer kinds: \(kinds). Fields of every layer: "kind", "x", "y", and optionally "w", "h", "color", "visibleIf" (a condition), "blink" (true = on/off twice a second).
@@ -122,7 +126,7 @@ nonisolated enum WidgetPrompt {
         - spectrum: bars of the sound spectrum. "series" (default "audio.bands"), "w", "h", "radius" = width of one bar, "color" to "color2" across the bars. It moves only while the user listens to sound in the Music section.
         - image: do not use it.
         "x", "y", "w", "h", "radius" are whole numbers. "text", "value", "color", "icon", "visibleIf" are strings.
-        """)
+        """
     }
 
     /// Font sizes measured from the fonts the app really draws with.
@@ -151,7 +155,7 @@ nonisolated enum WidgetPrompt {
     - Define all three layouts: "third", "half" and "full". Design each one for its own width; do not squeeze one layout into the others. "third" is only 24 pixels wide: one value, or an icon with a short value.
     - Everything must stay inside the canvas of its size. Check the width of every text with the font table, using the example values from the data list.
     - Use the screen: the main value big and readable, a small label or icon next to it, a bar or chart where it helps in the wider sizes.
-    - Labels are in Russian and short. Put live values in templates; do not hard-code today's numbers.
+    - Labels are in \(Loc.isRussian ? "Russian" : "English") and short. Put live values in templates; do not hard-code today's numbers.
     - No "alerts" unless the request asks for a sound or a light signal.
     - Answer with the JSON object only: no explanation, no code fence, no comments inside the JSON.
     """
