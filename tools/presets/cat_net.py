@@ -62,7 +62,7 @@ def widgets():
         "rss.headline", "Новости", CAT, "Свежий заголовок из ленты новостей (RSS) бегущей строкой.", "newspaper",
         third=[T("{{rss.title}}", 0, 5, c="{{param.color}}", w=24, scroll=True)],
         half=[T("{{rss.title}}", 0, 4, "normal", "{{param.color}}", w=36, scroll=True)],
-        full=[I("rss", 1, 0), T("{{rss.feed|trunc:8}}", 10, 0, c=GRAY), T("{{rss.age}}", 71, 0, c=GRAY, a="right"),
+        full=[I("rss", 1, 0), T("RSS", 10, 0, c=GRAY), T("{{rss.age}}", 71, 0, c=GRAY, a="right"),
               T("{{rss.title}}", 0, 8, "normal", "{{param.color}}", w=72, scroll=True)],
         params=[P("url", "Адрес ленты RSS", "https://nplus1.ru/rss"), color_param()], refresh=60))
 

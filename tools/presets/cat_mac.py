@@ -90,9 +90,9 @@ def widgets():
         third=[I("user", 8, 0, c=GREEN, vis=here), T("ТУТ", 12, 9, c=GREEN, a="center", vis=here),
                T("НЕТ", 12, 1, c=ORANGE, a="center", vis=away), T("{{mac.idleText}}", 0, 9, w=24, a="center", scroll=True, vis=away)],
         half=[I("user", 14, 0, c=GREEN, vis=here), T("ТУТ", 18, 9, c=GREEN, a="center", vis=here),
-              T("НЕТ", 18, 0, c=ORANGE, a="center", vis=away), T("{{mac.idleText}}", 18, 8, "normal", a="center", vis=away)],
+              T("НЕТ", 18, 0, c=ORANGE, a="center", vis=away), T("{{mac.idleText}}", 0, 8, "normal", a="center", w=36, scroll=True, vis=away)],
         full=[I("user", 3, 4, c=GREEN, vis=here), T("На месте", 14, 4, "normal", GREEN, vis=here),
-              I("zzz", 2, 5, c=GRAY, vis=away), T("Нет {{mac.idleText}}", 12, 4, "normal", ORANGE, vis=away)],
+              T("Нет {{mac.idleText}}", 36, 4, "normal", ORANGE, "center", vis=away)],
         refresh=5))
 
     return out

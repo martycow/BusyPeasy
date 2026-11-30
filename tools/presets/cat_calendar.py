@@ -24,10 +24,10 @@ def widgets():
         "cal.in", "Сколько до события", CAT, "Крупно: через сколько начнётся следующее событие. Становится оранжевым за 15 минут.", "hourglass",
         third=[T("{{cal.inText}}", 0, 4, "normal", WHITE, "center", w=24, scroll=True, vis=later),
                T("{{cal.inText}}", 0, 4, "normal", ORANGE, "center", w=24, scroll=True, vis=soon), I("calendar", 8, 4, vis=none)],
-        half=[T("{{cal.inText}}", 0, 4, "normal", WHITE, "center", w=36, vis=later), T("{{cal.inText}}", 0, 4, "normal", ORANGE, "center", w=36, vis=soon),
+        half=[T("{{cal.inText}}", 0, 4, "normal", WHITE, "center", w=36, scroll=True, vis=later), T("{{cal.inText}}", 0, 4, "normal", ORANGE, "center", w=36, scroll=True, vis=soon),
               I("calendar", 15, 4, vis=none)],
-        full=[I("calendar", 1, 4), T("{{cal.inText}}", 12, 3, "huge", WHITE, vis=later), T("{{cal.inText}}", 12, 3, "huge", ORANGE, vis=soon),
-              T("Пусто", 12, 4, "normal", GRAY, vis=none)],
+        full=[T("{{cal.inText}}", 36, 3, "huge", WHITE, "center", vis=later), T("{{cal.inText}}", 36, 3, "huge", ORANGE, "center", vis=soon),
+              T("Событий нет", 36, 4, "normal", GRAY, "center", vis=none)],
         alerts=[alert("{{cal.has}} == 1 && {{cal.in}} <= 1 && {{cal.now}} == 0", "ding", ORANGE, 600)], refresh=5))
 
     now, free = "{{cal.now}} == 1", "{{cal.now}} == 0"

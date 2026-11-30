@@ -146,7 +146,7 @@ STRESS = {
     "crypto.high": "104870", "crypto.low": "101319", "crypto.currency": "USD",
     "fx.short": "103.5", "fx.rate": "103.52", "fx.changeText": "-9.9%", "fx.pair": "USD/RUB",
     "stock.short": "4512", "stock.symbol": "SBER.ME", "stock.changeText": "-9.9%", "stock.changeAbs": "-12.96", "stock.price": "4512.54",
-    "cal.title": "Квартальное планирование с командой", "cal.inText": "12ч 5м", "cal.day": "сегодня", "cal.today": "12",
+    "cal.title": "Квартальное планирование с командой", "cal.inText": "12ч 05м", "cal.day": "сегодня", "cal.today": "12",
     "cal.reminders": "128", "cal.remindersToday": "12", "cal.nowTitle": "Квартальное планирование", "cal.nowLeft": "125",
     "cal.in": "725",
     "net.ping": "1240", "net.pingText": "1240мс", "net.quality": "Нет сети", "net.type": "Сотовая", "net.ip": "255.255.255.255",
@@ -158,7 +158,7 @@ STRESS = {
     "lights.on": "12", "lights.total": "12", "lights.brightness": "100",
     "count.days": "365", "count.text": "365:23:59", "count.short": "1284д", "count.daysWord": "дней", "count.percent": "100",
     "count.weeks": "52", "count.since": "1284", "count.clock": "8773:38:12", "count.totalHours": "8773",
-    "mac.app": "Final Cut Pro", "mac.volume": "100", "mac.layout": "RU", "mac.layoutName": "Русская — ПК", "mac.idleText": "12ч 5м",
+    "mac.app": "Final Cut Pro", "mac.volume": "100", "mac.layout": "RU", "mac.layoutName": "Русская — ПК", "mac.idleText": "12ч 05м",
     "mac.output": "AirPods Pro", "mac.apps": "24", "mac.theme": "светлое",
     "top.name": "WindowServer", "top.cpu": "387", "top.name2": "Google Chrome", "top.cpu2": "131", "top.name3": "WindowServer",
     "top.cpu3": "112", "top.memName": "Google Chrome", "top.mem": "38", "top.count": "1612",
@@ -173,7 +173,7 @@ STRESS = {
     "sky.season": "осень", "sky.dayDelta": "-12", "sky.next": "восход", "sky.toFull": "29", "sky.toNew": "29",
     "audio.bpm": "184", "audio.level": "100", "audio.bass": "100", "audio.mid": "100", "audio.treble": "100",
     "http.short": "103.5", "http.value": "нет ответа", "http.ms": "1840", "http.status": "503",
-    "rss.feed": "Новости дня", "rss.age": "12ч", "rss.count": "120",
+    "rss.feed": "Новости дня", "rss.age": "12ч 05м", "rss.count": "120",
     "quote.tip": "Посмотри в окно", "quote.cheer": "У тебя получится!",
 }
 

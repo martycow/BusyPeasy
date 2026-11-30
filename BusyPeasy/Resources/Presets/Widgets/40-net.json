@@ -46,6 +46,6 @@
    "layouts": {
      "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{rss.title}}", "font": "small", "color": "{{param.color}}", "w": 25, "scroll": true}],
      "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{rss.title}}", "font": "normal", "color": "{{param.color}}", "w": 36, "scroll": true}],
-     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "rss"}, {"kind": "text", "x": 10, "y": 0, "text": "{{rss.feed|trunc:8}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 0, "text": "{{rss.age}}", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "text", "x": 0, "y": 8, "text": "{{rss.title}}", "font": "normal", "color": "{{param.color}}", "w": 72, "scroll": true}]
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "rss"}, {"kind": "text", "x": 10, "y": 0, "text": "RSS", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 0, "text": "{{rss.age}}", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "text", "x": 0, "y": 8, "text": "{{rss.title}}", "font": "normal", "color": "{{param.color}}", "w": 72, "scroll": true}]
    }}
 ]
