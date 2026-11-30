@@ -84,6 +84,20 @@ private func songFeatures(at time: Double) -> AudioFeatures {
 
 private let sixLamps = (1...6).map { EffectLamp(id: "lamp\($0)") }
 
+/// A lamp maker that is not Govee: only records what the show sends.
+private final class FakeDriver: LightDriver, @unchecked Sendable {
+    nonisolated let id = "fake"
+    nonisolated let title = "Fake"
+    nonisolated(unsafe) var streamed: [(id: String, color: RGBA, level: Double)] = []
+
+    func discover() async throws -> [Light] { [] }
+    func state(of light: Light) async -> LightState? { nil }
+    func apply(_ change: LightChange, to light: Light) async throws {}
+    nonisolated func stream(color: RGBA, level: Double, to light: Light) {
+        streamed.append((light.id, color, level))
+    }
+}
+
 @MainActor
 struct MusicTests {
     // MARK: Analyser
@@ -239,6 +253,30 @@ struct MusicTests {
                 }
             }
         }
+    }
+
+    @Test func showDrivesAnyLightDriverThroughTheProtocol() {
+        let driver = FakeDriver()
+        // three of the six lamps belong to the fake maker, one has a driver nobody registered, two are unknown
+        var lights: [String: Light] = [:]
+        for lamp in sixLamps.prefix(3) {
+            lights[lamp.id] = Light(id: lamp.id, driver: "fake", model: "X1", address: "10.0.0.9", name: lamp.id)
+        }
+        lights["lamp4"] = Light(id: "lamp4", driver: "nobody", model: "X2", address: "10.0.0.10", name: "lamp4")
+        var show = LightShow()
+        show.engine.effect = .beatSwitch
+        for step in 0..<300 {
+            let now = Double(step) / 30
+            let updates = show.tick(songFeatures(at: now), now: now, lamps: sixLamps)
+            LightShow.deliver(updates, to: lights) { $0.driver == driver.id ? driver : nil }
+        }
+        #expect(Set(driver.streamed.map(\.id)) == ["lamp1", "lamp2", "lamp3"])
+        for id in ["lamp1", "lamp2", "lamp3"] {
+            let count = driver.streamed.filter { $0.id == id }.count
+            #expect(count > 10 && count <= 101, "\(id) got \(count) updates in 10 s")
+        }
+        #expect(driver.streamed.allSatisfy { $0.level >= 0 && $0.level <= 1 })
+        #expect(Set(driver.streamed.map(\.color)).count >= 3, "the palette moves on beats")
     }
 
     @Test func limiterSkipsChangesNobodySees() {
