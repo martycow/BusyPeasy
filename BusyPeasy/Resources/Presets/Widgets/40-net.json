@@ -1,0 +1,51 @@
+[
+  {"id": "net.ping", "name": "Пинг", "category": "Сеть", "summary": "Отклик интернета в миллисекундах с графиком. Сообщит, если связь пропала.", "symbol": "wave.3.right", "refresh": 2,
+   "params": [{"key": "host", "label": "Какой адрес проверять", "value": "1.1.1.1"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 0, "y": 0, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "text", "x": 24, "y": 1, "text": "{{net.ping}}", "font": "tiny", "align": "right"}, {"kind": "spark", "x": 1, "y": 9, "w": 22, "h": 7, "series": "net.ping.history", "color": "{{net.color}}", "style": "area"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "text", "x": 35, "y": 0, "text": "{{net.ping}}", "font": "small", "align": "right"}, {"kind": "spark", "x": 1, "y": 9, "w": 34, "h": 7, "series": "net.ping.history", "color": "{{net.color}}", "style": "area"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "text", "x": 10, "y": 0, "text": "Пинг", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 0, "text": "{{net.ping}} мс", "font": "normal", "align": "right"}, {"kind": "spark", "x": 0, "y": 9, "w": 72, "h": 7, "series": "net.ping.history", "color": "{{net.color}}", "style": "area"}]
+   },
+   "alerts": [{"when": "{{net.online}} == 0", "sound": "fail", "led": "#FF3B30", "cooldown": 300}]},
+  {"id": "net.status", "name": "Интернет", "category": "Сеть", "summary": "Есть ли интернет, оценка связи и тип подключения.", "symbol": "network", "refresh": 2,
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "bar", "x": 2, "y": 10, "w": 20, "h": 4, "value": "{{net.level}}", "color": "{{net.color}}", "max": 4, "style": "segments", "radius": 4}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "bar", "x": 12, "y": 2, "w": 23, "h": 4, "value": "{{net.level}}", "color": "{{net.color}}", "max": 4, "style": "segments", "radius": 4}, {"kind": "text", "x": 18, "y": 10, "text": "{{net.quality|upper}}", "font": "tiny", "color": "{{net.color}}", "align": "center"}],
+     "full": [{"kind": "icon", "x": 2, "y": 4, "icon": "{{net.icon}}", "color": "{{net.color}}"}, {"kind": "text", "x": 12, "y": 0, "text": "{{net.quality}}", "font": "normal", "color": "{{net.color}}"}, {"kind": "text", "x": 12, "y": 9, "text": "{{net.type}}", "font": "small", "color": "#8E8E93"}, {"kind": "bar", "x": 64, "y": 1, "w": 6, "h": 14, "value": "{{net.level}}", "color": "{{net.color}}", "max": 4, "style": "v"}]
+   },
+   "alerts": [{"when": "{{net.online}} == 0", "sound": "fail", "led": "#FF3B30", "cooldown": 300}]},
+  {"id": "net.ip", "name": "IP-адреса", "category": "Сеть", "summary": "Внешний адрес в интернете и адрес Mac в домашней сети.", "symbol": "number", "refresh": 10,
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 1, "text": "{{net.ip}}", "font": "tiny", "w": 24, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{sys.ip}}", "font": "tiny", "color": "#8E8E93", "w": 24, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 1, "text": "{{net.ip}}", "font": "tiny", "w": 36, "scroll": true}, {"kind": "text", "x": 0, "y": 9, "text": "{{sys.ip}}", "font": "tiny", "color": "#8E8E93", "w": 36, "scroll": true}],
+     "full": [{"kind": "text", "x": 0, "y": 1, "text": "WAN", "font": "tiny", "color": "#32C8FF"}, {"kind": "text", "x": 72, "y": 1, "text": "{{net.ip}}", "font": "tiny", "align": "right"}, {"kind": "text", "x": 0, "y": 9, "text": "LAN", "font": "tiny", "color": "#8E8E93"}, {"kind": "text", "x": 72, "y": 9, "text": "{{sys.ip}}", "font": "tiny", "color": "#8E8E93", "align": "right"}]
+   }},
+  {"id": "net.speed", "name": "Скорость загрузки", "category": "Сеть", "summary": "Скорость, с которой Mac сейчас скачивает, и её график.", "symbol": "arrow.down.circle", "refresh": 1,
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{sys.down}}", "font": "tiny", "color": "#34C759", "align": "center"}, {"kind": "spark", "x": 0, "y": 9, "w": 24, "h": 7, "series": "sys.down.history", "color": "#34C759", "style": "area", "min": 0}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{sys.down}}", "font": "normal", "color": "#34C759", "align": "center"}, {"kind": "spark", "x": 0, "y": 10, "w": 36, "h": 6, "series": "sys.down.history", "color": "#34C759", "style": "area", "min": 0}],
+     "full": [{"kind": "text", "x": 1, "y": 3, "text": "↓", "font": "large", "color": "#34C759"}, {"kind": "text", "x": 10, "y": 3, "text": "{{sys.down}}", "font": "large"}, {"kind": "spark", "x": 54, "y": 2, "w": 18, "h": 12, "series": "sys.down.history", "color": "#34C759", "style": "area", "min": 0}]
+   }},
+  {"id": "http.value", "name": "Число из интернета", "category": "Сеть", "summary": "Любое значение из любого JSON-адреса: укажите адрес и путь к значению.", "symbol": "curlybraces", "refresh": 5,
+   "params": [{"key": "url", "label": "Адрес (отдаёт JSON)", "value": "https://api.github.com/repos/apple/swift"}, {"key": "path", "label": "Путь к значению (data.items.0.price)", "value": "stargazers_count"}, {"key": "label", "label": "Подпись", "value": "Swift"}, {"key": "every", "label": "Как часто спрашивать, секунд", "kind": "number", "value": "600"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 1, "text": "{{param.label}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 25, "scroll": true}, {"kind": "text", "x": 12, "y": 9, "text": "{{http.short}}", "font": "small", "color": "{{param.color}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 0, "y": 1, "text": "{{param.label}}", "font": "small", "color": "#8E8E93", "align": "center", "w": 36, "scroll": true}, {"kind": "text", "x": 18, "y": 8, "text": "{{http.short}}", "font": "normal", "color": "{{param.color}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 0, "text": "{{param.label}}", "font": "small", "color": "#8E8E93", "w": 70, "scroll": true}, {"kind": "text", "x": 1, "y": 8, "text": "{{http.short}}", "font": "normal", "color": "{{param.color}}"}, {"kind": "spark", "x": 36, "y": 9, "w": 36, "h": 7, "series": "http.value.history", "color": "{{http.color}}", "style": "area"}]
+   }},
+  {"id": "http.site", "name": "Работает ли сайт", "category": "Сеть", "summary": "Проверяет адрес и показывает, отвечает ли он и за сколько миллисекунд.", "symbol": "checkmark.icloud", "refresh": 5,
+   "params": [{"key": "url", "label": "Адрес сайта", "value": "https://www.apple.com"}, {"key": "label", "label": "Подпись", "value": "Apple"}, {"key": "every", "label": "Как часто проверять, секунд", "kind": "number", "value": "120"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "check", "visibleIf": "{{http.ok}} == 1"}, {"kind": "icon", "x": 8, "y": 0, "icon": "cross", "visibleIf": "{{http.ok}} == 0"}, {"kind": "text", "x": 12, "y": 9, "text": "{{http.ms}}", "font": "small", "color": "#8E8E93", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "check", "visibleIf": "{{http.ok}} == 1"}, {"kind": "icon", "x": 1, "y": 4, "icon": "cross", "visibleIf": "{{http.ok}} == 0"}, {"kind": "text", "x": 35, "y": 3, "text": "OK", "font": "large", "color": "#34C759", "align": "right", "visibleIf": "{{http.ok}} == 1"}, {"kind": "text", "x": 35, "y": 3, "text": "НЕТ", "font": "large", "color": "#FF3B30", "align": "right", "visibleIf": "{{http.ok}} == 0"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "check", "visibleIf": "{{http.ok}} == 1"}, {"kind": "icon", "x": 1, "y": 4, "icon": "cross", "visibleIf": "{{http.ok}} == 0"}, {"kind": "text", "x": 11, "y": 0, "text": "{{param.label}}", "font": "small", "w": 37, "scroll": true}, {"kind": "text", "x": 11, "y": 9, "text": "{{http.ms}} мс", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 3, "text": "OK", "font": "large", "color": "#34C759", "align": "right", "visibleIf": "{{http.ok}} == 1"}, {"kind": "text", "x": 71, "y": 3, "text": "НЕТ", "font": "large", "color": "#FF3B30", "align": "right", "visibleIf": "{{http.ok}} == 0"}]
+   },
+   "alerts": [{"when": "{{http.ok}} == 0", "sound": "fail", "led": "#FF3B30", "cooldown": 900}]},
+  {"id": "rss.headline", "name": "Новости", "category": "Сеть", "summary": "Свежий заголовок из ленты новостей (RSS) бегущей строкой.", "symbol": "newspaper", "refresh": 60,
+   "params": [{"key": "url", "label": "Адрес ленты RSS", "value": "https://nplus1.ru/rss"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 5, "text": "{{rss.title}}", "font": "small", "color": "{{param.color}}", "w": 25, "scroll": true}],
+     "half": [{"kind": "text", "x": 0, "y": 4, "text": "{{rss.title}}", "font": "normal", "color": "{{param.color}}", "w": 36, "scroll": true}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "rss"}, {"kind": "text", "x": 10, "y": 0, "text": "{{rss.feed|trunc:8}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 0, "text": "{{rss.age}}", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "text", "x": 0, "y": 8, "text": "{{rss.title}}", "font": "normal", "color": "{{param.color}}", "w": 72, "scroll": true}]
+   }}
+]

@@ -1,0 +1,81 @@
+[
+  {"id": "clock.seconds", "name": "Часы с секундами", "category": "Время", "summary": "Часы, минуты и секунды. В малых размерах секунды идут полоской.", "symbol": "clock.arrow.circlepath", "refresh": 0.5,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет секунд", "kind": "color", "value": "#FF9500"}, {"key": "tz", "label": "Часовой пояс (пусто — местный)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 2, "text": "{{time.HH}}:{{time.mm}}", "font": "tiny", "color": "{{param.color}}", "align": "center"}, {"kind": "bar", "x": 2, "y": 11, "w": 20, "h": 2, "value": "{{time.ss}}", "color": "{{param.accent}}", "max": 59}],
+     "half": [{"kind": "text", "x": 18, "y": 1, "text": "{{time.HH}}:{{time.mm}}", "font": "normal", "color": "{{param.color}}", "align": "center"}, {"kind": "bar", "x": 3, "y": 11, "w": 30, "h": 2, "value": "{{time.ss}}", "color": "{{param.accent}}", "max": 59}],
+     "full": [{"kind": "text", "x": 9, "y": 2, "text": "{{time.HH}}:{{time.mm}}", "font": "large", "color": "{{param.color}}"}, {"kind": "text", "x": 48, "y": 2, "text": "{{time.ss}}", "font": "large", "color": "{{param.accent}}"}, {"kind": "bar", "x": 9, "y": 14, "w": 53, "h": 1, "value": "{{time.ss}}", "color": "{{param.accent}}", "max": 59}]
+   }},
+  {"id": "clock.ampm", "name": "Часы 12-часовые", "category": "Время", "summary": "Время в 12-часовом формате с AM и PM.", "symbol": "clock", "refresh": 0.5,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет AM и PM", "kind": "color", "value": "#FF9500"}, {"key": "tz", "label": "Часовой пояс (пусто — местный)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{time.h}}:{{time.mm}}", "font": "tiny", "color": "{{param.color}}", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{time.ampm}}", "font": "tiny", "color": "{{param.accent}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 18, "y": 0, "text": "{{time.h}}{{time.colon}}{{time.mm}}", "font": "medium", "color": "{{param.color}}", "align": "center"}, {"kind": "text", "x": 18, "y": 10, "text": "{{time.ampm}}", "font": "tiny", "color": "{{param.accent}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 52, "y": 3, "text": "{{time.h}}{{time.colon}}{{time.mm}}", "font": "huge", "color": "{{param.color}}", "align": "right"}, {"kind": "text", "x": 55, "y": 7, "text": "{{time.ampm}}", "font": "small", "color": "{{param.accent}}"}]
+   }},
+  {"id": "clock.date", "name": "Дата", "category": "Время", "summary": "Число крупно, рядом день недели и месяц.", "symbol": "calendar", "refresh": 30,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет дня недели", "kind": "color", "value": "#FF9500"}, {"key": "tz", "label": "Часовой пояс (пусто — местный)", "value": ""}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 0, "text": "{{time.day}}", "font": "medium", "color": "{{param.color}}", "align": "center"}, {"kind": "text", "x": 12, "y": 9, "text": "{{time.monthName}}", "font": "small", "color": "{{param.accent}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 1, "y": 3, "text": "{{time.day}}", "font": "large", "color": "{{param.color}}"}, {"kind": "text", "x": 18, "y": 1, "text": "{{time.weekday}}", "font": "small", "color": "{{param.accent}}"}, {"kind": "text", "x": 18, "y": 9, "text": "{{time.monthName}}", "font": "small", "color": "#8E8E93"}],
+     "full": [{"kind": "text", "x": 0, "y": 3, "text": "{{time.day}}", "font": "large", "color": "{{param.color}}"}, {"kind": "text", "x": 16, "y": 1, "text": "{{time.weekdayFull}}", "font": "small", "color": "{{param.accent}}"}, {"kind": "text", "x": 16, "y": 9, "text": "{{time.monthFull}}", "font": "small", "color": "#8E8E93"}]
+   }},
+  {"id": "clock.world", "name": "Время в другом городе", "category": "Время", "summary": "Часы другого часового пояса с подписью.", "symbol": "globe", "refresh": 0.5,
+   "params": [{"key": "tz", "label": "Часовой пояс", "value": "Europe/London"}, {"key": "label", "label": "Подпись", "value": "Лондон"}, {"key": "short", "label": "Подпись для 1/3 (до 4 букв)", "value": "LON"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Цвет подписи", "kind": "color", "value": "#32C8FF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 0, "y": 0, "text": "{{param.short}}", "font": "small", "color": "{{param.accent}}", "align": "center", "w": 25}, {"kind": "text", "x": 12, "y": 9, "text": "{{time.HH}}:{{time.mm}}", "font": "tiny", "color": "{{param.color}}", "align": "center"}],
+     "half": [{"kind": "text", "x": 0, "y": 0, "text": "{{param.label|trunc:7}}", "font": "small", "color": "{{param.accent}}", "align": "center", "w": 36}, {"kind": "text", "x": 18, "y": 8, "text": "{{time.HH}}{{time.colon}}{{time.mm}}", "font": "medium", "color": "{{param.color}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{param.label|trunc:6}}", "font": "small", "color": "{{param.accent}}"}, {"kind": "text", "x": 1, "y": 9, "text": "{{time.weekday}} {{time.day}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 3, "text": "{{time.HH}}{{time.colon}}{{time.mm}}", "font": "large", "color": "{{param.color}}", "align": "right"}]
+   }},
+  {"id": "time.day", "name": "Прогресс дня", "category": "Время", "summary": "Сколько процентов суток уже прошло.", "symbol": "sun.max", "refresh": 30,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFD60A"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "День", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{time.dayPercent}}", "color": "{{param.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "sun", "color": "{{param.color}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{time.dayPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{time.dayPercent}}", "color": "{{param.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "sun", "color": "{{param.color}}"}, {"kind": "text", "x": 10, "y": 1, "text": "День", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{time.dayPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{time.dayPercent}}", "color": "{{param.color}}"}]
+   }},
+  {"id": "time.week", "name": "Прогресс недели", "category": "Время", "summary": "Сколько процентов недели уже прошло.", "symbol": "calendar.day.timeline.left", "refresh": 30,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#34C759"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "Нед", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{time.weekPercent}}", "color": "{{param.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "calendar", "color": "{{param.color}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{time.weekPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{time.weekPercent}}", "color": "{{param.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "calendar", "color": "{{param.color}}"}, {"kind": "text", "x": 10, "y": 1, "text": "Неделя", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{time.weekPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{time.weekPercent}}", "color": "{{param.color}}"}]
+   }},
+  {"id": "time.month", "name": "Прогресс месяца", "category": "Время", "summary": "Сколько процентов месяца уже прошло.", "symbol": "calendar", "refresh": 30,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#32C8FF"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "Мес", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{time.monthPercent}}", "color": "{{param.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "moon", "color": "{{param.color}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{time.monthPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{time.monthPercent}}", "color": "{{param.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "moon", "color": "{{param.color}}"}, {"kind": "text", "x": 10, "y": 1, "text": "Месяц", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{time.monthPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{time.monthPercent}}", "color": "{{param.color}}"}]
+   }},
+  {"id": "time.year", "name": "Прогресс года", "category": "Время", "summary": "Сколько процентов года уже прошло.", "symbol": "hourglass", "refresh": 30,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FF375F"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "Год", "font": "small", "color": "#8E8E93", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{time.yearPercent}}", "color": "{{param.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "hourglass", "color": "{{param.color}}"}, {"kind": "text", "x": 35, "y": 1, "text": "{{time.yearPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{time.yearPercent}}", "color": "{{param.color}}"}],
+     "full": [{"kind": "icon", "x": 1, "y": 0, "icon": "hourglass", "color": "{{param.color}}"}, {"kind": "text", "x": 10, "y": 1, "text": "{{time.year}}", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{time.yearPercent}}%", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{time.yearPercent}}", "color": "{{param.color}}"}]
+   }},
+  {"id": "count.down", "name": "Обратный отсчёт", "category": "Время", "summary": "Сколько осталось до вашей даты: дни, часы, минуты.", "symbol": "timer", "refresh": 1,
+   "params": [{"key": "date", "label": "Дата (2027-01-01 или 2027-01-01 18:30)", "value": ""}, {"key": "label", "label": "Подпись (до 7 букв — без прокрутки)", "value": "До даты"}, {"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Второй цвет", "kind": "color", "value": "#FF9500"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{count.short}}", "font": "small", "color": "{{param.color}}", "align": "center"}, {"kind": "bar", "x": 2, "y": 10, "w": 20, "h": 4, "value": "{{count.percent}}", "color": "{{param.accent}}"}],
+     "half": [{"kind": "text", "x": 18, "y": 3, "text": "{{count.short}}", "font": "large", "color": "{{param.color}}", "align": "center"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "{{param.label}}", "font": "small", "color": "#8E8E93", "w": 35, "scroll": true}, {"kind": "text", "x": 1, "y": 9, "text": "{{count.hours}}:{{count.minutes}}", "font": "small", "color": "{{param.accent}}"}, {"kind": "text", "x": 71, "y": 3, "text": "{{count.short}}", "font": "large", "color": "{{param.color}}", "align": "right"}]
+   },
+   "alerts": [{"when": "{{count.done}} == 1", "sound": "finish", "led": "#34C759", "cooldown": 86400}]},
+  {"id": "count.newyear", "name": "До Нового года", "category": "Время", "summary": "Дни до Нового года с ёлкой.", "symbol": "sparkles", "refresh": 1,
+   "params": [{"key": "color", "label": "Цвет", "kind": "color", "value": "#FFFFFF"}, {"key": "accent", "label": "Второй цвет", "kind": "color", "value": "#34C759"}],
+   "layouts": {
+     "third": [{"kind": "icon", "x": 8, "y": 0, "icon": "tree"}, {"kind": "text", "x": 12, "y": 9, "text": "{{count.short}}", "font": "small", "color": "{{param.color}}", "align": "center"}],
+     "half": [{"kind": "icon", "x": 1, "y": 4, "icon": "tree"}, {"kind": "text", "x": 35, "y": 3, "text": "{{count.days}}", "font": "large", "color": "{{param.color}}", "align": "right"}],
+     "full": [{"kind": "icon", "x": 1, "y": 4, "icon": "tree"}, {"kind": "text", "x": 11, "y": 3, "text": "{{count.days}}", "font": "large", "color": "{{param.color}}"}, {"kind": "text", "x": 71, "y": 1, "text": "{{count.daysWord}}", "font": "small", "color": "#8E8E93", "align": "right"}, {"kind": "text", "x": 71, "y": 9, "text": "{{count.hours}}:{{count.minutes}}", "font": "small", "color": "{{param.accent}}", "align": "right"}]
+   }},
+  {"id": "work.day", "name": "Рабочий день", "category": "Время", "summary": "Сколько осталось до конца рабочего дня и шкала.", "symbol": "briefcase", "refresh": 10,
+   "params": [{"key": "from", "label": "Начало рабочего дня", "value": "09:00"}, {"key": "to", "label": "Конец рабочего дня", "value": "18:00"}],
+   "layouts": {
+     "third": [{"kind": "text", "x": 12, "y": 1, "text": "{{work.left}}", "font": "small", "align": "center"}, {"kind": "bar", "x": 1, "y": 10, "w": 22, "h": 4, "value": "{{work.percent}}", "color": "{{work.color}}"}],
+     "half": [{"kind": "icon", "x": 1, "y": 0, "icon": "flag", "color": "#8E8E93"}, {"kind": "text", "x": 35, "y": 1, "text": "{{work.left}}", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 34, "h": 4, "value": "{{work.percent}}", "color": "{{work.color}}"}],
+     "full": [{"kind": "text", "x": 1, "y": 1, "text": "До конца", "font": "small", "color": "#8E8E93"}, {"kind": "text", "x": 71, "y": 1, "text": "{{work.left}}", "font": "small", "align": "right"}, {"kind": "bar", "x": 1, "y": 10, "w": 70, "h": 4, "value": "{{work.percent}}", "color": "{{work.color}}"}]
+   },
+   "alerts": [{"when": "{{work.state}} == отдых", "sound": "finish", "led": "#34C759", "cooldown": 43200}]}
+]
