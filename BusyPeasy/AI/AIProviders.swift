@@ -15,7 +15,7 @@ nonisolated enum AIProviderID: String, Codable, CaseIterable, Sendable, Identifi
         switch self {
         case .openai: "OpenAI (ChatGPT)"
         case .anthropic: "Claude (Anthropic)"
-        case .lmstudio: "LM Studio (модель на этом Mac)"
+        case .lmstudio: L("LM Studio (модель на этом Mac)")
         }
     }
 
@@ -54,39 +54,39 @@ nonisolated struct AIError: Error, Equatable, Sendable, LocalizedError {
     var fullText: String {
         var parts = [message]
         if !hint.isEmpty { parts.append(hint) }
-        if !detail.isEmpty { parts.append("Ответ сервера: " + detail) }
+        if !detail.isEmpty { parts.append(L("Ответ сервера: ") + detail) }
         return parts.joined(separator: "\n")
     }
 
     static func noKey(_ provider: AIProviderID) -> AIError {
-        AIError(kind: .noKey, message: "Нет ключа \(provider.shortTitle).",
-                hint: "Откройте Настройки → ИИ и вставьте ключ API.")
+        AIError(kind: .noKey, message: String(localized: "Нет ключа \(provider.shortTitle)."),
+                hint: L("Откройте Настройки → ИИ и вставьте ключ API."))
     }
 
     /// Any error as an `AIError`. Cancellation is passed through unchanged by the callers.
     static func wrap(_ error: Error, provider: AIProviderID, baseURL: String = "") -> AIError {
         if let known = error as? AIError { return known }
         guard let url = error as? URLError else {
-            return AIError(kind: .other, message: "Запрос не удался.", detail: error.localizedDescription)
+            return AIError(kind: .other, message: L("Запрос не удался."), detail: error.localizedDescription)
         }
         switch url.code {
         case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed:
             if provider == .lmstudio {
-                return AIError(kind: .serverDown, message: "LM Studio не отвечает по адресу \(baseURL).",
-                               hint: "Откройте LM Studio, вкладка Developer, включите сервер (Start Server) и проверьте адрес в Настройках → ИИ.")
+                return AIError(kind: .serverDown, message: String(localized: "LM Studio не отвечает по адресу \(baseURL)."),
+                               hint: L("Откройте LM Studio, вкладка Developer, включите сервер (Start Server) и проверьте адрес в Настройках → ИИ."))
             }
-            return AIError(kind: .offline, message: "Не удалось связаться с \(provider.shortTitle).", hint: "Проверьте интернет и попробуйте ещё раз.")
+            return AIError(kind: .offline, message: String(localized: "Не удалось связаться с \(provider.shortTitle)."), hint: L("Проверьте интернет и попробуйте ещё раз."))
         case .notConnectedToInternet, .networkConnectionLost, .internationalRoamingOff, .dataNotAllowed:
             if provider == .lmstudio {
-                return AIError(kind: .serverDown, message: "Связь с LM Studio оборвалась.",
-                               hint: "Проверьте, что сервер в LM Studio включён и модель не выгрузилась.")
+                return AIError(kind: .serverDown, message: L("Связь с LM Studio оборвалась."),
+                               hint: L("Проверьте, что сервер в LM Studio включён и модель не выгрузилась."))
             }
-            return AIError(kind: .offline, message: "Нет связи с интернетом.", hint: "Проверьте подключение и попробуйте ещё раз.")
+            return AIError(kind: .offline, message: L("Нет связи с интернетом."), hint: L("Проверьте подключение и попробуйте ещё раз."))
         case .timedOut:
-            return AIError(kind: .timeout, message: "\(provider.shortTitle) не ответил вовремя.",
-                           hint: provider == .lmstudio ? "Модель может долго загружаться в память. Попробуйте ещё раз или возьмите модель поменьше." : "Попробуйте ещё раз.")
+            return AIError(kind: .timeout, message: String(localized: "\(provider.shortTitle) не ответил вовремя."),
+                           hint: provider == .lmstudio ? L("Модель может долго загружаться в память. Попробуйте ещё раз или возьмите модель поменьше.") : L("Попробуйте ещё раз."))
         default:
-            return AIError(kind: .other, message: "Запрос к \(provider.shortTitle) не удался.", detail: url.localizedDescription)
+            return AIError(kind: .other, message: String(localized: "Запрос к \(provider.shortTitle) не удался."), detail: url.localizedDescription)
         }
     }
 
@@ -117,49 +117,49 @@ nonisolated struct AIError: Error, Equatable, Sendable, LocalizedError {
 
         if provider == .lmstudio {
             if lower.contains("no models loaded") || lower.contains("not loaded") || lower.contains("failed to load") || lower.contains("model unloaded") {
-                return AIError(kind: .modelNotLoaded, message: "В LM Studio не загружена модель.",
-                               hint: "Загрузите модель в LM Studio (вкладка Developer → Select a model to load) и повторите.", detail: detail)
+                return AIError(kind: .modelNotLoaded, message: L("В LM Studio не загружена модель."),
+                               hint: L("Загрузите модель в LM Studio (вкладка Developer → Select a model to load) и повторите."), detail: detail)
             }
             if status == 404 || lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("invalid model")) {
-                return AIError(kind: .modelMissing, message: "LM Studio не знает модель «\(model)».",
-                               hint: "Обновите список моделей в Настройках → ИИ и выберите ту, что скачана.", detail: detail)
+                return AIError(kind: .modelMissing, message: String(localized: "LM Studio не знает модель «\(model)»."),
+                               hint: L("Обновите список моделей в Настройках → ИИ и выберите ту, что скачана."), detail: detail)
             }
             if status == 401 || status == 403 {
-                return AIError(kind: .badKey, message: "LM Studio требует токен.",
-                               hint: "В LM Studio включена проверка доступа. Вставьте токен в Настройках → ИИ или выключите её в Server Settings.", detail: detail)
+                return AIError(kind: .badKey, message: L("LM Studio требует токен."),
+                               hint: L("В LM Studio включена проверка доступа. Вставьте токен в Настройках → ИИ или выключите её в Server Settings."), detail: detail)
             }
         }
 
         switch status {
         case 401:
-            return AIError(kind: .badKey, message: "\(name) не принял ключ.", hint: "Проверьте ключ в Настройках → ИИ: он мог быть скопирован не целиком, отозван или просрочен.", detail: detail)
+            return AIError(kind: .badKey, message: String(localized: "\(name) не принял ключ."), hint: L("Проверьте ключ в Настройках → ИИ: он мог быть скопирован не целиком, отозван или просрочен."), detail: detail)
         case 402:
-            return AIError(kind: .quota, message: "На счёте \(name) нет денег.", hint: "Пополните счёт на сайте \(name) и попробуйте ещё раз.", detail: detail)
+            return AIError(kind: .quota, message: String(localized: "На счёте \(name) нет денег."), hint: String(localized: "Пополните счёт на сайте \(name) и попробуйте ещё раз."), detail: detail)
         case 403:
-            return AIError(kind: .noAccess, message: "У ключа \(name) нет доступа к этой модели или функции.", hint: "Выберите другую модель или проверьте права ключа на сайте \(name).", detail: detail)
+            return AIError(kind: .noAccess, message: String(localized: "У ключа \(name) нет доступа к этой модели или функции."), hint: String(localized: "Выберите другую модель или проверьте права ключа на сайте \(name)."), detail: detail)
         case 404:
-            return AIError(kind: .modelMissing, message: "\(name) не знает модель «\(model)».", hint: "Обновите список моделей в Настройках → ИИ и выберите другую.", detail: detail)
+            return AIError(kind: .modelMissing, message: String(localized: "\(name) не знает модель «\(model)»."), hint: L("Обновите список моделей в Настройках → ИИ и выберите другую."), detail: detail)
         case 429:
             let money = ["insufficient_quota", "credit", "spend_limit", "usage_limit", "billing"].contains { lower.contains($0) }
             if money {
-                return AIError(kind: .quota, message: "На счёте \(name) закончились деньги или лимит.", hint: "Пополните счёт или поднимите лимит на сайте \(name).", detail: detail)
+                return AIError(kind: .quota, message: String(localized: "На счёте \(name) закончились деньги или лимит."), hint: String(localized: "Пополните счёт или поднимите лимит на сайте \(name)."), detail: detail)
             }
-            return AIError(kind: .rateLimit, message: "\(name) просит подождать: слишком много запросов.", hint: "Подождите минуту и попробуйте ещё раз.", detail: detail)
+            return AIError(kind: .rateLimit, message: String(localized: "\(name) просит подождать: слишком много запросов."), hint: L("Подождите минуту и попробуйте ещё раз."), detail: detail)
         case 400, 422:
             if lower.contains("model") && (lower.contains("not found") || lower.contains("does not exist") || lower.contains("not supported") || lower.contains("invalid model")) {
-                return AIError(kind: .modelMissing, message: "Модель «\(model)» не подходит для этого запроса.", hint: "Выберите другую модель в Настройках → ИИ.", detail: detail)
+                return AIError(kind: .modelMissing, message: String(localized: "Модель «\(model)» не подходит для этого запроса."), hint: L("Выберите другую модель в Настройках → ИИ."), detail: detail)
             }
             if lower.contains("safety") || lower.contains("moderation") || lower.contains("content_policy") || lower.contains("policy") {
-                return AIError(kind: .refused, message: "\(name) отказался выполнять этот запрос.", hint: "Измените описание и попробуйте ещё раз.", detail: detail)
+                return AIError(kind: .refused, message: String(localized: "\(name) отказался выполнять этот запрос."), hint: L("Измените описание и попробуйте ещё раз."), detail: detail)
             }
             if lower.contains("spend") || lower.contains("credit") || lower.contains("billing") {
-                return AIError(kind: .quota, message: "На счёте \(name) закончились деньги или лимит.", hint: "Пополните счёт или поднимите лимит на сайте \(name).", detail: detail)
+                return AIError(kind: .quota, message: String(localized: "На счёте \(name) закончились деньги или лимит."), hint: String(localized: "Пополните счёт или поднимите лимит на сайте \(name)."), detail: detail)
             }
-            return AIError(kind: .badRequest, message: "\(name) не понял запрос.", hint: "Попробуйте другую модель. Если не помогает, это ошибка в приложении.", detail: detail)
+            return AIError(kind: .badRequest, message: String(localized: "\(name) не понял запрос."), hint: L("Попробуйте другую модель. Если не помогает, это ошибка в приложении."), detail: detail)
         case 500...599:
-            return AIError(kind: .overloaded, message: "Сервер \(name) сейчас не справляется (ошибка \(status)).", hint: "Попробуйте ещё раз через минуту.", detail: detail)
+            return AIError(kind: .overloaded, message: String(localized: "Сервер \(name) сейчас не справляется (ошибка \(status))."), hint: L("Попробуйте ещё раз через минуту."), detail: detail)
         default:
-            return AIError(kind: .other, message: "\(name) ответил ошибкой \(status).", detail: detail)
+            return AIError(kind: .other, message: String(localized: "\(name) ответил ошибкой \(status)."), detail: detail)
         }
     }
 }
@@ -247,11 +247,11 @@ nonisolated enum AIImagePayload: Equatable, Sendable {
 
 nonisolated extension AIProvider {
     func imageRequest(_ request: AIImageRequest) throws -> URLRequest {
-        throw AIError(kind: .noImages, message: "\(id.shortTitle) не умеет отдавать готовые картинки.", hint: "Выберите способ «По точкам» или OpenAI.")
+        throw AIError(kind: .noImages, message: String(localized: "\(id.shortTitle) не умеет отдавать готовые картинки."), hint: L("Выберите способ «По точкам» или OpenAI."))
     }
 
     func parseImage(_ data: Data) throws -> AIImagePayload {
-        throw AIError(kind: .noImages, message: "\(id.shortTitle) не умеет отдавать готовые картинки.", hint: "Выберите способ «По точкам» или OpenAI.")
+        throw AIError(kind: .noImages, message: String(localized: "\(id.shortTitle) не умеет отдавать готовые картинки."), hint: L("Выберите способ «По точкам» или OpenAI."))
     }
 
     /// Sends a request and turns HTTP and network failures into `AIError`. Cancellation stays `CancellationError`.
@@ -301,7 +301,7 @@ nonisolated enum AIJSON {
 
     static func object(_ data: Data, provider: AIProviderID) throws -> [String: Any] {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw AIError(kind: .badAnswer, message: "\(provider.shortTitle) прислал ответ, который не удалось прочитать.", hint: "Попробуйте ещё раз.",
+            throw AIError(kind: .badAnswer, message: String(localized: "\(provider.shortTitle) прислал ответ, который не удалось прочитать."), hint: L("Попробуйте ещё раз."),
                           detail: String(String(data: data, encoding: .utf8)?.prefix(200) ?? ""))
         }
         return json
@@ -312,7 +312,7 @@ nonisolated enum AIJSON {
         var trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
         while trimmed.hasSuffix("/") { trimmed.removeLast() }
         guard let url = URL(string: trimmed + "/" + path), let scheme = url.scheme, scheme == "http" || scheme == "https", url.host != nil else {
-            throw AIError(kind: .badRequest, message: "Адрес «\(base)» не похож на адрес сервера.", hint: "Он должен выглядеть как http://127.0.0.1:1234/v1. Исправьте его в Настройках → ИИ.")
+            throw AIError(kind: .badRequest, message: String(localized: "Адрес «\(base)» не похож на адрес сервера."), hint: L("Он должен выглядеть как http://127.0.0.1:1234/v1. Исправьте его в Настройках → ИИ."))
         }
         return url
     }
@@ -394,19 +394,19 @@ nonisolated struct OpenAIProvider: AIProvider {
     static func parseChat(_ data: Data, provider: AIProviderID) throws -> String {
         let json = try AIJSON.object(data, provider: provider)
         guard let choice = (json["choices"] as? [[String: Any]])?.first, let message = choice["message"] as? [String: Any] else {
-            throw AIError(kind: .badAnswer, message: "\(provider.shortTitle) прислал ответ без текста.", hint: "Попробуйте ещё раз.")
+            throw AIError(kind: .badAnswer, message: String(localized: "\(provider.shortTitle) прислал ответ без текста."), hint: L("Попробуйте ещё раз."))
         }
         var text = message["content"] as? String ?? ""
         if text.isEmpty, let parts = message["content"] as? [[String: Any]] {
             text = parts.compactMap { $0["text"] as? String }.joined()
         }
         if text.isEmpty, let refusal = message["refusal"] as? String, !refusal.isEmpty {
-            throw AIError(kind: .refused, message: "\(provider.shortTitle) отказался выполнять этот запрос.", hint: "Измените описание и попробуйте ещё раз.", detail: String(refusal.prefix(300)))
+            throw AIError(kind: .refused, message: String(localized: "\(provider.shortTitle) отказался выполнять этот запрос."), hint: L("Измените описание и попробуйте ещё раз."), detail: String(refusal.prefix(300)))
         }
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let cut = choice["finish_reason"] as? String == "length"
-            throw AIError(kind: .badAnswer, message: cut ? "Модель не уложилась в лимит ответа и ничего не написала." : "Модель прислала пустой ответ.",
-                          hint: cut ? "Возьмите модель без долгих рассуждений или размер поменьше." : "Попробуйте ещё раз или выберите другую модель.")
+            throw AIError(kind: .badAnswer, message: cut ? L("Модель не уложилась в лимит ответа и ничего не написала.") : L("Модель прислала пустой ответ."),
+                          hint: cut ? L("Возьмите модель без долгих рассуждений или размер поменьше.") : L("Попробуйте ещё раз или выберите другую модель."))
         }
         return text
     }
@@ -426,13 +426,13 @@ nonisolated struct OpenAIProvider: AIProvider {
     func parseImage(_ data: Data) throws -> AIImagePayload {
         let json = try AIJSON.object(data, provider: id)
         guard let first = (json["data"] as? [[String: Any]])?.first else {
-            throw AIError(kind: .badAnswer, message: "OpenAI не прислал картинку.", hint: "Попробуйте ещё раз.")
+            throw AIError(kind: .badAnswer, message: L("OpenAI не прислал картинку."), hint: L("Попробуйте ещё раз."))
         }
         if let b64 = first["b64_json"] as? String, let bytes = Data(base64Encoded: b64, options: .ignoreUnknownCharacters), !bytes.isEmpty {
             return .data(bytes)
         }
         if let link = first["url"] as? String, let url = URL(string: link) { return .url(url) }
-        throw AIError(kind: .badAnswer, message: "OpenAI не прислал картинку.", hint: "Попробуйте ещё раз.")
+        throw AIError(kind: .badAnswer, message: L("OpenAI не прислал картинку."), hint: L("Попробуйте ещё раз."))
     }
 }
 
@@ -497,11 +497,11 @@ nonisolated struct AnthropicProvider: AIProvider {
         let text = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined()
         let stop = json["stop_reason"] as? String ?? ""
         if stop == "refusal" {
-            throw AIError(kind: .refused, message: "Claude отказался выполнять этот запрос.", hint: "Измените описание и попробуйте ещё раз.")
+            throw AIError(kind: .refused, message: L("Claude отказался выполнять этот запрос."), hint: L("Измените описание и попробуйте ещё раз."))
         }
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            throw AIError(kind: .badAnswer, message: stop == "max_tokens" ? "Claude не уложился в лимит ответа и ничего не написал." : "Claude прислал пустой ответ.",
-                          hint: "Попробуйте ещё раз или выберите другую модель.")
+            throw AIError(kind: .badAnswer, message: stop == "max_tokens" ? L("Claude не уложился в лимит ответа и ничего не написал.") : L("Claude прислал пустой ответ."),
+                          hint: L("Попробуйте ещё раз или выберите другую модель."))
         }
         return text
     }

@@ -8,22 +8,22 @@ nonisolated enum LightEffect: String, Codable, CaseIterable, Sendable, Identifia
 
     var title: String {
         switch self {
-        case .pulse: "Пульс"
-        case .spectrum: "Спектр"
-        case .beatSwitch: "Смена на бит"
-        case .chase: "Бегущий огонь"
-        case .ambient: "Фон"
+        case .pulse: L("Пульс")
+        case .spectrum: L("Спектр")
+        case .beatSwitch: L("Смена на бит")
+        case .chase: L("Бегущий огонь")
+        case .ambient: L("Фон")
         }
     }
 
     /// One line for the effect picker.
     var summary: String {
         switch self {
-        case .pulse: "Все лампы одного цвета: яркость качается вместе с басом, цвет меняется на бит."
-        case .spectrum: "У каждой лампы своя часть спектра: от баса к верхам, со своим цветом и яркостью."
-        case .beatSwitch: "На каждый бит все лампы резко переключаются на следующий цвет палитры, каждая со сдвигом."
-        case .chase: "Яркое пятно бежит по лампам по порядку, скорость — по темпу музыки."
-        case .ambient: "Цвета медленно плывут по палитре, громкость лишь слегка меняет яркость. Для фоновой музыки."
+        case .pulse: L("Все лампы одного цвета: яркость качается вместе с басом, цвет меняется на бит.")
+        case .spectrum: L("У каждой лампы своя часть спектра: от баса к верхам, со своим цветом и яркостью.")
+        case .beatSwitch: L("На каждый бит все лампы резко переключаются на следующий цвет палитры, каждая со сдвигом.")
+        case .chase: L("Яркое пятно бежит по лампам по порядку, скорость — по темпу музыки.")
+        case .ambient: L("Цвета медленно плывут по палитре, громкость лишь слегка меняет яркость. Для фоновой музыки.")
         }
     }
 
@@ -50,11 +50,11 @@ nonisolated enum LampBand: String, Codable, CaseIterable, Sendable, Identifiable
 
     var title: String {
         switch self {
-        case .auto: "Как в эффекте"
-        case .bass: "Бас"
-        case .mid: "Середина"
-        case .treble: "Верх"
-        case .all: "Весь звук"
+        case .auto: L("Как в эффекте")
+        case .bass: L("Бас")
+        case .mid: L("Середина")
+        case .treble: L("Верх")
+        case .all: L("Весь звук")
         }
     }
 }
@@ -93,14 +93,14 @@ nonisolated struct Palette: Codable, Hashable, Sendable, Identifiable {
     }
 
     static let builtin: [Palette] = [
-        Palette(id: "neon", name: "Неон", colors: ["#FF2D95", "#7A5CFF", "#00D5FF", "#00FFA3"]),
-        Palette(id: "sunset", name: "Закат", colors: ["#FF3B30", "#FF7A00", "#FFC400", "#FF2D6F", "#8E2DE2"]),
-        Palette(id: "ocean", name: "Океан", colors: ["#0047FF", "#00A3FF", "#00E5D0", "#3D5AFE"]),
-        Palette(id: "forest", name: "Лес", colors: ["#00C853", "#A4E400", "#00BFA5", "#FFD600"]),
-        Palette(id: "fire", name: "Огонь", colors: ["#FF1E00", "#FF6A00", "#FFB300", "#FF3D00"]),
-        Palette(id: "rainbow", name: "Радуга", colors: ["#FF0000", "#FF8A00", "#FFE600", "#00D639", "#00B2FF", "#3D3DFF", "#B400FF"]),
-        Palette(id: "ice", name: "Лёд", colors: ["#FFFFFF", "#9FE8FF", "#3FA9FF", "#B49CFF"]),
-        Palette(id: "candle", name: "Тёплый свет", colors: ["#FFB060", "#FF8A3C", "#FFD9A0", "#FF6A2A"]),
+        Palette(id: "neon", name: L("Неон"), colors: ["#FF2D95", "#7A5CFF", "#00D5FF", "#00FFA3"]),
+        Palette(id: "sunset", name: L("Закат"), colors: ["#FF3B30", "#FF7A00", "#FFC400", "#FF2D6F", "#8E2DE2"]),
+        Palette(id: "ocean", name: L("Океан"), colors: ["#0047FF", "#00A3FF", "#00E5D0", "#3D5AFE"]),
+        Palette(id: "forest", name: L("Лес"), colors: ["#00C853", "#A4E400", "#00BFA5", "#FFD600"]),
+        Palette(id: "fire", name: L("Огонь"), colors: ["#FF1E00", "#FF6A00", "#FFB300", "#FF3D00"]),
+        Palette(id: "rainbow", name: L("Радуга"), colors: ["#FF0000", "#FF8A00", "#FFE600", "#00D639", "#00B2FF", "#3D3DFF", "#B400FF"]),
+        Palette(id: "ice", name: L("Лёд"), colors: ["#FFFFFF", "#9FE8FF", "#3FA9FF", "#B49CFF"]),
+        Palette(id: "candle", name: L("Тёплый свет"), colors: ["#FFB060", "#FF8A3C", "#FFD9A0", "#FF6A2A"]),
     ]
 }
 
@@ -112,21 +112,21 @@ nonisolated enum VisualizerStyle: String, Codable, CaseIterable, Sendable, Ident
 
     var title: String {
         switch self {
-        case .bars: "Столбики"
-        case .mirror: "Зеркало"
-        case .history: "Громкость"
-        case .wave: "Волна"
-        case .pulse: "Пульс"
+        case .bars: L("Столбики")
+        case .mirror: L("Зеркало")
+        case .history: L("Громкость")
+        case .wave: L("Волна")
+        case .pulse: L("Пульс")
         }
     }
 
     var summary: String {
         switch self {
-        case .bars: "Спектр: 24 столбика от баса к верхам."
-        case .mirror: "Спектр от середины экрана в обе стороны."
-        case .history: "Бегущий график громкости за последние секунды."
-        case .wave: "Форма звуковой волны."
-        case .pulse: "Вспышка на весь экран на каждый бит."
+        case .bars: L("Спектр: 24 столбика от баса к верхам.")
+        case .mirror: L("Спектр от середины экрана в обе стороны.")
+        case .history: L("Бегущий график громкости за последние секунды.")
+        case .wave: L("Форма звуковой волны.")
+        case .pulse: L("Вспышка на весь экран на каждый бит.")
         }
     }
 }

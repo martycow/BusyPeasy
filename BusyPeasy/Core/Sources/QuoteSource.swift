@@ -5,18 +5,18 @@ import Foundation
 /// Settings: `every` — seconds before the next one (default 60); `lang` — "ru", "en", or empty for both.
 final class QuoteSource: DataSource {
     let prefix = "quote"
-    let title = "Цитаты и фразы"
+    let title = L("Цитаты и фразы")
     let paramKeys = ["every", "lang"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("quote.text", "Цитата", "Краткость — сестра таланта."),
-        TokenInfo("quote.author", "Автор", "Антон Чехов"),
-        TokenInfo("quote.full", "Цитата и автор одной строкой", "Краткость — сестра таланта. — Антон Чехов"),
-        TokenInfo("quote.ru", "Цитата по-русски", "Краткость — сестра таланта."),
-        TokenInfo("quote.en", "Цитата по-английски", "Don't panic."),
-        TokenInfo("quote.tip", "Короткий совет: размяться, попить воды…", "Выпей воды"),
-        TokenInfo("quote.cheer", "Доброе слово", "Ты молодец!"),
-        TokenInfo("quote.progress", "Сколько процентов времени до смены прошло", "40"),
+        TokenInfo("quote.text", L("Цитата"), L("Краткость — сестра таланта.")),
+        TokenInfo("quote.author", L("Автор"), L("Антон Чехов")),
+        TokenInfo("quote.full", L("Цитата и автор одной строкой"), L("Краткость — сестра таланта. — Антон Чехов")),
+        TokenInfo("quote.ru", L("Цитата по-русски"), L("Краткость — сестра таланта.")),
+        TokenInfo("quote.en", L("Цитата по-английски"), "Don't panic."),
+        TokenInfo("quote.tip", L("Короткий совет: размяться, попить воды…"), L("Выпей воды")),
+        TokenInfo("quote.cheer", L("Доброе слово"), L("Ты молодец!")),
+        TokenInfo("quote.progress", L("Сколько процентов времени до смены прошло"), "40"),
     ]
 
     nonisolated struct Quote: Sendable {
@@ -24,6 +24,7 @@ final class QuoteSource: DataSource {
         var author: String
     }
 
+    // l10n:off — the Russian quotes are content: in English the app shows the English list instead
     nonisolated static let russian: [Quote] = [
         Quote(text: "Краткость — сестра таланта.", author: "Антон Чехов"),
         Quote(text: "В человеке всё должно быть прекрасно.", author: "Антон Чехов"),
@@ -63,6 +64,7 @@ final class QuoteSource: DataSource {
         Quote(text: "Повторение — мать учения.", author: "пословица"),
     ]
 
+    // l10n:on
     nonisolated static let english: [Quote] = [
         Quote(text: "Don't panic.", author: "Douglas Adams"),
         Quote(text: "So it goes.", author: "Kurt Vonnegut"),
@@ -97,14 +99,14 @@ final class QuoteSource: DataSource {
     ]
 
     nonisolated static let tips = [
-        "Выпей воды", "Разомнись", "Посмотри вдаль", "Расправь плечи", "Сделай вдох", "Встань и пройдись", "Проветри комнату",
-        "Отдохни 5 минут", "Сохрани работу", "Улыбнись", "Поморгай", "Проверь осанку", "Съешь фрукт", "Позвони близким",
-        "Убери на столе", "Потянись", "Разомни шею", "Выйди на воздух",
+        L("Выпей воды"), L("Разомнись"), L("Посмотри вдаль"), L("Расправь плечи"), L("Сделай вдох"), L("Встань и пройдись"), L("Проветри комнату"),
+        L("Отдохни 5 минут"), L("Сохрани работу"), L("Улыбнись"), L("Поморгай"), L("Проверь осанку"), L("Съешь фрукт"), L("Позвони близким"),
+        L("Убери на столе"), L("Потянись"), L("Разомни шею"), L("Выйди на воздух"),
     ]
 
     nonisolated static let cheers = [
-        "Ты молодец!", "Отличная работа", "Так держать!", "Ты справишься", "Всё получится", "Верю в тебя", "Хороший день!",
-        "Ты супер", "Ещё чуть-чуть", "Горжусь тобой", "Вперёд!", "Красота!",
+        L("Ты молодец!"), L("Отличная работа"), L("Так держать!"), L("Ты справишься"), L("Всё получится"), L("Верю в тебя"), L("Хороший день!"),
+        L("Ты супер"), L("Ещё чуть-чуть"), L("Горжусь тобой"), L("Вперёд!"), L("Красота!"),
     ]
 
     func now(params: [String: String]) -> DataContext? {
@@ -132,7 +134,8 @@ final class QuoteSource: DataSource {
         switch (lang ?? "").trimmingCharacters(in: .whitespaces).lowercased() {
         case "ru": chosen = ru
         case "en": chosen = en
-        default: chosen = pick(slot, 3, 2) == 0 ? ru : en
+        // no choice: both lists in Russian, only the English one in English
+        default: chosen = Loc.isRussian && pick(slot, 3, 2) == 0 ? ru : en
         }
         ctx.set("quote.text", chosen.text)
         ctx.set("quote.author", chosen.author)

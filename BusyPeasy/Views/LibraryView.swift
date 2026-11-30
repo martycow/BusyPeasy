@@ -22,7 +22,7 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        Screen("Виджеты", subtitle: "\(library.widgets.count) готовых и своих. Любой можно изменить или собрать новый.") {
+        Screen(L("Виджеты"), subtitle: String(localized: "\(library.widgets.count) готовых и своих. Любой можно изменить или собрать новый.")) {
             Button { newWidget() } label: { Label("Новый виджет", systemImage: "plus") }.buttonStyle(.borderedProminent)
             Button { importing = true } label: { Label("Импорт", systemImage: "square.and.arrow.down") }
         } content: {
@@ -43,7 +43,7 @@ struct LibraryView: View {
 
             let list = filtered
             if list.isEmpty {
-                EmptyHint(symbol: "square.grid.2x2", title: "Ничего не нашлось", message: "Измените поиск или соберите свой виджет.", actionTitle: "Новый виджет", action: newWidget)
+                EmptyHint(symbol: "square.grid.2x2", title: L("Ничего не нашлось"), message: L("Измените поиск или соберите свой виджет."), actionTitle: L("Новый виджет"), action: newWidget)
             } else {
                 let ctx = hub.sampleContext
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250, maximum: 340), spacing: 14)], alignment: .leading, spacing: 14) {
@@ -59,9 +59,9 @@ struct LibraryView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let w = try library.importWidget(from: url)
-                note = "Добавлен виджет «\(w.name)»."
+                note = String(localized: "Добавлен виджет «\(w.name)».")
             } catch {
-                note = "Не удалось прочитать файл: это не виджет BusyPeasy."
+                note = L("Не удалось прочитать файл: это не виджет BusyPeasy.")
             }
         }
         .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }),
@@ -87,10 +87,10 @@ struct LibraryView: View {
                     ForEach(Array(engine.pages.enumerated()), id: \.element.id) { index, page in
                         Menu(page.name) {
                             ForEach(Array(page.layout.sizes.enumerated()), id: \.offset) { slot, slotSize in
-                                Button("\(slotName(slot, slotSize))\(page.slots[slot] == nil ? "" : " (заменить)")") {
+                                Button("\(slotName(slot, slotSize))\(page.slots[slot] == nil ? "" : L(" (заменить)"))") {
                                     engine.pages[index].slots[slot] = WidgetInstance(widgetID: widget.id)
                                     engine.currentIndex = index
-                                    note = "«\(widget.name)» добавлен на страницу «\(page.name)»."
+                                    note = String(localized: "«\(widget.name)» добавлен на страницу «\(page.name)».")
                                 }
                             }
                         }
@@ -99,7 +99,7 @@ struct LibraryView: View {
                     Button("На новую страницу") {
                         engine.pages.append(Page(name: widget.name, layout: .full, slots: [WidgetInstance(widgetID: widget.id)]))
                         engine.currentIndex = engine.pages.count - 1
-                        note = "Создана страница «\(widget.name)»."
+                        note = String(localized: "Создана страница «\(widget.name)».")
                     }
                 } label: {
                     Label("На экран", systemImage: "plus.rectangle.on.rectangle")
@@ -125,15 +125,15 @@ struct LibraryView: View {
 
     private func slotName(_ slot: Int, _ size: WidgetSize) -> String {
         switch size {
-        case .full: "Весь экран"
-        case .half: slot == 0 ? "Левая половина" : "Правая половина"
-        case .third: ["Левая треть", "Средняя треть", "Правая треть"][min(slot, 2)]
+        case .full: L("Весь экран")
+        case .half: slot == 0 ? L("Левая половина") : L("Правая половина")
+        case .third: [L("Левая треть"), L("Средняя треть"), L("Правая треть")][min(slot, 2)]
         }
     }
 
     private func newWidget() {
-        var w = WidgetDefinition(id: library.newID(for: "Новый виджет"), name: "Новый виджет")
-        w.category = "Мои"
+        var w = WidgetDefinition(id: library.newID(for: L("Новый виджет")), name: L("Новый виджет"))
+        w.category = L("Мои")
         w.symbol = "square.dashed"
         for s in WidgetSize.allCases {
             var text = Layer(kind: .text, x: s.width / 2, y: 5)
@@ -148,9 +148,9 @@ struct LibraryView: View {
 
     private func duplicate(_ widget: WidgetDefinition) {
         var copy = widget
-        copy.name = widget.name + " (копия)"
+        copy.name = widget.name + L(" (копия)")
         copy.id = library.newID(for: copy.name)
-        copy.category = "Мои"
+        copy.category = L("Мои")
         library.save(copy)
         AppState.shared.edit(copy)
     }

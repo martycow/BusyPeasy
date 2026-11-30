@@ -3,19 +3,19 @@ import Foundation
 /// The latest headlines of a news feed (RSS 2.0 or Atom). Setting: `url`.
 final class RSSSource: DataSource {
     let prefix = "rss"
-    let title = "Лента новостей"
+    let title = L("Лента новостей")
     let interval: TimeInterval = 600
     let paramKeys = ["url"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("rss.title", "Самый свежий заголовок", "Учёные нашли воду на астероиде"),
-        TokenInfo("rss.title2", "Второй заголовок", "Сборная вышла в финал"),
-        TokenInfo("rss.title3", "Третий заголовок", "Открыта новая станция метро"),
-        TokenInfo("rss.ticker", "Пять заголовков одной строкой", "Учёные нашли воду на астероиде • Сборная вышла в финал • Открыта новая станция метро"),
-        TokenInfo("rss.feed", "Название ленты", "Новости"),
-        TokenInfo("rss.count", "Сколько записей в ленте", "20"),
-        TokenInfo("rss.age", "Как давно вышла свежая запись", "12м"),
-        TokenInfo("rss.ok", "1, если лента прочитана", "1"),
+        TokenInfo("rss.title", L("Самый свежий заголовок"), L("Учёные нашли воду на астероиде")),
+        TokenInfo("rss.title2", L("Второй заголовок"), L("Сборная вышла в финал")),
+        TokenInfo("rss.title3", L("Третий заголовок"), L("Открыта новая станция метро")),
+        TokenInfo("rss.ticker", L("Пять заголовков одной строкой"), L("Учёные нашли воду на астероиде • Сборная вышла в финал • Открыта новая станция метро")),
+        TokenInfo("rss.feed", L("Название ленты"), L("Новости")),
+        TokenInfo("rss.count", L("Сколько записей в ленте"), "20"),
+        TokenInfo("rss.age", L("Как давно вышла свежая запись"), L("12м")),
+        TokenInfo("rss.ok", L("1, если лента прочитана"), "1"),
     ]
 
     func fetch(params: [String: String]) async -> DataContext? {
@@ -23,8 +23,8 @@ final class RSSSource: DataSource {
         guard !url.isEmpty else {
             var ctx = DataContext()
             for t in tokens { ctx.set(t.key, "") }
-            ctx.set("rss.title", "нет адреса ленты")
-            ctx.set("rss.ticker", "нет адреса ленты")
+            ctx.set("rss.title", L("нет адреса ленты"))
+            ctx.set("rss.ticker", L("нет адреса ленты"))
             ctx.set("rss.count", 0)
             ctx.set("rss.ok", "0")
             return ctx

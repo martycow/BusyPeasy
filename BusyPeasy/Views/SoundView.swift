@@ -14,8 +14,8 @@ struct SoundView: View {
     @State private var note: String?
 
     var body: some View {
-        Screen("Звук и индикатор", subtitle: "Динамик бара играет готовые звуки, ваши мелодии и аудиофайлы; лампочка мигает любым цветом") {
-            Card("Громкость бара", symbol: "speaker.wave.2") {
+        Screen(L("Звук и индикатор"), subtitle: L("Динамик бара играет готовые звуки, ваши мелодии и аудиофайлы; лампочка мигает любым цветом")) {
+            Card(L("Громкость бара"), symbol: "speaker.wave.2") {
                 HStack {
                     Image(systemName: "speaker").foregroundStyle(.secondary)
                     Slider(value: Binding(get: { Double(device.volume) }, set: { device.setVolume(Int($0)) }), in: 0...100)
@@ -30,7 +30,7 @@ struct SoundView: View {
                 }
             }
 
-            Card("Индикатор", symbol: "light.beacon.max") {
+            Card(L("Индикатор"), symbol: "light.beacon.max") {
                 HStack(spacing: 10) {
                     HexColorPicker(title: "", hex: $ledColor).labelsHidden()
                     Button { engine.blinkLED(RGBA(hex: ledColor) ?? .white) } label: { Label("Мигнуть", systemImage: "bolt.fill") }
@@ -50,7 +50,7 @@ struct SoundView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Card("Звуки", symbol: "music.note.list") {
+            Card(L("Звуки"), symbol: "music.note.list") {
                 ForEach(library.sounds) { sound in
                     HStack {
                         Image(systemName: sound.kind == .stock ? "shippingbox" : (sound.kind == .melody ? "pianokeys" : "waveform"))
@@ -74,7 +74,7 @@ struct SoundView: View {
                 }
             }
 
-            Card("Своя мелодия", symbol: "pianokeys") {
+            Card(L("Своя мелодия"), symbol: "pianokeys") {
                 TextField("Ноты", text: $notes, axis: .vertical).textFieldStyle(.roundedBorder).font(.body.monospaced()).lineLimit(1...4)
                 Text("Ноты через пробел: буква A–G, при необходимости # или b, октава 0–8, после двоеточия длительность в миллисекундах. «-» — пауза. Пример: C5:120 -:60 E5:240")
                     .font(.caption).foregroundStyle(.secondary)
@@ -90,8 +90,8 @@ struct SoundView: View {
                     Button { library.preview(BarSound(id: "_draft", name: "", kind: .melody, source: notes, wave: wave)) } label: { Label("Послушать", systemImage: "headphones") }
                     Button("Сохранить") {
                         let title = name.trimmingCharacters(in: .whitespaces)
-                        let saved = library.addMelody(name: title.isEmpty ? "Мелодия \(library.sounds.filter { !$0.builtin }.count + 1)" : title, notes: notes, wave: wave)
-                        note = "Мелодия «\(saved.name)» сохранена."
+                        let saved = library.addMelody(name: title.isEmpty ? String(localized: "Мелодия \(library.sounds.filter { !$0.builtin }.count + 1)") : title, notes: notes, wave: wave)
+                        note = String(localized: "Мелодия «\(saved.name)» сохранена.")
                         name = ""
                     }
                     .buttonStyle(.borderedProminent)
@@ -99,7 +99,7 @@ struct SoundView: View {
                 }
             }
 
-            Card("Звук из файла", symbol: "waveform.badge.plus") {
+            Card(L("Звук из файла"), symbol: "waveform.badge.plus") {
                 HStack {
                     Button { importing = true } label: { Label("Выбрать аудиофайл…", systemImage: "folder") }
                     Text("Любой формат, который читает macOS. Берутся первые 20 секунд, звук становится моно.").font(.caption).foregroundStyle(.secondary)
@@ -113,9 +113,9 @@ struct SoundView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let sound = try library.addFile(url)
-                note = "Звук «\(sound.name)» добавлен. При первом проигрывании он загрузится на бар."
+                note = String(localized: "Звук «\(sound.name)» добавлен. При первом проигрывании он загрузится на бар.")
             } catch {
-                note = "Не получилось прочитать файл: \(error.localizedDescription)"
+                note = String(localized: "Не получилось прочитать файл: \(error.localizedDescription)")
             }
         }
     }

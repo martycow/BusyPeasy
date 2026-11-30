@@ -7,29 +7,29 @@ import Foundation
 /// When it stops answering, the widget keeps its last values. Quotes may be delayed by 15 minutes or more.
 final class StockSource: DataSource {
     let prefix = "stock"
-    let title = "Акции"
+    let title = L("Акции")
     let interval: TimeInterval = 300
     let paramKeys = ["symbol"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("stock.symbol", "Тикер", "AAPL"),
-        TokenInfo("stock.name", "Название компании", "Apple Inc."),
-        TokenInfo("stock.price", "Цена", "358.54"),
-        TokenInfo("stock.short", "Цена коротко, до 5 знаков", "358.5"),
-        TokenInfo("stock.change", "Изменение за день, %", "0.8"),
-        TokenInfo("stock.changeText", "Изменение со знаком и %", "+0.8%"),
-        TokenInfo("stock.changeAbs", "Изменение за день в валюте", "+2.96"),
-        TokenInfo("stock.color", "Зелёный при росте, красный при падении", Tint.up),
-        TokenInfo("stock.arrow", "Стрелка вверх или вниз", "↑"),
-        TokenInfo("stock.icon", "Значок тренда", "trend-up"),
-        TokenInfo("stock.high", "Максимум дня", "359.50"),
-        TokenInfo("stock.low", "Минимум дня", "355.64"),
-        TokenInfo("stock.prev", "Цена закрытия вчера", "355.58"),
-        TokenInfo("stock.range", "Где цена между минимумом и максимумом дня, %", "75"),
-        TokenInfo("stock.currency", "Валюта", "USD"),
-        TokenInfo("stock.sign", "Знак валюты", "$"),
-        TokenInfo("stock.open", "1, пока биржа открыта", "1"),
-        TokenInfo("stock.price.history", "Цена за торговый день (для графика)", ""),
+        TokenInfo("stock.symbol", L("Тикер"), "AAPL"),
+        TokenInfo("stock.name", L("Название компании"), "Apple Inc."),
+        TokenInfo("stock.price", L("Цена"), "358.54"),
+        TokenInfo("stock.short", L("Цена коротко, до 5 знаков"), "358.5"),
+        TokenInfo("stock.change", L("Изменение за день, %"), "0.8"),
+        TokenInfo("stock.changeText", L("Изменение со знаком и %"), "+0.8%"),
+        TokenInfo("stock.changeAbs", L("Изменение за день в валюте"), "+2.96"),
+        TokenInfo("stock.color", L("Зелёный при росте, красный при падении"), Tint.up),
+        TokenInfo("stock.arrow", L("Стрелка вверх или вниз"), "↑"),
+        TokenInfo("stock.icon", L("Значок тренда"), "trend-up"),
+        TokenInfo("stock.high", L("Максимум дня"), "359.50"),
+        TokenInfo("stock.low", L("Минимум дня"), "355.64"),
+        TokenInfo("stock.prev", L("Цена закрытия вчера"), "355.58"),
+        TokenInfo("stock.range", L("Где цена между минимумом и максимумом дня, %"), "75"),
+        TokenInfo("stock.currency", L("Валюта"), "USD"),
+        TokenInfo("stock.sign", L("Знак валюты"), "$"),
+        TokenInfo("stock.open", L("1, пока биржа открыта"), "1"),
+        TokenInfo("stock.price.history", L("Цена за торговый день (для графика)"), ""),
     ]
 
     var sample: DataContext {

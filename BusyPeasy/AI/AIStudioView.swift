@@ -7,7 +7,7 @@ struct AIStudioView: View {
     @State private var dropTargeted = false
 
     var body: some View {
-        Screen("ИИ-студия", subtitle: "Картинки и виджеты для бара: по описанию или из файла") {
+        Screen(L("ИИ-студия"), subtitle: L("Картинки и виджеты для бара: по описанию или из файла")) {
             Picker("Раздел", selection: $model.tab) {
                 ForEach(AIStudioModel.Tab.allCases) { Text($0.title).tag($0) }
             }
@@ -72,7 +72,7 @@ private struct AIErrorBox: View {
                 .foregroundStyle(.orange)
             if !error.hint.isEmpty { Text(error.hint) }
             if !error.detail.isEmpty {
-                Text("Ответ сервера: " + error.detail)
+                Text(L("Ответ сервера: ") + error.detail)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
@@ -127,7 +127,7 @@ private struct AIProviderRow: View {
     /// The text model's name for the user; LM Studio without a pick takes the first suitable one.
     static func textModelName(_ id: AIProviderID) -> String {
         let name = AISettings.shared.textModel(id)
-        return name.isEmpty ? "первая подходящая из загруженных в LM Studio" : name
+        return name.isEmpty ? L("первая подходящая из загруженных в LM Studio") : name
     }
 }
 
@@ -141,13 +141,13 @@ private struct AIPictureTab: View {
         let provider = settings.pictureProvider
         let method = model.method(for: provider)
 
-        Card("Что нарисовать", symbol: "paintbrush.pointed") {
-            TextField("Описание", text: $model.picturePrompt, prompt: Text("Например: рыжий кот спит, пиксель-арт"), axis: .vertical)
+        Card(L("Что нарисовать"), symbol: "paintbrush.pointed") {
+            TextField("Описание", text: $model.picturePrompt, prompt: Text(L("Например: рыжий кот спит, пиксель-арт")), axis: .vertical)
                 .lineLimit(2...5)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { model.generatePicture() }
 
-            AIProviderRow(title: "Кто рисует", provider: $settings.pictureProvider,
+            AIProviderRow(title: L("Кто рисует"), provider: $settings.pictureProvider,
                           modelName: method == .imageModel ? settings.resolvedImageModel : AIProviderRow.textModelName(provider))
 
             if provider.makesImages {
@@ -205,7 +205,7 @@ private struct AIPictureTab: View {
                 AIBusyRow(status: status, started: model.pictureStarted) { model.cancelPicture() }
             } else {
                 HStack(spacing: 12) {
-                    Button(model.picture.buffer == nil ? "Нарисовать" : "Нарисовать ещё раз") { model.generatePicture() }
+                    Button(model.picture.buffer == nil ? "Нарисовать" : L("Нарисовать ещё раз")) { model.generatePicture() }
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.return, modifiers: .command)
                         .disabled(model.picturePrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -231,7 +231,7 @@ private struct PictureResultView: View {
 
     var body: some View {
         if let buffer = draft.buffer {
-            Card(draft.isAnimated ? "Результат: анимация" : "Результат", symbol: draft.isAnimated ? "film" : "square.grid.3x3.fill") {
+            Card(draft.isAnimated ? L("Результат: анимация") : L("Результат"), symbol: draft.isAnimated ? "film" : "square.grid.3x3.fill") {
                 if let animation = draft.animation, playing {
                     TimelineView(.periodic(from: .now, by: max(0.03, draft.frameSeconds / 2))) { timeline in
                         preview(animation.frame(at: timeline.date.timeIntervalSinceReferenceDate))
@@ -279,7 +279,7 @@ private struct PictureResultView: View {
                 .padding(.bottom, 4)
             }
             HStack(spacing: 10) {
-                Button(playing ? "Пауза" : "Играть", systemImage: playing ? "pause.fill" : "play.fill") { playing.toggle() }
+                Button(playing ? "Пауза" : L("Играть"), systemImage: playing ? "pause.fill" : "play.fill") { playing.toggle() }
                 Divider().frame(height: 18)
                 Button("Дублировать кадр", systemImage: "plus.square.on.square") { playing = false; draft.duplicateFrame() }
                     .labelStyle(.iconOnly).help("Вставить копию выбранного кадра после него")
@@ -295,7 +295,7 @@ private struct PictureResultView: View {
                     .frame(width: 140)
                 Text("\(Int((1 / max(0.03, draft.frameSeconds)).rounded())) кадр/с").monospacedDigit().foregroundStyle(.secondary)
             }
-            Text(playing ? "Щёлкните по кадру, чтобы остановить и править его по точкам ниже." : "Правки ниже относятся к кадру \(draft.frameIndex + 1).")
+            Text(playing ? "Щёлкните по кадру, чтобы остановить и править его по точкам ниже." : String(localized: "Правки ниже относятся к кадру \(draft.frameIndex + 1)."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -315,7 +315,7 @@ private struct PictureResultView: View {
     }
 
     private func actions(_ buffer: PixelBuffer) -> some View {
-        Card("Что сделать с картинкой", symbol: "square.and.arrow.down") {
+        Card(L("Что сделать с картинкой"), symbol: "square.and.arrow.down") {
             HStack {
                 Text("Название")
                 TextField("Название", text: $draft.name)
@@ -374,7 +374,7 @@ private struct ConversionCard: View {
     @Bindable var draft: PictureDraft
 
     var body: some View {
-        Card("Как превратить в точки", symbol: "slider.horizontal.3") {
+        Card(L("Как превратить в точки"), symbol: "slider.horizontal.3") {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
                 GridRow {
                     Text("Размер")
@@ -404,17 +404,17 @@ private struct ConversionCard: View {
                     .frame(maxWidth: 320)
                     .help("В чёрный — точки фона не горят. Прозрачный — под картинкой видны другие слои виджета.")
                 }
-                slider("Порог фона", $draft.options.threshold, 0...1)
+                slider(L("Порог фона"), $draft.options.threshold, 0...1)
                     .help("Насколько точка должна отличаться от фона, чтобы остаться в картинке.")
-                slider("Приближение", $draft.options.zoom, 0.5...4)
-                slider("Сдвиг вбок", $draft.options.offsetX, -1...1)
-                slider("Сдвиг вверх-вниз", $draft.options.offsetY, -1...1)
-                slider("Резкость", $draft.options.sharpen, 0...1)
-                slider("Контраст", $draft.options.contrast, 0...1)
-                slider("Насыщенность", $draft.options.saturation, 0...1)
+                slider(L("Приближение"), $draft.options.zoom, 0.5...4)
+                slider(L("Сдвиг вбок"), $draft.options.offsetX, -1...1)
+                slider(L("Сдвиг вверх-вниз"), $draft.options.offsetY, -1...1)
+                slider(L("Резкость"), $draft.options.sharpen, 0...1)
+                slider(L("Контраст"), $draft.options.contrast, 0...1)
+                slider(L("Насыщенность"), $draft.options.saturation, 0...1)
                 GridRow {
                     Text("Цвета")
-                    Stepper(draft.options.colors == 0 ? "Без ограничения" : "Не больше \(draft.options.colors)", value: colors, in: 0...32)
+                    Stepper(draft.options.colors == 0 ? "Без ограничения" : String(localized: "Не больше \(draft.options.colors)"), value: colors, in: 0...32)
                         .fixedSize()
                 }
             }
@@ -459,9 +459,9 @@ private struct PixelEditorCard: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .brush: "Кисть"
-            case .eraser: "Ластик"
-            case .pipette: "Пипетка"
+            case .brush: L("Кисть")
+            case .eraser: L("Ластик")
+            case .pipette: L("Пипетка")
             }
         }
     }
@@ -469,7 +469,7 @@ private struct PixelEditorCard: View {
     var body: some View {
         if let buffer = draft.buffer {
             let scale = Self.scale(for: buffer)
-            Card("Правка по точкам", symbol: "pencil.tip") {
+            Card(L("Правка по точкам"), symbol: "pencil.tip") {
                 PixelPreview(buffer: buffer, scale: scale, dots: false, showGrid: true)
                     .contentShape(Rectangle())
                     .gesture(
@@ -549,15 +549,15 @@ private struct AIWidgetTab: View {
     @Bindable var model: AIStudioModel
 
     private static let examples = [
-        "Время до пятницы и процент рабочей недели",
-        "Крупные часы с секундами и дата под ними",
-        "Загрузка процессора числом и графиком",
+        L("Время до пятницы и процент рабочей недели"),
+        L("Крупные часы с секундами и дата под ними"),
+        L("Загрузка процессора числом и графиком"),
     ]
 
     var body: some View {
         @Bindable var settings = AISettings.shared
-        Card("Что должен показывать виджет", symbol: "wand.and.stars") {
-            TextField("Описание", text: $model.widgetPrompt, prompt: Text("Например: время до пятницы и процент рабочей недели"), axis: .vertical)
+        Card(L("Что должен показывать виджет"), symbol: "wand.and.stars") {
+            TextField("Описание", text: $model.widgetPrompt, prompt: Text(L("Например: время до пятницы и процент рабочей недели")), axis: .vertical)
                 .lineLimit(2...6)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { model.generateWidget() }
@@ -569,7 +569,7 @@ private struct AIWidgetTab: View {
                         .font(.callout)
                 }
             }
-            AIProviderRow(title: "Кто придумывает", provider: $settings.widgetProvider,
+            AIProviderRow(title: L("Кто придумывает"), provider: $settings.widgetProvider,
                           modelName: AIProviderRow.textModelName(settings.widgetProvider))
             Text("Модель получает список данных, которые приложение умеет показывать, и собирает из них виджет для трёх размеров. Данных, которых в приложении нет, она добавить не может.")
                 .font(.callout)
@@ -579,7 +579,7 @@ private struct AIWidgetTab: View {
             if let status = model.widgetStatus {
                 AIBusyRow(status: status, started: model.widgetStarted) { model.cancelWidget() }
             } else {
-                Button(model.widgetResult == nil ? "Придумать виджет" : "Придумать заново") { model.generateWidget() }
+                Button(model.widgetResult == nil ? "Придумать виджет" : L("Придумать заново")) { model.generateWidget() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(model.widgetPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -600,7 +600,7 @@ private struct WidgetResultCard: View {
     @State private var showAnswer = false
 
     var body: some View {
-        Card("Результат", symbol: "rectangle.3.group") {
+        Card(L("Результат"), symbol: "rectangle.3.group") {
             VStack(alignment: .leading, spacing: 2) {
                 Text(result.widget.name).font(.title3.bold())
                 if !result.widget.summary.isEmpty { Text(result.widget.summary).foregroundStyle(.secondary) }
@@ -622,7 +622,7 @@ private struct WidgetResultCard: View {
             }
 
             if result.problems.isEmpty {
-                Label(result.attempts > 1 ? "Проверка пройдена со второй попытки: модель исправила свои ошибки." : "Проверка пройдена: все три размера рисуются, данные и значки существуют.",
+                Label(result.attempts > 1 ? "Проверка пройдена со второй попытки: модель исправила свои ошибки." : L("Проверка пройдена: все три размера рисуются, данные и значки существуют."),
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
@@ -667,7 +667,7 @@ private struct AIImportTab: View {
 
     var body: some View {
         @Bindable var draft = model.imported
-        Card("Картинка из файла", symbol: "square.and.arrow.down.on.square") {
+        Card(L("Картинка из файла"), symbol: "square.and.arrow.down.on.square") {
             Text("Перетащите файл с картинкой в это окно, выберите файл или вставьте картинку из буфера обмена. Приложение превратит её в точки бара; ИИ и ключи для этого не нужны. Анимированный GIF станет анимацией.")
                 .fixedSize(horizontal: false, vertical: true)
             Stepper("Из длинного GIF брать не больше кадров: \(model.importMaxFrames)", value: Binding(get: { model.importMaxFrames }, set: { model.importMaxFrames = $0 }), in: 2...48)
@@ -713,7 +713,7 @@ private struct AIHistoryStrip: View {
     var body: some View {
         let items = model.history.items
         if !items.isEmpty {
-            Card("История", symbol: "clock.arrow.circlepath") {
+            Card(L("История"), symbol: "clock.arrow.circlepath") {
                 ScrollView(.horizontal) {
                     HStack(alignment: .bottom, spacing: 14) {
                         ForEach(items) { item in
@@ -764,11 +764,11 @@ private struct AIHistoryStrip: View {
         var lines = [item.prompt, item.target.title]
         if item.isAnimated { lines.append(String(localized: "Анимация, кадров: \(item.frameCount ?? 0)")) }
         if item.origin == "import" {
-            lines.append("Из файла")
+            lines.append(L("Из файла"))
         } else {
             let who = AIProviderID(rawValue: item.origin)?.shortTitle ?? item.origin
             lines.append(item.model.isEmpty ? who : "\(who), \(item.model)")
-            if let method = item.method { lines.append("Способ: \(method.title)") }
+            if let method = item.method { lines.append(String(localized: "Способ: \(method.title)")) }
         }
         lines.append(item.date.formatted(date: .abbreviated, time: .shortened))
         return lines.joined(separator: "\n")

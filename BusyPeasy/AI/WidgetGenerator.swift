@@ -94,7 +94,7 @@ nonisolated enum WidgetPrompt {
         let kinds = Layer.Kind.allCases.map(\.rawValue).joined(separator: ", ")
         let params = WidgetParam.Kind.allCases.map(\.rawValue).joined(separator: ", ")
         let colors = RGBA.named.keys.filter { $0 != "grey" && $0 != "clear" }.sorted().joined(separator: ", ")
-        return """
+        return String(localized: """
         ## Widget format
         {
           "id": "user.short-latin-name", "name": "Короткое имя", "category": "Раздел", "summary": "Одно предложение о том, что показывает виджет.",
@@ -122,7 +122,7 @@ nonisolated enum WidgetPrompt {
         - spectrum: bars of the sound spectrum. "series" (default "audio.bands"), "w", "h", "radius" = width of one bar, "color" to "color2" across the bars. It moves only while the user listens to sound in the Music section.
         - image: do not use it.
         "x", "y", "w", "h", "radius" are whole numbers. "text", "value", "color", "icon", "visibleIf" are strings.
-        """
+        """)
     }
 
     /// Font sizes measured from the fonts the app really draws with.
@@ -205,11 +205,11 @@ nonisolated enum WidgetAnswerParser {
             } catch let error as DecodingError {
                 lastError = describe(error)
             } catch {
-                lastError = WidgetProblem(text: "Ответ не читается как виджет.", english: "The JSON could not be read as a widget: \(error.localizedDescription)")
+                lastError = WidgetProblem(text: L("Ответ не читается как виджет."), english: "The JSON could not be read as a widget: \(error.localizedDescription)")
             }
         }
         throw WidgetParseError(problem: lastError ?? WidgetProblem(
-            text: "В ответе модели нет описания виджета.",
+            text: L("В ответе модели нет описания виджета."),
             english: "No widget found in the answer. Send one valid JSON object with \"name\" and \"layouts\" (third, half, full). No comments or trailing commas."))
     }
 
@@ -284,10 +284,10 @@ nonisolated enum WidgetAnswerParser {
         switch error {
         case .keyNotFound(let key, let context):
             let where_ = path(context.codingPath + [key])
-            return WidgetProblem(text: "В ответе нет обязательного поля \(where_).", english: "Required field \"\(where_)\" is missing.")
+            return WidgetProblem(text: String(localized: "В ответе нет обязательного поля \(where_)."), english: "Required field \"\(where_)\" is missing.")
         case .typeMismatch(_, let context), .valueNotFound(_, let context):
             let where_ = path(context.codingPath)
-            return WidgetProblem(text: "Поле \(where_) записано не так, как нужно.", english: "Field \"\(where_)\" has the wrong type: \(context.debugDescription)")
+            return WidgetProblem(text: String(localized: "Поле \(where_) записано не так, как нужно."), english: "Field \"\(where_)\" has the wrong type: \(context.debugDescription)")
         case .dataCorrupted(let context):
             let where_ = path(context.codingPath)
             let last = context.codingPath.last?.stringValue ?? ""
@@ -301,9 +301,9 @@ nonisolated enum WidgetAnswerParser {
             } else if last == "align" {
                 allowed = " Allowed: left, center, right."
             }
-            return WidgetProblem(text: "В поле \(where_) значение, которого приложение не знает.", english: "Field \"\(where_)\" has a value the app does not know.\(allowed)")
+            return WidgetProblem(text: String(localized: "В поле \(where_) значение, которого приложение не знает."), english: "Field \"\(where_)\" has a value the app does not know.\(allowed)")
         @unknown default:
-            return WidgetProblem(text: "Ответ не читается как виджет.", english: "The JSON could not be read as a widget.")
+            return WidgetProblem(text: L("Ответ не читается как виджет."), english: "The JSON could not be read as a widget.")
         }
     }
 }
@@ -319,11 +319,11 @@ enum WidgetValidator {
 
         // All three sizes.
         for size in WidgetSize.allCases where (widget.layouts[size.rawValue] ?? []).isEmpty {
-            add("Нет раскладки для размера \(size.title) (\(size.width)×\(WidgetSize.height)).",
+            add(String(localized: "Нет раскладки для размера \(size.title) (\(size.width)×\(WidgetSize.height))."),
                 "The layout \"\(size.rawValue)\" (\(size.width)×\(WidgetSize.height)) is missing or empty. All three layouts are required.")
         }
         for key in widget.layouts.keys.sorted() where WidgetSize(rawValue: key) == nil {
-            add("Лишняя раскладка «\(key)»: таких размеров нет.", "Unknown layout name \"\(key)\". Only \"third\", \"half\" and \"full\" exist.")
+            add(String(localized: "Лишняя раскладка «\(key)»: таких размеров нет."), "Unknown layout name \"\(key)\". Only \"third\", \"half\" and \"full\" exist.")
         }
 
         // Only keys that exist.
@@ -333,7 +333,7 @@ enum WidgetValidator {
             let source = catalog.sources.first { $0.prefix == prefix }
             let hint = source.map { "Keys of \"\(prefix)\": " + $0.tokens.map(\.key).prefix(40).joined(separator: ", ") + "." }
                 ?? "Sources that exist: " + catalog.sources.map(\.prefix).joined(separator: ", ") + "."
-            add("Значения «\(key)» не существует.", "The data key \"\(key)\" does not exist. \(hint)")
+            add(String(localized: "Значения «\(key)» не существует."), "The data key \"\(key)\" does not exist. \(hint)")
         }
         let declared = Set(widget.params.map(\.key))
         let sourceParams = Set(catalog.sources.flatMap(\.params))
@@ -347,7 +347,7 @@ enum WidgetValidator {
                 // settings used but not declared
                 for template in layer.templates {
                     for param in paramKeys(in: template) where !declared.contains(param) {
-                        add("Настройка «\(param)» используется, но не объявлена.",
+                        add(String(localized: "Настройка «\(param)» используется, но не объявлена."),
                             "{{param.\(param)}} is used in \(name) but \"params\" has no entry with \"key\": \"\(param)\".")
                     }
                 }
@@ -355,52 +355,52 @@ enum WidgetValidator {
                 case .spark:
                     let series = layer.series ?? ""
                     if !catalog.seriesKeys.contains(series) {
-                        add("Графику нужна история, а «\(series)» ею не является.",
+                        add(String(localized: "Графику нужна история, а «\(series)» ею не является."),
                             "\(name): \"series\" must be a history key. Histories that exist: \(catalog.seriesKeys.sorted().joined(separator: ", ")).")
                     }
                 case .spectrum:
                     let series = layer.series ?? "audio.bands"
                     if !catalog.seriesKeys.contains(series) {
-                        add("Спектру нужна история, а «\(series)» ею не является.",
+                        add(String(localized: "Спектру нужна история, а «\(series)» ею не является."),
                             "\(name): \"series\" must be a history key, normally \"audio.bands\".")
                     }
                 case .image:
-                    add("Слой «\(layer.kind.title)» в виджете от ИИ не поддерживается.", "\(name): do not use \"\(layer.kind.rawValue)\" layers.")
+                    add(String(localized: "Слой «\(layer.kind.title)» в виджете от ИИ не поддерживается."), "\(name): do not use \"\(layer.kind.rawValue)\" layers.")
                 case .icon:
                     let icon = (layer.icon ?? "").trimmingCharacters(in: .whitespaces)
                     if icon.isEmpty {
-                        add("У значка не указано имя.", "\(name): \"icon\" is empty.")
+                        add(L("У значка не указано имя."), "\(name): \"icon\" is empty.")
                     } else if !icon.contains("{{") {
                         if icon.hasPrefix("sf:") {
                             if NSImage(systemSymbolName: String(icon.dropFirst(3)), accessibilityDescription: nil) == nil {
-                                add("Значка «\(icon)» нет в системе.", "\(name): the SF Symbol \"\(icon.dropFirst(3))\" does not exist. Use a pixel icon from the list instead.")
+                                add(String(localized: "Значка «\(icon)» нет в системе."), "\(name): the SF Symbol \"\(icon.dropFirst(3))\" does not exist. Use a pixel icon from the list instead.")
                             }
                         } else if !icon.hasPrefix("asset:"), !catalog.icons.contains(icon) {
-                            add("Значка «\(icon)» нет.", "\(name): the icon \"\(icon)\" does not exist. Icons that exist: \(catalog.icons.joined(separator: ", ")).")
+                            add(String(localized: "Значка «\(icon)» нет."), "\(name): the icon \"\(icon)\" does not exist. Icons that exist: \(catalog.icons.joined(separator: ", ")).")
                         }
                     }
                 case .text:
-                    if (layer.text ?? "").isEmpty { add("У текстового слоя нет текста.", "\(name): \"text\" is empty.") }
+                    if (layer.text ?? "").isEmpty { add(L("У текстового слоя нет текста."), "\(name): \"text\" is empty.") }
                 case .bar:
-                    if (layer.value ?? "").isEmpty { add("У шкалы не указано значение.", "\(name): \"value\" is empty; give a template that produces a number.") }
+                    if (layer.value ?? "").isEmpty { add(L("У шкалы не указано значение."), "\(name): \"value\" is empty; give a template that produces a number.") }
                 case .rect: break
                 }
                 if let overflow = overflow(layer, size: size, context: context, params: params) {
-                    add("Размер \(size.title): \(overflow.text)", "\(name): \(overflow.english)")
+                    add(String(localized: "Размер \(size.title): \(overflow.text)"), "\(name): \(overflow.english)")
                 }
             }
             // Something must be drawn.
             if !layers.isEmpty {
                 let drawn = WidgetRenderer.render(widget, size: size, ctx: context, time: 0.2)
                 if drawn.isBlank {
-                    add("В размере \(size.title) ничего не рисуется.",
+                    add(String(localized: "В размере \(size.title) ничего не рисуется."),
                         "The layout \"\(size.rawValue)\" draws nothing with the example values: check keys, colors, coordinates and \"visibleIf\".")
                 }
             }
         }
         for template in alertTemplates {
             for param in paramKeys(in: template) where !declared.contains(param) && !sourceParams.contains(param) {
-                add("Настройка «\(param)» используется, но не объявлена.", "{{param.\(param)}} is used in an alert but is not declared in \"params\".")
+                add(String(localized: "Настройка «\(param)» используется, но не объявлена."), "{{param.\(param)}} is used in an alert but is not declared in \"params\".")
             }
         }
         return out
@@ -428,17 +428,17 @@ enum WidgetValidator {
             let font = Fonts.font(layer.font ?? .small)
             let fontName = (layer.font ?? .small).rawValue
             if layer.y < -1 || layer.y + font.capHeight > height {
-                return ("текст «\(text)» не помещается по высоте.",
+                return (String(localized: "текст «\(text)» не помещается по высоте."),
                         "the text at y=\(layer.y) with font \(fontName) (\(font.capHeight) px high) goes outside rows 0…15.")
             }
             if let w = layer.w, w > 0 {
                 // One pixel over is allowed: the last column of a fixed-width letter is empty, so a box of five 5-pixel letters is 25 wide.
                 if layer.x < 0 || layer.x + w > width + 1 {
-                    return ("поле текста выходит за край.", "the text box x=\(layer.x), w=\(w) goes outside the \(width)-pixel canvas.")
+                    return (L("поле текста выходит за край."), "the text box x=\(layer.x), w=\(w) goes outside the \(width)-pixel canvas.")
                 }
                 let tw = font.width(of: text)
                 if tw > w, layer.scroll != true {
-                    return ("текст «\(text)» шире своего поля и обрежется.",
+                    return (String(localized: "текст «\(text)» шире своего поля и обрежется."),
                             "the text \"\(text)\" is \(tw) px wide with font \(fontName) but its box is \(w) px: use a smaller font, a shorter text, or \"scroll\": true.")
                 }
                 return nil
@@ -452,18 +452,18 @@ enum WidgetValidator {
             case .right: left -= tw
             }
             if left < 0 || left + tw > width {
-                return ("текст «\(text)» не помещается по ширине.",
+                return (String(localized: "текст «\(text)» не помещается по ширине."),
                         "the text \"\(text)\" is \(tw) px wide with font \(fontName) and spans x=\(left)…\(left + tw - 1), outside the \(width)-pixel canvas: use a smaller font, a shorter text, or a box with \"w\" and \"scroll\": true.")
             }
         case .rect, .bar, .spark:
             let w = layer.w ?? width, h = layer.h ?? (layer.kind == .bar ? 2 : (layer.kind == .spark ? 8 : height))
             if layer.x < 0 || layer.y < 0 || layer.x + w > width || layer.y + h > height {
-                return ("слой «\(layer.kind.title)» выходит за край.",
+                return (String(localized: "слой «\(layer.kind.title)» выходит за край."),
                         "x=\(layer.x), y=\(layer.y), w=\(w), h=\(h) goes outside the \(width)×\(height) canvas.")
             }
         case .icon:
             if layer.x < -1 || layer.y < -1 || layer.x >= width || layer.y >= height {
-                return ("значок стоит за краем.", "the icon at x=\(layer.x), y=\(layer.y) is outside the \(width)×\(height) canvas.")
+                return (L("значок стоит за краем."), "the icon at x=\(layer.x), y=\(layer.y) is outside the \(width)×\(height) canvas.")
             }
         case .image, .spectrum: break
         }
@@ -487,12 +487,12 @@ enum WidgetGenerator {
                          progress: (String) -> Void = { _ in }) async throws -> WidgetGeneration {
         let prompt = WidgetPrompt.build(description: description, catalog: catalog)
         var messages = [AIMessage.user(prompt)]
-        progress("Модель придумывает виджет…")
+        progress(L("Модель придумывает виджет…"))
         var answer = try await provider.text(AITextRequest(model: model, system: WidgetPrompt.system, messages: messages))
         var (widget, problems) = check(answer, catalog: catalog, context: context)
         var attempts = 1
         if !problems.isEmpty {
-            progress("Есть замечания (\(problems.count)) — модель исправляет…")
+            progress(String(localized: "Есть замечания (\(problems.count)) — модель исправляет…"))
             messages += [.assistant(answer), .user(WidgetPrompt.retry(problems: problems))]
             let second = try await provider.text(AITextRequest(model: model, system: WidgetPrompt.system, messages: messages))
             let (widget2, problems2) = check(second, catalog: catalog, context: context)
@@ -503,12 +503,12 @@ enum WidgetGenerator {
             }
         }
         guard var result = widget else {
-            throw AIError(kind: .badAnswer, message: "Модель не смогла описать виджет в нужном виде.",
-                          hint: "Попробуйте ещё раз, опишите проще или выберите модель сильнее.",
+            throw AIError(kind: .badAnswer, message: L("Модель не смогла описать виджет в нужном виде."),
+                          hint: L("Попробуйте ещё раз, опишите проще или выберите модель сильнее."),
                           detail: problems.map(\.text).joined(separator: " "))
         }
         if result.name.isEmpty || result.name == result.id { result.name = String(description.prefix(24)) }
-        if result.category.isEmpty || result.category == "Разное" { result.category = "ИИ" }
+        if result.category.isEmpty || result.category == L("Разное") { result.category = L("ИИ") }
         return WidgetGeneration(widget: result, problems: problems, attempts: attempts, answer: answer)
     }
 
@@ -519,7 +519,7 @@ enum WidgetGenerator {
         } catch let error as WidgetParseError {
             return (nil, [error.problem])
         } catch {
-            return (nil, [WidgetProblem(text: "Ответ не читается.", english: "The answer could not be read.")])
+            return (nil, [WidgetProblem(text: L("Ответ не читается."), english: "The answer could not be read.")])
         }
     }
 }
@@ -530,21 +530,21 @@ enum PictureGenerator {
     static func pixels(prompt: String, target: PixelTarget, colors: Int, allowText: Bool, provider: any AIProvider, model: String,
                        progress: (String) -> Void = { _ in }) async throws -> PixelAnswer {
         var messages = [AIMessage.user(PixelPrompt.pixels(prompt, target: target, colors: colors, allowText: allowText))]
-        progress("Модель рисует по точкам…")
+        progress(L("Модель рисует по точкам…"))
         let first = try await provider.text(AITextRequest(model: model, system: PixelPrompt.system, messages: messages))
         do {
             return try PixelAnswerParser.parse(first, target: target)
         } catch let error as PixelParseError {
-            progress("Рисунок не получился — модель пробует ещё раз…")
+            progress(L("Рисунок не получился — модель пробует ещё раз…"))
             messages += [.assistant(String(first.prefix(6000))), .user(PixelPrompt.retry(problems: error.problems, target: target))]
             let second = try await provider.text(AITextRequest(model: model, system: PixelPrompt.system, messages: messages))
             do {
                 var answer = try PixelAnswerParser.parse(second, target: target)
-                answer.notes.insert("Получилось со второй попытки.", at: 0)
+                answer.notes.insert(L("Получилось со второй попытки."), at: 0)
                 return answer
             } catch is PixelParseError {
-                throw AIError(kind: .badAnswer, message: "Модель дважды прислала рисунок, который не удалось разобрать.",
-                              hint: "Попробуйте ещё раз, возьмите размер поменьше или модель сильнее. Широкие картинки 72×16 по точкам удаются не всем моделям.")
+                throw AIError(kind: .badAnswer, message: L("Модель дважды прислала рисунок, который не удалось разобрать."),
+                              hint: L("Попробуйте ещё раз, возьмите размер поменьше или модель сильнее. Широкие картинки 72×16 по точкам удаются не всем моделям."))
             }
         }
     }
@@ -554,7 +554,7 @@ enum PictureGenerator {
     static func image(prompt: String, target: PixelTarget, colors: Int, allowText: Bool, provider: any AIProvider, model: String, quality: String = "low",
                       progress: (String) -> Void = { _ in }) async throws -> Data {
         let plan = ImagePlan.plan(for: target, model: model)
-        progress("Модель рисует картинку…")
+        progress(L("Модель рисует картинку…"))
         func ask(_ plan: ImagePlan) async throws -> Data {
             let text = PixelPrompt.image(prompt, target: target, plan: plan, colors: colors, allowText: allowText)
             return try await provider.image(AIImageRequest(model: model, prompt: text, size: plan.size, quality: quality))
@@ -562,7 +562,7 @@ enum PictureGenerator {
         do {
             return try await ask(plan)
         } catch let error as AIError where error.kind == .badRequest && plan.size != plan.fallback && Self.isAboutSize(error.detail) {
-            progress("Этот размер модель не умеет — пробуем обычный…")
+            progress(L("Этот размер модель не умеет — пробуем обычный…"))
             return try await ask(plan.usingFallback(for: target))
         }
     }

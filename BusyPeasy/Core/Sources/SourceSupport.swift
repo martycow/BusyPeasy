@@ -163,9 +163,9 @@ nonisolated enum Fmt {
     /// Minutes as "45м", "2ч 05м", "3д 4ч".
     static func duration(minutes: Int) -> String {
         let m = max(0, minutes)
-        if m < 60 { return "\(m)м" }
-        if m < 1440 { return "\(m / 60)ч \(String(format: "%02d", m % 60))м" }
-        return "\(m / 1440)д \(m % 1440 / 60)ч"
+        if m < 60 { return String(localized: "\(m)м") }
+        if m < 1440 { return String(localized: "\(m / 60)ч \(String(format: "%02d", m % 60))м") }
+        return String(localized: "\(m / 1440)д \(m % 1440 / 60)ч")
     }
 
     /// Russian plural: `plural(3, "день", "дня", "дней")` → "дня".

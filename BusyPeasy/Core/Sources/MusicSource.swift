@@ -8,23 +8,23 @@ import Foundation
 /// The first question makes macOS ask "BusyPeasy wants to control Music" (the text is in Info.plist).
 final class MusicSource: DataSource {
     let prefix = "music"
-    let title = "Сейчас играет"
+    let title = L("Сейчас играет")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("music.title", "Название трека", "Группа крови"),
-        TokenInfo("music.artist", "Исполнитель", "Кино"),
-        TokenInfo("music.album", "Альбом", "Группа крови"),
-        TokenInfo("music.line", "Исполнитель — название", "Кино — Группа крови"),
-        TokenInfo("music.playing", "1, пока музыка играет", "1"),
-        TokenInfo("music.active", "1, если есть трек (играет или на паузе)", "1"),
-        TokenInfo("music.state", "играет, пауза или тишина", "играет"),
-        TokenInfo("music.icon", "Значок: play или pause", "play"),
-        TokenInfo("music.percent", "Сколько процентов трека прошло", "42"),
-        TokenInfo("music.position", "Прошло, м:сс", "1:59"),
-        TokenInfo("music.duration", "Длина трека, м:сс", "4:45"),
-        TokenInfo("music.left", "Осталось, м:сс", "2:46"),
-        TokenInfo("music.app", "Плеер: Музыка или Spotify", "Музыка"),
-        TokenInfo("music.status", "«ок» или почему нет данных (нет доступа)", "ок"),
+        TokenInfo("music.title", L("Название трека"), L("Группа крови")),
+        TokenInfo("music.artist", L("Исполнитель"), L("Кино")),
+        TokenInfo("music.album", L("Альбом"), L("Группа крови")),
+        TokenInfo("music.line", L("Исполнитель — название"), L("Кино — Группа крови")),
+        TokenInfo("music.playing", L("1, пока музыка играет"), "1"),
+        TokenInfo("music.active", L("1, если есть трек (играет или на паузе)"), "1"),
+        TokenInfo("music.state", L("играет, пауза или тишина"), L("играет")),
+        TokenInfo("music.icon", L("Значок: play или pause"), "play"),
+        TokenInfo("music.percent", L("Сколько процентов трека прошло"), "42"),
+        TokenInfo("music.position", L("Прошло, м:сс"), "1:59"),
+        TokenInfo("music.duration", L("Длина трека, м:сс"), "4:45"),
+        TokenInfo("music.left", L("Осталось, м:сс"), "2:46"),
+        TokenInfo("music.app", L("Плеер: Музыка или Spotify"), L("Музыка")),
+        TokenInfo("music.status", L("«ок» или почему нет данных (нет доступа)"), L("ок")),
     ]
 
     var sample: DataContext {
@@ -44,13 +44,13 @@ final class MusicSource: DataSource {
     }
 
     private var track = Track()
-    private var status = "ок"
+    private var status = L("ок")
     private var answered = Date.distantPast
     private var asked = Date.distantPast
     private var asking = false
 
     private static let players: [(bundle: String, app: String, title: String)] = [
-        ("com.apple.Music", "Music", "Музыка"),
+        ("com.apple.Music", "Music", L("Музыка")),
         ("com.spotify.client", "Spotify", "Spotify"),
     ]
 
@@ -67,7 +67,7 @@ final class MusicSource: DataSource {
         let open = Self.players.filter { running.contains($0.bundle) }
         guard !open.isEmpty else {
             track = Track()
-            status = "ок"
+            status = L("ок")
             answered = Date()
             return
         }
@@ -86,7 +86,7 @@ final class MusicSource: DataSource {
             }
             guard let self else { return }
             self.track = best ?? Track()
-            self.status = best == nil && !problem.isEmpty ? problem : "ок"
+            self.status = best == nil && !problem.isEmpty ? problem : L("ок")
             self.answered = Date()
             self.asking = false
         }
@@ -126,7 +126,7 @@ final class MusicSource: DataSource {
             killer.cancel()
             if process.terminationStatus != 0 {
                 // -1743: the user said no to "BusyPeasy wants to control …"
-                return (nil, errors.contains("-1743") ? "нет доступа" : "")
+                return (nil, errors.contains("-1743") ? L("нет доступа") : "")
             }
             return (parse(String(decoding: data, as: UTF8.self), app: title), "")
         }.value
@@ -158,7 +158,7 @@ final class MusicSource: DataSource {
         ctx.set("music.line", [track.artist, track.title].filter { !$0.isEmpty }.joined(separator: " — "))
         ctx.set("music.playing", track.playing ? "1" : "0")
         ctx.set("music.active", active ? "1" : "0")
-        ctx.set("music.state", !active ? "тишина" : (track.playing ? "играет" : "пауза"))
+        ctx.set("music.state", !active ? L("тишина") : (track.playing ? L("играет") : L("пауза")))
         ctx.set("music.icon", track.playing ? "play" : "pause")
         let position = track.duration > 0 ? min(track.duration, track.position + max(0, elapsed)) : track.position
         ctx.set("music.percent", track.duration > 0 ? position / track.duration * 100 : 0)

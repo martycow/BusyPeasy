@@ -39,7 +39,7 @@ final class ScreenEngine {
 
     /// What is (or would be) on the screen now.
     private(set) var frame = PixelBuffer(width: PageRenderer.width, height: PageRenderer.height, fill: .black)
-    private(set) var status = "Экран не отправляется на бар."
+    private(set) var status = L("Экран не отправляется на бар.")
     private(set) var sending = false
     private(set) var overlay: Overlay?
 
@@ -63,7 +63,7 @@ final class ScreenEngine {
     /// The argument is seconds since start; nil means "nothing to show now".
     @ObservationIgnored var takeover: ((Double) -> PixelBuffer?)?
     var guestMode: GuestMode = .instead
-    var guestName = "Музыка"
+    var guestName = L("Музыка")
     /// Seconds the guest stays on screen as a page.
     var guestSeconds = 20.0
     /// True while the guest has something to show (music is playing and its picture is switched on).
@@ -274,10 +274,10 @@ final class ScreenEngine {
         }
         if timerOwns {
             if holdsScreen { release() }
-            status = "Идёт сессия BUSY — экран отдан таймеру бара."
+            status = L("Идёт сессия BUSY — экран отдан таймеру бара.")
             return
         }
-        guard !device.host.isEmpty else { status = "BUSY Bar не найден."; return }
+        guard !device.host.isEmpty else { status = L("BUSY Bar не найден."); return }
         guard !sending, now >= retryAfter, new != lastSent || pendingLED != nil else { return }
         send(new)
     }
@@ -294,7 +294,7 @@ final class ScreenEngine {
                 try await client.drawFrame(buffer, app: DeviceModel.appName, priority: priority, led: led)
                 self?.lastSent = buffer
                 self?.holdsScreen = true
-                self?.status = self?.owner == .guest ? "На экране бара — музыка." : "На экране бара."
+                self?.status = self?.owner == .guest ? L("На экране бара — музыка.") : L("На экране бара.")
             } catch {
                 self?.status = error.localizedDescription
                 self?.retryAfter = Date().addingTimeInterval(3)
@@ -309,7 +309,7 @@ final class ScreenEngine {
         lastSent = nil
         guard holdsScreen || !Self.isUnderTest else { return }
         holdsScreen = false
-        status = "Экран не отправляется на бар."
+        status = L("Экран не отправляется на бар.")
         let client = DeviceModel.shared.client
         Task { try? await client.clear(app: DeviceModel.appName) }
     }
@@ -384,11 +384,11 @@ final class ScreenEngine {
             WidgetLibrary.shared.widget(id) == nil ? nil : WidgetInstance(widgetID: id)
         }
         var pages = [
-            Page(name: "Часы", layout: .full, slots: [slot("clock.big")]),
-            Page(name: "Время и погода", layout: .halves, slots: [slot("clock.simple"), slot("weather.now")]),
+            Page(name: L("Часы"), layout: .full, slots: [slot("clock.big")]),
+            Page(name: L("Время и погода"), layout: .halves, slots: [slot("clock.simple"), slot("weather.now")]),
             Page(name: "Mac", layout: .thirds, slots: [slot("sys.cpu"), slot("sys.mem"), slot("sys.net")]),
         ]
         pages = pages.filter { $0.slots.contains { $0 != nil } }
-        return pages.isEmpty ? [Page(name: "Страница 1", layout: .full, slots: [nil])] : pages
+        return pages.isEmpty ? [Page(name: L("Страница 1"), layout: .full, slots: [nil])] : pages
     }
 }

@@ -41,7 +41,7 @@ cmd_build() {
 cmd_test() {
   gen
   local log="build/$(basename "$DD")-test.log"
-  tmo 900 $XCB -destination 'platform=macOS' -configuration Debug CODE_SIGN_IDENTITY=- test > "$log" 2>&1 || true
+  tmo 900 $XCB -destination 'platform=macOS' -configuration Debug CODE_SIGN_IDENTITY=- -testLanguage ru -testRegion RU test > "$log" 2>&1 || true
   grep -E "error:|\*\* TEST|Executed [0-9]+ tests|failed -|✘|recorded an issue|Test run with" "$log" | sed -E 's#^/Users/[^ ]*/BusyPeasy/##' | sort -u | head -60
   ok_log "$log" "TEST SUCCEEDED"
 }

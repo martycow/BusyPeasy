@@ -213,7 +213,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
             onEvent(.failed(failure))
         } catch {
             close()
-            onEvent(.failed(Failure(kind: .system, message: "Не удалось начать слушать: \(error.localizedDescription)")))
+            onEvent(.failed(Failure(kind: .system, message: String(localized: "Не удалось начать слушать: \(error.localizedDescription)"))))
         }
     }
 
@@ -228,21 +228,21 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         var tap = AudioHardware.unknown
         var status = AudioHardwareCreateProcessTap(description, &tap)
         guard status == noErr, tap != AudioHardware.unknown else {
-            throw Failure(kind: .tapRefused, message: "Система не дала доступ к звуку Mac (ошибка \(AudioHardware.describe(status))).")
+            throw Failure(kind: .tapRefused, message: String(localized: "Система не дала доступ к звуку Mac (ошибка \(AudioHardware.describe(status)))."))
         }
         tapID = tap
 
         guard let format = AudioHardware.value(tap, kAudioTapPropertyFormat, initial: AudioStreamBasicDescription()) else {
-            throw Failure(kind: .system, message: "Система не сообщила формат звука Mac.")
+            throw Failure(kind: .system, message: L("Система не сообщила формат звука Mac."))
         }
         guard format.mFormatID == kAudioFormatLinearPCM, format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
               format.mBitsPerChannel == 32, format.mChannelsPerFrame > 0 else {
-            throw Failure(kind: .format, message: "Звук Mac идёт в формате, который BusyPeasy не умеет разбирать.")
+            throw Failure(kind: .format, message: L("Звук Mac идёт в формате, который BusyPeasy не умеет разбирать."))
         }
         let tapUID = AudioHardware.string(tap, kAudioTapPropertyUID) ?? description.uuid.uuidString
 
         var composition: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "BusyPeasy: звук Mac",
+            kAudioAggregateDeviceNameKey: L("BusyPeasy: звук Mac"),
             kAudioAggregateDeviceUIDKey: "dev.mooexe.busypeasy.tap." + UUID().uuidString,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
@@ -251,7 +251,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         ]
         if withOutputDevice {
             guard let outputUID = AudioHardware.uid(AudioHardware.defaultOutput) else {
-                throw Failure(kind: .noDevice, message: "На Mac нет устройства вывода звука.")
+                throw Failure(kind: .noDevice, message: L("На Mac нет устройства вывода звука."))
             }
             composition[kAudioAggregateDeviceMainSubDeviceKey] = outputUID
             composition[kAudioAggregateDeviceSubDeviceListKey] = [[kAudioSubDeviceUIDKey: outputUID]]
@@ -259,7 +259,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         var aggregate = AudioHardware.unknown
         status = AudioHardwareCreateAggregateDevice(composition as CFDictionary, &aggregate)
         guard status == noErr, aggregate != AudioHardware.unknown else {
-            throw Failure(kind: .system, message: "Не удалось создать устройство для записи звука Mac (ошибка \(AudioHardware.describe(status))).")
+            throw Failure(kind: .system, message: String(localized: "Не удалось создать устройство для записи звука Mac (ошибка \(AudioHardware.describe(status)))."))
         }
         aggregateID = aggregate
 
@@ -271,7 +271,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
             usleep(50_000)
         }
         guard channels > 0 else {
-            throw Failure(kind: .system, message: "Устройство записи звука Mac получилось без входа.")
+            throw Failure(kind: .system, message: L("Устройство записи звука Mac получилось без входа."))
         }
 
         // With the output device inside, its own inputs (a headset microphone) come first; the tap's buffers are last.
@@ -287,17 +287,17 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         let device: AudioObjectID
         if let uid {
             guard let found = AudioHardware.device(uid: uid) else {
-                throw Failure(kind: .noDevice, message: "Выбранное устройство ввода отключено. Подключите его или выберите другой источник.")
+                throw Failure(kind: .noDevice, message: L("Выбранное устройство ввода отключено. Подключите его или выберите другой источник."))
             }
             device = found
         } else {
             device = AudioHardware.defaultInput
             guard device != AudioHardware.unknown else {
-                throw Failure(kind: .noDevice, message: "На Mac нет устройства ввода звука. Подключите микрофон или выберите «Звук Mac».")
+                throw Failure(kind: .noDevice, message: L("На Mac нет устройства ввода звука. Подключите микрофон или выберите «Звук Mac»."))
             }
         }
         guard AudioHardware.inputChannels(device) > 0 else {
-            throw Failure(kind: .noDevice, message: "У выбранного устройства нет входа звука.")
+            throw Failure(kind: .noDevice, message: L("У выбранного устройства нет входа звука."))
         }
         try startIO(on: device, tail: 0)
         let rate = AudioHardware.sampleRate(device)
@@ -321,13 +321,13 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         var proc: AudioDeviceIOProcID?
         var status = AudioDeviceCreateIOProcIDWithBlock(&proc, device, nil, block)
         guard status == noErr, let proc else {
-            throw Failure(kind: .system, message: "Не удалось подключиться к звуку (ошибка \(AudioHardware.describe(status))).")
+            throw Failure(kind: .system, message: String(localized: "Не удалось подключиться к звуку (ошибка \(AudioHardware.describe(status)))."))
         }
         ioDevice = device
         ioProc = proc
         status = AudioDeviceStart(device, proc)
         guard status == noErr else {
-            throw Failure(kind: .system, message: "Звуковое устройство не запустилось (ошибка \(AudioHardware.describe(status))).")
+            throw Failure(kind: .system, message: String(localized: "Звуковое устройство не запустилось (ошибка \(AudioHardware.describe(status)))."))
         }
     }
 

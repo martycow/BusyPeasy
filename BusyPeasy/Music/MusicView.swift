@@ -5,17 +5,17 @@ struct MusicView: View {
     @Bindable private var engine = MusicEngine.shared
 
     var body: some View {
-        Screen("Музыка", subtitle: "Свет и экран бара под звук Mac") {
+        Screen(L("Музыка"), subtitle: L("Свет и экран бара под звук Mac")) {
             Button {
                 engine.toggle()
             } label: {
-                Label(engine.isOn ? "Остановить" : "Слушать", systemImage: engine.isOn ? "stop.fill" : "play.fill")
+                Label(engine.isOn ? "Остановить" : L("Слушать"), systemImage: engine.isOn ? "stop.fill" : "play.fill")
                     .frame(minWidth: 110)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(engine.isOn ? .red : .accentColor)
-            .help(engine.isOn ? "Перестать слушать звук и вернуть лампам прежний свет" : "Начать слушать звук и двигать свет под музыку")
+            .help(engine.isOn ? "Перестать слушать звук и вернуть лампам прежний свет" : L("Начать слушать звук и двигать свет под музыку"))
         } content: {
             MusicSoundCard(engine: engine)
             MusicEffectCard(engine: engine)
@@ -33,7 +33,7 @@ private struct MusicSoundCard: View {
     @Bindable var engine: MusicEngine
 
     var body: some View {
-        Card("Звук", symbol: "waveform") {
+        Card(L("Звук"), symbol: "waveform") {
             MusicStateLine(engine: engine)
 
             Picker("Источник", selection: $engine.settings.source) {
@@ -91,14 +91,14 @@ private struct MusicStateLine: View {
 
     private var title: String {
         switch engine.phase {
-        case .off: "Не слушаю"
-        case .starting: "Подключаюсь к звуку…"
-        case .waitingPermission: "Жду разрешения на микрофон"
-        case .waitingForSound: "Звука пока нет"
-        case .listening: "Слушаю: \(engine.sourceTitle)"
-        case .silent: "Тишина — музыка не играет"
-        case .denied: "Нет доступа к звуку"
-        case .failed: "Не получилось слушать"
+        case .off: L("Не слушаю")
+        case .starting: L("Подключаюсь к звуку…")
+        case .waitingPermission: L("Жду разрешения на микрофон")
+        case .waitingForSound: L("Звука пока нет")
+        case .listening: String(localized: "Слушаю: \(engine.sourceTitle)")
+        case .silent: L("Тишина — музыка не играет")
+        case .denied: L("Нет доступа к звуку")
+        case .failed: L("Не получилось слушать")
         }
     }
 
@@ -125,23 +125,23 @@ private struct MusicStateLine: View {
         case .off:
             return engine.settings.startedOnce
                 ? nil
-                : "Нажмите «Слушать». Система один раз спросит разрешение — ответьте «Разрешить»."
+                : L("Нажмите «Слушать». Система один раз спросит разрешение — ответьте «Разрешить».")
         case .starting:
             return nil
         case .waitingPermission:
-            return "Система спрашивает, можно ли BusyPeasy слушать микрофон. Ответьте «Разрешить»."
+            return L("Система спрашивает, можно ли BusyPeasy слушать микрофон. Ответьте «Разрешить».")
         case .waitingForSound:
             if engine.settings.usesSystemSound {
                 let lead = engine.settings.tapHeardSound
-                    ? "Включите музыку. Если она уже играет, а полоски стоят на месте, проверьте разрешение:"
-                    : "Включите музыку. Если она уже играет, а полоски стоят на месте, у BusyPeasy нет разрешения слушать звук Mac:"
-                return lead + " Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио → «Только запись системного аудио» → включите BusyPeasy, затем остановите и снова запустите прослушивание."
+                    ? L("Включите музыку. Если она уже играет, а полоски стоят на месте, проверьте разрешение:")
+                    : L("Включите музыку. Если она уже играет, а полоски стоят на месте, у BusyPeasy нет разрешения слушать звук Mac:")
+                return lead + L(" Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио → «Только запись системного аудио» → включите BusyPeasy, затем остановите и снова запустите прослушивание.")
             }
-            return "С выбранного входа не приходит звук. Проверьте, что устройство подключено и не заглушено, и что BusyPeasy включён в Системные настройки → Конфиденциальность и безопасность → Микрофон."
+            return L("С выбранного входа не приходит звук. Проверьте, что устройство подключено и не заглушено, и что BusyPeasy включён в Системные настройки → Конфиденциальность и безопасность → Микрофон.")
         case .listening:
-            return engine.lightsRunning ? "Лампы следуют за музыкой." : nil
+            return engine.lightsRunning ? L("Лампы следуют за музыкой.") : nil
         case .silent:
-            return "Когда музыка молчит дольше \(Int(MusicEngine.lightsIdleAfter)) секунд, лампы возвращаются к прежнему свету и снова подхватывают, как только звук вернётся."
+            return String(localized: "Когда музыка молчит дольше \(Int(MusicEngine.lightsIdleAfter)) секунд, лампы возвращаются к прежнему свету и снова подхватывают, как только звук вернётся.")
         case .denied(let text), .failed(let text):
             return text
         }
@@ -155,10 +155,10 @@ private struct MusicMeters: View {
     var body: some View {
         let f = engine.live
         VStack(alignment: .leading, spacing: 10) {
-            MeterBar(title: "Громкость", value: Double(f.level), color: .accentColor)
-            MeterBar(title: "Бас", value: Double(f.bass), color: .pink)
-            MeterBar(title: "Середина", value: Double(f.mid), color: .orange)
-            MeterBar(title: "Верх", value: Double(f.treble), color: .cyan)
+            MeterBar(title: L("Громкость"), value: Double(f.level), color: .accentColor)
+            MeterBar(title: L("Бас"), value: Double(f.bass), color: .pink)
+            MeterBar(title: L("Середина"), value: Double(f.mid), color: .orange)
+            MeterBar(title: L("Верх"), value: Double(f.treble), color: .cyan)
             HStack(spacing: 10) {
                 Circle()
                     .fill(engine.beatOn ? Color.pink : Color.secondary.opacity(0.25))
@@ -167,7 +167,7 @@ private struct MusicMeters: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(f.bpm > 0 ? "\(Int(f.bpm.rounded())) уд/мин" : "темп пока неизвестен")
+                Text(f.bpm > 0 ? "\(Int(f.bpm.rounded())) уд/мин" : L("темп пока неизвестен"))
                     .font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -221,10 +221,10 @@ private struct MusicBarPreview: View {
     }
 
     private var caption: String {
-        if !engine.isListening { return "Пример: так экран бара выглядит под музыку." }
+        if !engine.isListening { return L("Пример: так экран бара выглядит под музыку.") }
         return engine.settings.visualizer
-            ? "Это сейчас показывает экран бара."
-            : "Так выглядел бы экран бара. Показ включается ниже, в «Экран бара»."
+            ? L("Это сейчас показывает экран бара.")
+            : L("Так выглядел бы экран бара. Показ включается ниже, в «Экран бара».")
     }
 
     /// A still picture of the chosen style with sample sound.
@@ -251,7 +251,7 @@ private struct MusicEffectCard: View {
     @Bindable var engine: MusicEngine
 
     var body: some View {
-        Card("Свет", symbol: "lightbulb.2") {
+        Card(L("Свет"), symbol: "lightbulb.2") {
             Toggle("Управлять лампами под музыку", isOn: $engine.settings.lightsOn)
             Text("Перед началом BusyPeasy запоминает, как горели лампы, и возвращает этот свет, когда вы останавливаете прослушивание или музыка долго молчит.")
                 .font(.callout)
@@ -269,15 +269,15 @@ private struct MusicEffectCard: View {
 
             Divider()
 
-            LabeledSlider(title: "Чувствительность", value: $engine.settings.sensitivity, range: 0.4...2.5,
+            LabeledSlider(title: L("Чувствительность"), value: $engine.settings.sensitivity, range: 0.4...2.5,
                           text: String(format: "×%.1f", engine.settings.sensitivity),
-                          help: "Больше — лампы сильнее отзываются на негромкие места")
-            LabeledSlider(title: "Плавность", value: $engine.settings.smoothness, range: 0...1,
+                          help: L("Больше — лампы сильнее отзываются на негромкие места"))
+            LabeledSlider(title: L("Плавность"), value: $engine.settings.smoothness, range: 0...1,
                           text: "\(Int((engine.settings.smoothness * 100).rounded())) %",
-                          help: "Меньше — резкие вспышки, больше — мягкие переходы")
-            LabeledSlider(title: "Яркость не выше", value: $engine.settings.maxBrightness, range: 5...100,
+                          help: L("Меньше — резкие вспышки, больше — мягкие переходы"))
+            LabeledSlider(title: L("Яркость не выше"), value: $engine.settings.maxBrightness, range: 5...100,
                           text: "\(Int(engine.settings.maxBrightness.rounded())) %",
-                          help: "Общий потолок яркости для всех ламп")
+                          help: L("Общий потолок яркости для всех ламп"))
         }
     }
 }
@@ -347,7 +347,7 @@ private struct MusicPaletteCard: View {
     private let columns = [GridItem(.adaptive(minimum: 150, maximum: 220), spacing: 10)]
 
     var body: some View {
-        Card("Палитра", symbol: "paintpalette") {
+        Card(L("Палитра"), symbol: "paintpalette") {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
                 ForEach(engine.settings.palettes) { palette in
                     PaletteChip(palette: palette, selected: palette.id == engine.settings.palette.id) {
@@ -429,7 +429,7 @@ private struct PaletteEditor: View {
             HStack(spacing: 14) {
                 ForEach(Array(palette.colors.enumerated()), id: \.offset) { index, _ in
                     VStack(spacing: 4) {
-                        HexColorPicker(title: "Цвет \(index + 1)", hex: Binding(
+                        HexColorPicker(title: String(localized: "Цвет \(index + 1)"), hex: Binding(
                             get: { index < palette.colors.count ? palette.colors[index] : "#FFFFFF" },
                             set: { new in engine.updatePalette(palette.id) { if index < $0.colors.count { $0.colors[index] = new } } }
                         ))
@@ -470,10 +470,10 @@ private struct MusicLampsCard: View {
     init(engine: MusicEngine) { self.engine = engine }
 
     var body: some View {
-        Card("Лампы", symbol: "lamp.table") {
+        Card(L("Лампы"), symbol: "lamp.table") {
             if lights.lights.isEmpty {
-                EmptyHint(symbol: "lightbulb.slash", title: "Ламп пока нет",
-                          message: lights.scanning ? "Ищу лампы в сети…" : "Найдите лампы в разделе «Свет» — после этого они появятся здесь.")
+                EmptyHint(symbol: "lightbulb.slash", title: L("Ламп пока нет"),
+                          message: lights.scanning ? L("Ищу лампы в сети…") : L("Найдите лампы в разделе «Свет» — после этого они появятся здесь."))
             } else {
                 Text("Порядок ламп важен для «Бегущего огня» и «Спектра»: расставьте их так, как они стоят в комнате.")
                     .font(.callout)
@@ -527,11 +527,11 @@ private struct LampRow: View {
                 Spacer()
 
                 if !light.enabled {
-                    StatusDot(text: "Выключена в разделе «Свет»", color: .gray)
+                    StatusDot(text: L("Выключена в разделе «Свет»"), color: .gray)
                 } else if online {
-                    StatusDot(text: "На связи", color: .green)
+                    StatusDot(text: L("На связи"), color: .green)
                 } else {
-                    StatusDot(text: "Не в сети — пропускается", color: .gray)
+                    StatusDot(text: L("Не в сети — пропускается"), color: .gray)
                 }
 
                 ControlGroup {
@@ -559,17 +559,17 @@ private struct LampRow: View {
                     .frame(width: 230)
                     .help("За какой частью звука следит эта лампа")
 
-                    LabeledSlider(title: "Яркость от", value: Binding(
+                    LabeledSlider(title: L("Яркость от"), value: Binding(
                         get: { lamp.floor },
                         set: { new in engine.setLamp(light.id) { $0.floor = new; if $0.ceiling < new { $0.ceiling = new } } }
                     ), range: 0...100, text: "\(Int(lamp.floor.rounded())) %",
-                                  help: "Яркость в тихие моменты", titleWidth: 74)
+                                  help: L("Яркость в тихие моменты"), titleWidth: 74)
 
-                    LabeledSlider(title: "до", value: Binding(
+                    LabeledSlider(title: L("до"), value: Binding(
                         get: { lamp.ceiling },
                         set: { new in engine.setLamp(light.id) { $0.ceiling = max(1, new); if $0.floor > new { $0.floor = new } } }
                     ), range: 1...100, text: "\(Int(lamp.ceiling.rounded())) %",
-                                  help: "Яркость в самые громкие моменты", titleWidth: 22)
+                                  help: L("Яркость в самые громкие моменты"), titleWidth: 22)
                 }
                 .padding(.leading, 50)
             }
@@ -602,7 +602,7 @@ private struct MusicScreenCard: View {
     init(engine: MusicEngine) { self.engine = engine }
 
     var body: some View {
-        Card("Экран бара", symbol: "rectangle.inset.filled") {
+        Card(L("Экран бара"), symbol: "rectangle.inset.filled") {
             Toggle("Показывать музыку на экране бара", isOn: $engine.settings.visualizer)
             Picker("Как делить экран со страницами", selection: $engine.settings.visualizerAsPage) {
                 Text("Вместо страниц, пока играет музыка").tag(false)

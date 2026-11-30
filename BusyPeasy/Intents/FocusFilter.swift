@@ -13,10 +13,10 @@ struct BarFocusFilter: SetFocusFilterIntent {
 
     var displayRepresentation: DisplayRepresentation {
         var parts: [String] = []
-        if startBusy { parts.append("сессия BUSY") }
-        if let scene { parts.append("свет «\(scene.name)»") }
-        if let page { parts.append("страница «\(page.name)»") }
-        return DisplayRepresentation(title: "BUSY Bar и свет", subtitle: "\(parts.isEmpty ? "Ничего не делать" : parts.joined(separator: ", "))")
+        if startBusy { parts.append(L("сессия BUSY")) }
+        if let scene { parts.append(String(localized: "свет «\(scene.name)»")) }
+        if let page { parts.append(String(localized: "страница «\(page.name)»")) }
+        return DisplayRepresentation(title: "BUSY Bar и свет", subtitle: "\(parts.isEmpty ? L("Ничего не делать") : parts.joined(separator: ", "))")
     }
 
     @MainActor

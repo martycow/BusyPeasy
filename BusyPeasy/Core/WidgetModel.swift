@@ -18,7 +18,7 @@ nonisolated enum WidgetSize: String, Codable, CaseIterable, Sendable, Identifiab
         switch self {
         case .third: "1/3"
         case .half: "1/2"
-        case .full: "Весь экран"
+        case .full: L("Весь экран")
         }
     }
 }
@@ -56,13 +56,13 @@ nonisolated struct Layer: Codable, Hashable, Sendable, Identifiable {
 
         var title: String {
             switch self {
-            case .text: "Текст"
-            case .icon: "Значок"
-            case .rect: "Прямоугольник"
-            case .bar: "Шкала"
-            case .spark: "График"
-            case .image: "Картинка"
-            case .spectrum: "Спектр звука"
+            case .text: L("Текст")
+            case .icon: L("Значок")
+            case .rect: L("Прямоугольник")
+            case .bar: L("Шкала")
+            case .spark: L("График")
+            case .image: L("Картинка")
+            case .spectrum: L("Спектр звука")
             }
         }
     }
@@ -164,7 +164,7 @@ nonisolated struct WidgetAlert: Codable, Hashable, Sendable, Identifiable {
 nonisolated struct WidgetDefinition: Codable, Hashable, Sendable, Identifiable {
     var id: String
     var name: String
-    var category: String = "Разное"
+    var category: String = L("Разное")
     var summary: String = ""
     /// SF Symbol shown in the library.
     var symbol: String?
@@ -188,7 +188,7 @@ nonisolated struct WidgetDefinition: Codable, Hashable, Sendable, Identifiable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? id
-        category = try c.decodeIfPresent(String.self, forKey: .category) ?? "Разное"
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? L("Разное")
         summary = try c.decodeIfPresent(String.self, forKey: .summary) ?? ""
         symbol = try c.decodeIfPresent(String.self, forKey: .symbol)
         refresh = try c.decodeIfPresent(Double.self, forKey: .refresh) ?? 1
@@ -255,9 +255,9 @@ nonisolated enum PageLayout: String, Codable, CaseIterable, Sendable, Identifiab
     }
     var title: String {
         switch self {
-        case .full: "Один на весь экран"
-        case .halves: "Два по 1/2"
-        case .thirds: "Три по 1/3"
+        case .full: L("Один на весь экран")
+        case .halves: L("Два по 1/2")
+        case .thirds: L("Три по 1/3")
         }
     }
     var symbol: String {

@@ -278,10 +278,10 @@ nonisolated enum PictureWidgetBuilder {
 
     /// A widget that plays the animation at each of the three sizes (not yet saved to the library).
     @MainActor static func animatedWidget(name: String, frames: [PixelBuffer], sources: [SourceBitmap], options: ConversionOptions, seconds: Double) -> WidgetDefinition {
-        let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Анимация" : name.trimmingCharacters(in: .whitespaces)
+        let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? L("Анимация") : name.trimmingCharacters(in: .whitespaces)
         var widget = WidgetDefinition(id: WidgetLibrary.shared.newID(for: title), name: title)
-        widget.category = "Картинки"
-        widget.summary = "Анимация «\(title)»."
+        widget.category = L("Картинки")
+        widget.summary = String(localized: "Анимация «\(title)».")
         widget.symbol = "film"
         widget.refresh = 0.1
         var saved: [[PixelBuffer]: String] = [:]
@@ -300,10 +300,10 @@ nonisolated enum PictureWidgetBuilder {
 
     /// Saves the pictures and returns the widget (not yet saved to the library).
     @MainActor static func widget(name: String, pieces: [Piece]) -> WidgetDefinition {
-        let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Картинка" : name.trimmingCharacters(in: .whitespaces)
+        let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? L("Картинка") : name.trimmingCharacters(in: .whitespaces)
         var widget = WidgetDefinition(id: WidgetLibrary.shared.newID(for: title), name: title)
-        widget.category = "Картинки"
-        widget.summary = "Картинка «\(title)»."
+        widget.category = L("Картинки")
+        widget.summary = String(localized: "Картинка «\(title)».")
         widget.symbol = "photo"
         widget.refresh = 30
         var saved: [PixelBuffer: String] = [:]
@@ -329,9 +329,9 @@ final class AIStudioModel {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .picture: "Картинка"
-            case .widget: "Виджет"
-            case .importing: "Импорт"
+            case .picture: L("Картинка")
+            case .widget: L("Виджет")
+            case .importing: L("Импорт")
             }
         }
     }
@@ -425,7 +425,7 @@ final class AIStudioModel {
         let method = method(for: id), target = pictureTarget, colors = pictureColors, allowText = allowText, quality = quality
         let animated = animated, frameCount = max(2, min(12, frameCount)), seconds = 1 / max(1, framesPerSecond)
         let provider = settings.provider(id)
-        pictureStatus = "Отправляем запрос…"
+        pictureStatus = L("Отправляем запрос…")
         pictureStarted = Date()
         pictureTask = Task { [weak self] in
             guard let self else { return }
@@ -460,7 +460,7 @@ final class AIStudioModel {
                     let data = try await PictureGenerator.image(prompt: prompt, target: target, colors: colors, allowText: allowText,
                                                                 provider: provider, model: model, quality: quality) { self.pictureStatus = $0 }
                     guard let source = SourceBitmap(data: data) else {
-                        throw AIError(kind: .badAnswer, message: "Модель прислала файл, который не открывается как картинка.", hint: "Попробуйте ещё раз.")
+                        throw AIError(kind: .badAnswer, message: L("Модель прислала файл, который не открывается как картинка."), hint: L("Попробуйте ещё раз."))
                     }
                     var options = ConversionOptions.preferred(for: target)
                     options.colors = max(options.colors, colors)
@@ -492,7 +492,7 @@ final class AIStudioModel {
         let provider = settings.provider(id)
         let catalog = WidgetCatalog.live()
         let context = DataHub.shared.sampleContext
-        widgetStatus = "Отправляем запрос…"
+        widgetStatus = L("Отправляем запрос…")
         widgetStarted = Date()
         widgetTask = Task { [weak self] in
             guard let self else { return }
@@ -541,7 +541,7 @@ final class AIStudioModel {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {
-            importError = "Не удалось прочитать файл «\(url.lastPathComponent)»."
+            importError = String(localized: "Не удалось прочитать файл «\(url.lastPathComponent)».")
             return false
         }
         return importData(data, name: url.deletingPathExtension().lastPathComponent)
@@ -550,7 +550,7 @@ final class AIStudioModel {
     @discardableResult
     func importData(_ data: Data, name: String) -> Bool {
         guard let source = SourceBitmap(data: data) else {
-            importError = "«\(name)» не открывается как картинка. Подойдут PNG, JPEG, GIF, HEIC, WebP, TIFF."
+            importError = String(localized: "«\(name)» не открывается как картинка. Подойдут PNG, JPEG, GIF, HEIC, WebP, TIFF.")
             return false
         }
         imported.flush(to: history)
@@ -573,12 +573,12 @@ final class AIStudioModel {
             importFile(url)
             return
         }
-        if let gif = board.data(forType: NSPasteboard.PasteboardType("com.compuserve.gif")), importData(gif, name: "из буфера") { return }
+        if let gif = board.data(forType: NSPasteboard.PasteboardType("com.compuserve.gif")), importData(gif, name: L("из буфера")) { return }
         for type in [NSPasteboard.PasteboardType.png, .tiff] {
-            if let data = board.data(forType: type), importData(data, name: "из буфера") { return }
+            if let data = board.data(forType: type), importData(data, name: L("из буфера")) { return }
         }
-        if let image = NSImage(pasteboard: board), let data = image.tiffRepresentation, importData(data, name: "из буфера") { return }
-        importError = "В буфере обмена нет картинки. Скопируйте картинку или файл с картинкой и нажмите ещё раз."
+        if let image = NSImage(pasteboard: board), let data = image.tiffRepresentation, importData(data, name: L("из буфера")) { return }
+        importError = L("В буфере обмена нет картинки. Скопируйте картинку или файл с картинкой и нажмите ещё раз.")
     }
 
     /// Files or pictures dropped on the window.
@@ -591,7 +591,7 @@ final class AIStudioModel {
                 Task { @MainActor in AIStudioModel.shared.importFile(url) }
             }
         } else {
-            let name = provider.suggestedName ?? "картинка"
+            let name = provider.suggestedName ?? L("картинка")
             provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
                 guard let data else { return }
                 Task { @MainActor in AIStudioModel.shared.importData(data, name: name) }
@@ -621,16 +621,16 @@ final class AIStudioModel {
     func showOnBar(_ draft: PictureDraft) {
         guard let buffer = draft.buffer else { return }
         draft.flush(to: history)
-        let off = "Отправка экрана на бар выключена, поэтому картинка видна только в предпросмотре экрана. Включите отправку в разделе экрана."
+        let off = L("Отправка экрана на бар выключена, поэтому картинка видна только в предпросмотре экрана. Включите отправку в разделе экрана.")
         if let animation = draft.animation {
             let frames = animation.frames.map { $0.flattened().centered(width: PageRenderer.width, height: PageRenderer.height, fill: .black) }
             ScreenEngine.shared.notify(animation: PixelAnimation(frames: frames, delays: animation.delays), seconds: max(8, animation.duration * 3))
-            actionNote = ScreenEngine.shared.enabled ? "Анимация играет на баре несколько секунд." : off
+            actionNote = ScreenEngine.shared.enabled ? L("Анимация играет на баре несколько секунд.") : off
             return
         }
         let frame = buffer.flattened().centered(width: PageRenderer.width, height: PageRenderer.height, fill: .black)
         ScreenEngine.shared.notify(frame: frame, seconds: 10)
-        actionNote = ScreenEngine.shared.enabled ? "Картинка на баре на 10 секунд." : off
+        actionNote = ScreenEngine.shared.enabled ? L("Картинка на баре на 10 секунд.") : off
     }
 
     func saveAsPicture(_ draft: PictureDraft) {
@@ -638,11 +638,11 @@ final class AIStudioModel {
         draft.flush(to: history)
         if let animation = draft.animation {
             let id = AssetStore.shared.save(animation, name: draft.name)
-            actionNote = "Сохранено как анимированная картинка «\(id)». В редакторе виджетов выберите её в слое «Картинка» — она будет двигаться сама."
+            actionNote = String(localized: "Сохранено как анимированная картинка «\(id)». В редакторе виджетов выберите её в слое «Картинка» — она будет двигаться сама.")
             return
         }
         let id = AssetStore.shared.save(buffer, name: draft.name)
-        actionNote = "Сохранено как картинка «\(id)». В редакторе виджетов выберите её в слое «Картинка»."
+        actionNote = String(localized: "Сохранено как картинка «\(id)». В редакторе виджетов выберите её в слое «Картинка».")
     }
 
     /// An animation saves its first frame: icons do not move.
@@ -651,7 +651,7 @@ final class AIStudioModel {
         draft.flush(to: history)
         let name = draft.name.trimmingCharacters(in: .whitespaces).isEmpty ? "icon" : draft.name.trimmingCharacters(in: .whitespaces)
         IconLibrary.shared.saveCustom(PixelIcon(buffer: buffer), name: name)
-        actionNote = draft.isAnimated ? "Первый кадр сохранён как значок «\(name)»." : "Сохранено как значок «\(name)». Он появился в списке значков."
+        actionNote = draft.isAnimated ? String(localized: "Первый кадр сохранён как значок «\(name)».") : String(localized: "Сохранено как значок «\(name)». Он появился в списке значков.")
     }
 
     func makeWidget(_ draft: PictureDraft) {
@@ -661,13 +661,13 @@ final class AIStudioModel {
             let widget = PictureWidgetBuilder.animatedWidget(name: draft.name, frames: draft.frames, sources: draft.sources,
                                                              options: draft.options, seconds: draft.frameSeconds)
             WidgetLibrary.shared.save(widget)
-            actionNote = "Виджет «\(widget.name)» с анимацией сохранён в библиотеку, раздел «Картинки»."
+            actionNote = String(localized: "Виджет «\(widget.name)» с анимацией сохранён в библиотеку, раздел «Картинки».")
             return
         }
         let pieces = PictureWidgetBuilder.pieces(buffer: buffer, source: draft.source, options: draft.options)
         let widget = PictureWidgetBuilder.widget(name: draft.name, pieces: pieces)
         WidgetLibrary.shared.save(widget)
-        actionNote = "Виджет «\(widget.name)» сохранён в библиотеку, раздел «Картинки»."
+        actionNote = String(localized: "Виджет «\(widget.name)» сохранён в библиотеку, раздел «Картинки».")
     }
 
     /// Writes the animation as a GIF file, enlarged so it can be looked at outside the app.
@@ -679,9 +679,9 @@ final class AIStudioModel {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url, options: .atomic)
-            actionNote = "GIF сохранён: \(url.lastPathComponent)."
+            actionNote = String(localized: "GIF сохранён: \(url.lastPathComponent).")
         } catch {
-            actionNote = "Не получилось сохранить файл: \(error.localizedDescription)"
+            actionNote = String(localized: "Не получилось сохранить файл: \(error.localizedDescription)")
         }
     }
 }

@@ -67,7 +67,7 @@ struct EditorView: View {
             Button { AppState.shared.editing = nil } label: { Label("Виджеты", systemImage: "chevron.left") }
             TextField("Название", text: $widget.name).textFieldStyle(.roundedBorder).font(.title3).frame(maxWidth: 320)
             Spacer()
-            Toggle("Живые данные", isOn: $liveData).toggleStyle(.switch).help("Выключено — примерные значения; включено — настоящие")
+            Toggle("Живые данные", isOn: $liveData).toggleStyle(.switch).help(L("Выключено — примерные значения; включено — настоящие"))
             Button("Отмена") { AppState.shared.editing = nil }
             Button("Сохранить") {
                 if widget.id.isEmpty { widget.id = library.newID(for: widget.name) }
@@ -137,11 +137,11 @@ struct EditorView: View {
 
     static func title(_ layer: Layer) -> String {
         switch layer.kind {
-        case .text: layer.text?.isEmpty == false ? layer.text! : "Текст"
-        case .icon: "Значок: \(layer.icon ?? "")"
-        case .bar: "Шкала: \(layer.value ?? "")"
-        case .spark: "График: \(layer.series ?? "")"
-        case .image: "Картинка: \(layer.icon ?? "")"
+        case .text: layer.text?.isEmpty == false ? layer.text! : L("Текст")
+        case .icon: String(localized: "Значок: \(layer.icon ?? "")")
+        case .bar: String(localized: "Шкала: \(layer.value ?? "")")
+        case .spark: String(localized: "График: \(layer.series ?? "")")
+        case .image: String(localized: "Картинка: \(layer.icon ?? "")")
         default: layer.kind.title
         }
     }
@@ -150,7 +150,7 @@ struct EditorView: View {
         var layer = Layer(kind: kind, x: 1, y: 1)
         switch kind {
         case .text:
-            layer.text = "Текст"; layer.font = size == .third ? .tiny : .small; layer.color = "#FFFFFF"
+            layer.text = L("Текст"); layer.font = size == .third ? .tiny : .small; layer.color = "#FFFFFF"
         case .icon:
             layer.icon = "heart"; layer.color = "#FFFFFF"
         case .rect:
@@ -351,7 +351,7 @@ struct EditorView: View {
             Button {
                 var n = widget.params.count + 1
                 while widget.params.contains(where: { $0.key == "p\(n)" }) { n += 1 }
-                widget.params.append(WidgetParam(key: "p\(n)", label: "Настройка \(n)"))
+                widget.params.append(WidgetParam(key: "p\(n)", label: String(localized: "Настройка \(n)")))
             } label: { Label("Добавить настройку", systemImage: "plus") }
         }
     }

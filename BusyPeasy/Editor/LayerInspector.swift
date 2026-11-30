@@ -21,26 +21,26 @@ struct LayerInspector: View {
             case .spectrum: spectrumFields
             }
 
-            group("Положение") {
+            group(L("Положение")) {
                 HStack {
                     IntField("X", value: $layer.x)
                     IntField("Y", value: $layer.y)
                 }
                 if layer.kind != .icon && layer.kind != .text {
                     HStack {
-                        OptionalIntField("Ширина", value: $layer.w, fallback: size.width)
-                        OptionalIntField("Высота", value: $layer.h, fallback: 8)
+                        OptionalIntField(L("Ширина"), value: $layer.w, fallback: size.width)
+                        OptionalIntField(L("Высота"), value: $layer.h, fallback: 8)
                     }
                 }
             }
 
             if layer.kind != .image {
-                group(layer.kind == .spectrum || layer.kind == .rect && (layer.style ?? "").hasPrefix("gradient") ? "Цвет начала" : "Цвет") {
+                group(layer.kind == .spectrum || layer.kind == .rect && (layer.style ?? "").hasPrefix("gradient") ? L("Цвет начала") : L("Цвет")) {
                     ColorField(text: Binding(get: { layer.color ?? "#FFFFFF" }, set: { layer.color = $0 }), widget: widget)
                 }
             }
 
-            group("Когда показывать") {
+            group(L("Когда показывать")) {
                 HStack {
                     TextField("Всегда", text: Binding(get: { layer.visibleIf ?? "" }, set: { layer.visibleIf = $0.isEmpty ? nil : $0 }))
                         .textFieldStyle(.roundedBorder).font(.callout.monospaced())
@@ -70,7 +70,7 @@ struct LayerInspector: View {
     // MARK: Kinds
 
     private var textFields: some View {
-        group("Текст") {
+        group(L("Текст")) {
             TextField("Текст", text: Binding(get: { layer.text ?? "" }, set: { layer.text = $0 }), axis: .vertical)
                 .textFieldStyle(.roundedBorder).lineLimit(1...3)
             TokenMenu(widget: widget) { layer.text = (layer.text ?? "") + $0 }
@@ -79,7 +79,7 @@ struct LayerInspector: View {
             }
             alignPicker
             Text("Без ширины X — это левый край, середина или правый край текста.").font(.caption).foregroundStyle(.secondary)
-            OptionalIntField("Ширина рамки", value: $layer.w, fallback: size.width)
+            OptionalIntField(L("Ширина рамки"), value: $layer.w, fallback: size.width)
             if layer.w != nil {
                 Toggle("Прокручивать, если не помещается", isOn: Binding(get: { layer.scroll ?? false }, set: { layer.scroll = $0 ? true : nil }))
             }
@@ -87,7 +87,7 @@ struct LayerInspector: View {
     }
 
     private var iconFields: some View {
-        group("Значок") {
+        group(L("Значок")) {
             HStack {
                 TextField("Имя", text: Binding(get: { layer.icon ?? "" }, set: { layer.icon = $0 })).textFieldStyle(.roundedBorder)
                 Button("Выбрать") { pickingIcon = true }
@@ -101,14 +101,14 @@ struct LayerInspector: View {
             Text("Пиксельный значок по имени, любой системный — «sf:имя», или сохранённая картинка — «asset:имя». Имя можно собрать из значения: weather-{{weather.icon}}.")
                 .font(.caption).foregroundStyle(.secondary)
             if (layer.icon ?? "").hasPrefix("sf:") {
-                OptionalIntField("Высота", value: $layer.h, fallback: 8)
+                OptionalIntField(L("Высота"), value: $layer.h, fallback: 8)
             }
             alignPicker
         }
     }
 
     private var rectFields: some View {
-        group("Прямоугольник") {
+        group(L("Прямоугольник")) {
             Picker("Вид", selection: Binding(get: { layer.style ?? "fill" }, set: { layer.style = $0 == "fill" ? nil : $0 })) {
                 Text("Заливка").tag("fill")
                 Text("Рамка").tag("stroke")
@@ -116,7 +116,7 @@ struct LayerInspector: View {
                 Text("Градиент ↓").tag("gradient_v")
             }
             if (layer.style ?? "fill") == "fill" {
-                OptionalIntField("Скругление", value: $layer.radius, fallback: 0)
+                OptionalIntField(L("Скругление"), value: $layer.radius, fallback: 0)
             }
             if (layer.style ?? "").hasPrefix("gradient") {
                 Text("Цвет конца").font(.caption).foregroundStyle(.secondary)
@@ -126,14 +126,14 @@ struct LayerInspector: View {
     }
 
     private var barFields: some View {
-        group("Шкала") {
+        group(L("Шкала")) {
             HStack {
                 TextField("Значение", text: Binding(get: { layer.value ?? "" }, set: { layer.value = $0 })).textFieldStyle(.roundedBorder).font(.callout.monospaced())
                 TokenMenu(widget: widget) { layer.value = $0 }
             }
             HStack {
-                OptionalDoubleField("От", value: $layer.min, fallback: 0)
-                OptionalDoubleField("До", value: $layer.max, fallback: 100)
+                OptionalDoubleField(L("От"), value: $layer.min, fallback: 0)
+                OptionalDoubleField(L("До"), value: $layer.max, fallback: 100)
             }
             Picker("Вид", selection: Binding(get: { layer.style ?? "h" }, set: { layer.style = $0 == "h" ? nil : $0 })) {
                 Text("Слева направо").tag("h")
@@ -142,7 +142,7 @@ struct LayerInspector: View {
                 Text("Сегменты").tag("segments")
             }
             if layer.style == "segments" {
-                OptionalIntField("Сегментов", value: $layer.radius, fallback: 5)
+                OptionalIntField(L("Сегментов"), value: $layer.radius, fallback: 5)
             }
             Text("Цвет пустой части").font(.caption).foregroundStyle(.secondary)
             ColorField(text: Binding(get: { layer.color2 ?? "#28282C" }, set: { layer.color2 = $0 }), widget: widget)
@@ -150,7 +150,7 @@ struct LayerInspector: View {
     }
 
     private var sparkFields: some View {
-        group("График") {
+        group(L("График")) {
             HStack {
                 TextField("История", text: Binding(get: { layer.series ?? "" }, set: { layer.series = $0 })).textFieldStyle(.roundedBorder).font(.callout.monospaced())
                 TokenMenu(widget: widget, onlySeries: true) { layer.series = $0 }
@@ -161,15 +161,15 @@ struct LayerInspector: View {
                 Text("Заливка").tag("area")
             }
             HStack {
-                OptionalDoubleField("Низ", value: $layer.min, fallback: 0)
-                OptionalDoubleField("Верх", value: $layer.max, fallback: 100)
+                OptionalDoubleField(L("Низ"), value: $layer.min, fallback: 0)
+                OptionalDoubleField(L("Верх"), value: $layer.max, fallback: 100)
             }
             Text("Без границ график сам подстраивается под данные.").font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var imageFields: some View {
-        group("Картинка") {
+        group(L("Картинка")) {
             let ids = AssetStore.shared.ids
             if ids.isEmpty {
                 Text("Сохранённых картинок пока нет. Их можно сделать в ИИ-студии или импортировать там же.").font(.callout).foregroundStyle(.secondary)
@@ -186,8 +186,8 @@ struct LayerInspector: View {
     }
 
     private var spectrumFields: some View {
-        group("Спектр звука") {
-            OptionalIntField("Ширина столбика", value: $layer.radius, fallback: 2)
+        group(L("Спектр звука")) {
+            OptionalIntField(L("Ширина столбика"), value: $layer.radius, fallback: 2)
             Text("Цвет конца").font(.caption).foregroundStyle(.secondary)
             ColorField(text: Binding(get: { layer.color2 ?? layer.color ?? "#FFFFFF" }, set: { layer.color2 = $0 }), widget: widget)
             Text("Работает, когда включён раздел «Музыка».").font(.caption).foregroundStyle(.secondary)

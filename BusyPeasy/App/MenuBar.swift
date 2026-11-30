@@ -56,7 +56,7 @@ struct MenuBarPanel: View {
                 Label(musicTitle, systemImage: "waveform").font(.callout).lineLimit(1)
                     .foregroundStyle(music.isOn ? .primary : .secondary)
                 Spacer()
-                Button(music.isOn ? "Остановить" : "Слушать") { music.toggle() }.controlSize(.small)
+                Button(music.isOn ? "Остановить" : L("Слушать")) { music.toggle() }.controlSize(.small)
             }
             if music.isOn {
                 HStack {
@@ -124,14 +124,14 @@ struct MenuBarPanel: View {
 
     private var musicTitle: String {
         switch music.phase {
-        case .off: "Музыка: не слушаю"
-        case .starting: "Музыка: подключаюсь…"
-        case .waitingPermission: "Музыка: жду разрешения"
-        case .waitingForSound: "Музыка: звука пока нет"
-        case .listening: "Музыка: слушаю"
-        case .silent: "Музыка: тишина"
-        case .denied: "Музыка: нет доступа к звуку"
-        case .failed: "Музыка: не получилось"
+        case .off: L("Музыка: не слушаю")
+        case .starting: L("Музыка: подключаюсь…")
+        case .waitingPermission: L("Музыка: жду разрешения")
+        case .waitingForSound: L("Музыка: звука пока нет")
+        case .listening: L("Музыка: слушаю")
+        case .silent: L("Музыка: тишина")
+        case .denied: L("Музыка: нет доступа к звуку")
+        case .failed: L("Музыка: не получилось")
         }
     }
 
@@ -169,7 +169,7 @@ private struct GeneralSettings: View {
                         launchAtLogin = on
                         loginError = nil
                     } catch {
-                        loginError = "Не получилось изменить автозапуск: \(error.localizedDescription)"
+                        loginError = String(localized: "Не получилось изменить автозапуск: \(error.localizedDescription)")
                     }
                 }))
                 if let loginError { Text(loginError).font(.caption).foregroundStyle(.orange) }

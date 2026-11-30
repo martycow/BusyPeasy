@@ -52,7 +52,7 @@ protocol LightDriver: AnyObject, Sendable {
 /// Lamps do not confirm commands, so read the state to see what really happened.
 nonisolated final class GoveeDriver: LightDriver, @unchecked Sendable {
     let id = "govee"
-    let title = "Govee (локальная сеть)"
+    let title = L("Govee (локальная сеть)")
 
     private static let multicast = "239.255.255.250"
     private static let scanPort: UInt16 = 4001
@@ -66,9 +66,9 @@ nonisolated final class GoveeDriver: LightDriver, @unchecked Sendable {
         /// macOS answers "no route" when Local Network access is off, so say where to fix it.
         static func socket() -> NetworkError {
             if errno == EHOSTUNREACH || errno == EHOSTDOWN {
-                return NetworkError(text: "Нет пути к лампам. Разрешите BusyPeasy доступ к локальной сети: Системные настройки → Конфиденциальность и безопасность → Локальная сеть.")
+                return NetworkError(text: L("Нет пути к лампам. Разрешите BusyPeasy доступ к локальной сети: Системные настройки → Конфиденциальность и безопасность → Локальная сеть."))
             }
-            return NetworkError(text: "Ошибка сети при обращении к лампам: \(String(cString: strerror(errno)))")
+            return NetworkError(text: String(localized: "Ошибка сети при обращении к лампам: \(String(cString: strerror(errno)))"))
         }
     }
 
@@ -159,17 +159,17 @@ nonisolated final class GoveeDriver: LightDriver, @unchecked Sendable {
     /// A readable name for a model until the user gives the lamp its own.
     static func defaultName(_ sku: String) -> String {
         let known: [String: String] = [
-            "H6008": "Лампочка", "H6009": "Лампочка", "H6001": "Лампочка", "H6006": "Лампочка", "H600D": "Лампочка",
-            "H610A": "Настенные линии Glide", "H610B": "Настенные линии Glide", "H6061": "Шестиугольники Glide Hexa",
-            "H6072": "Торшер", "H6076": "Торшер", "H6078": "Торшер", "H607C": "Торшер",
-            "H6046": "Подсветка монитора", "H6047": "Подсветка монитора", "H6056": "Световые панели Flow",
-            "H60B2": "Потолочный светильник", "H60A1": "Потолочный светильник", "H6022": "Настольная лампа",
-            "H619A": "Лента", "H619C": "Лента", "H61A2": "Неоновая лента", "H61E1": "Лента",
+            "H6008": L("Лампочка"), "H6009": L("Лампочка"), "H6001": L("Лампочка"), "H6006": L("Лампочка"), "H600D": L("Лампочка"),
+            "H610A": L("Настенные линии Glide"), "H610B": L("Настенные линии Glide"), "H6061": L("Шестиугольники Glide Hexa"),
+            "H6072": L("Торшер"), "H6076": L("Торшер"), "H6078": L("Торшер"), "H607C": L("Торшер"),
+            "H6046": L("Подсветка монитора"), "H6047": L("Подсветка монитора"), "H6056": L("Световые панели Flow"),
+            "H60B2": L("Потолочный светильник"), "H60A1": L("Потолочный светильник"), "H6022": L("Настольная лампа"),
+            "H619A": L("Лента"), "H619C": L("Лента"), "H61A2": L("Неоновая лента"), "H61E1": L("Лента"),
         ]
         if let name = known[sku] { return name }
         // Govee model families: H60xx bulbs and lamps, H61xx strips, H70xx outdoor.
-        if sku.hasPrefix("H61") { return "Лента \(sku)" }
-        if sku.hasPrefix("H70") { return "Уличный свет \(sku)" }
+        if sku.hasPrefix("H61") { return String(localized: "Лента \(sku)") }
+        if sku.hasPrefix("H70") { return String(localized: "Уличный свет \(sku)") }
         return "Govee \(sku)"
     }
 

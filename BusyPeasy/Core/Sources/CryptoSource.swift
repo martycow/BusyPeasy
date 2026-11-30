@@ -4,28 +4,28 @@ import Foundation
 /// Settings: `coin` (CoinGecko id like "bitcoin", or a common ticker like "BTC"), `currency` ("usd", "eur", "rub"…).
 final class CryptoSource: DataSource {
     let prefix = "crypto"
-    let title = "Криптовалюта"
+    let title = L("Криптовалюта")
     let interval: TimeInterval = 180
     let paramKeys = ["coin", "currency"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("crypto.price", "Цена монеты", "59993"),
-        TokenInfo("crypto.short", "Цена коротко, до 5 знаков", "60.0K"),
-        TokenInfo("crypto.change", "Изменение за 24 часа, %", "1.2"),
-        TokenInfo("crypto.changeText", "Изменение со знаком и %", "+1.2%"),
-        TokenInfo("crypto.color", "Зелёный при росте, красный при падении", Tint.up),
-        TokenInfo("crypto.arrow", "Стрелка вверх или вниз", "↑"),
-        TokenInfo("crypto.icon", "Значок тренда", "trend-up"),
-        TokenInfo("crypto.coinIcon", "Значок монеты", "btc"),
-        TokenInfo("crypto.symbol", "Тикер монеты", "BTC"),
-        TokenInfo("crypto.name", "Название монеты", "Bitcoin"),
-        TokenInfo("crypto.high", "Максимум за 24 часа", "60870"),
-        TokenInfo("crypto.low", "Минимум за 24 часа", "58319"),
-        TokenInfo("crypto.range", "Где цена между минимумом и максимумом дня, %", "66"),
-        TokenInfo("crypto.currency", "Валюта цены", "USD"),
-        TokenInfo("crypto.sign", "Знак валюты", "$"),
-        TokenInfo("crypto.rank", "Место по капитализации", "1"),
-        TokenInfo("crypto.price.history", "Цена по часам за последние 3 дня (для графика)", ""),
+        TokenInfo("crypto.price", L("Цена монеты"), "59993"),
+        TokenInfo("crypto.short", L("Цена коротко, до 5 знаков"), "60.0K"),
+        TokenInfo("crypto.change", L("Изменение за 24 часа, %"), "1.2"),
+        TokenInfo("crypto.changeText", L("Изменение со знаком и %"), "+1.2%"),
+        TokenInfo("crypto.color", L("Зелёный при росте, красный при падении"), Tint.up),
+        TokenInfo("crypto.arrow", L("Стрелка вверх или вниз"), "↑"),
+        TokenInfo("crypto.icon", L("Значок тренда"), "trend-up"),
+        TokenInfo("crypto.coinIcon", L("Значок монеты"), "btc"),
+        TokenInfo("crypto.symbol", L("Тикер монеты"), "BTC"),
+        TokenInfo("crypto.name", L("Название монеты"), "Bitcoin"),
+        TokenInfo("crypto.high", L("Максимум за 24 часа"), "60870"),
+        TokenInfo("crypto.low", L("Минимум за 24 часа"), "58319"),
+        TokenInfo("crypto.range", L("Где цена между минимумом и максимумом дня, %"), "66"),
+        TokenInfo("crypto.currency", L("Валюта цены"), "USD"),
+        TokenInfo("crypto.sign", L("Знак валюты"), "$"),
+        TokenInfo("crypto.rank", L("Место по капитализации"), "1"),
+        TokenInfo("crypto.price.history", L("Цена по часам за последние 3 дня (для графика)"), ""),
     ]
 
     var sample: DataContext {
@@ -72,7 +72,7 @@ final class CryptoSource: DataSource {
         case "eur": "€"
         case "gbp": "£"
         case "jpy", "cny": "¥"
-        case "rub": "р"
+        case "rub": L("р")
         default: ""
         }
     }

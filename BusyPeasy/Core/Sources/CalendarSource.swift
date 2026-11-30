@@ -8,28 +8,28 @@ import Foundation
 /// Without access every text value says "нет доступа" and `cal.ok` is 0.
 final class CalendarSource: DataSource {
     let prefix = "cal"
-    let title = "Календарь и напоминания"
+    let title = L("Календарь и напоминания")
     let interval: TimeInterval = 30
     let paramKeys = ["reminders"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("cal.title", "Название ближайшего события", "Созвон с командой"),
-        TokenInfo("cal.time", "Когда оно начнётся, чч:мм", "14:30"),
-        TokenInfo("cal.in", "Сколько минут до него", "25"),
-        TokenInfo("cal.inText", "Сколько до него, словами", "25м"),
-        TokenInfo("cal.day", "сегодня, завтра или дата", "сегодня"),
-        TokenInfo("cal.has", "1, если впереди есть событие", "1"),
-        TokenInfo("cal.soon", "1, если до события 15 минут или меньше", "0"),
-        TokenInfo("cal.color", "Цвет календаря ближайшего события", "#FF9500"),
-        TokenInfo("cal.now", "1, если сейчас идёт событие", "0"),
-        TokenInfo("cal.nowTitle", "Название события, которое идёт сейчас", "Планёрка"),
-        TokenInfo("cal.nowLeft", "Сколько минут до конца события", "12"),
-        TokenInfo("cal.nowPercent", "Сколько процентов события прошло", "60"),
-        TokenInfo("cal.today", "Сколько событий ещё будет сегодня", "3"),
-        TokenInfo("cal.reminders", "Сколько незавершённых напоминаний", "4"),
-        TokenInfo("cal.remindersToday", "Сколько напоминаний на сегодня и просроченных", "2"),
-        TokenInfo("cal.ok", "1, если есть доступ к календарю", "1"),
-        TokenInfo("cal.status", "«ок» или почему нет данных (нет доступа)", "ок"),
+        TokenInfo("cal.title", L("Название ближайшего события"), L("Созвон с командой")),
+        TokenInfo("cal.time", L("Когда оно начнётся, чч:мм"), "14:30"),
+        TokenInfo("cal.in", L("Сколько минут до него"), "25"),
+        TokenInfo("cal.inText", L("Сколько до него, словами"), L("25м")),
+        TokenInfo("cal.day", L("сегодня, завтра или дата"), L("сегодня")),
+        TokenInfo("cal.has", L("1, если впереди есть событие"), "1"),
+        TokenInfo("cal.soon", L("1, если до события 15 минут или меньше"), "0"),
+        TokenInfo("cal.color", L("Цвет календаря ближайшего события"), "#FF9500"),
+        TokenInfo("cal.now", L("1, если сейчас идёт событие"), "0"),
+        TokenInfo("cal.nowTitle", L("Название события, которое идёт сейчас"), L("Планёрка")),
+        TokenInfo("cal.nowLeft", L("Сколько минут до конца события"), "12"),
+        TokenInfo("cal.nowPercent", L("Сколько процентов события прошло"), "60"),
+        TokenInfo("cal.today", L("Сколько событий ещё будет сегодня"), "3"),
+        TokenInfo("cal.reminders", L("Сколько незавершённых напоминаний"), "4"),
+        TokenInfo("cal.remindersToday", L("Сколько напоминаний на сегодня и просроченных"), "2"),
+        TokenInfo("cal.ok", L("1, если есть доступ к календарю"), "1"),
+        TokenInfo("cal.status", L("«ок» или почему нет данных (нет доступа)"), L("ок")),
     ]
 
     var sample: DataContext {
@@ -82,7 +82,7 @@ final class CalendarSource: DataSource {
         } else {
             ctx.set("cal.reminders", 0)
             ctx.set("cal.remindersToday", 0)
-            if wantsReminders { ctx.set("cal.status", "нет доступа") }
+            if wantsReminders { ctx.set("cal.status", L("нет доступа")) }
         }
         return ctx
     }
@@ -110,7 +110,7 @@ final class CalendarSource: DataSource {
 
     nonisolated static func noAccess() -> DataContext {
         var ctx = DataContext()
-        ctx.set("cal.title", "нет доступа")
+        ctx.set("cal.title", L("нет доступа"))
         ctx.set("cal.time", "--:--")
         ctx.set("cal.in", "")
         ctx.set("cal.inText", "")
@@ -126,7 +126,7 @@ final class CalendarSource: DataSource {
         ctx.set("cal.reminders", 0)
         ctx.set("cal.remindersToday", 0)
         ctx.set("cal.ok", "0")
-        ctx.set("cal.status", "нет доступа")
+        ctx.set("cal.status", L("нет доступа"))
         return ctx
     }
 
@@ -137,7 +137,7 @@ final class CalendarSource: DataSource {
         let current = sorted.last { $0.start <= now && $0.end > now }
         let next = sorted.first { $0.start > now }
         ctx.set("cal.ok", "1")
-        ctx.set("cal.status", "ок")
+        ctx.set("cal.status", L("ок"))
 
         if let next {
             let minutes = Int((next.start.timeIntervalSince(now) / 60).rounded(.up))
@@ -150,7 +150,7 @@ final class CalendarSource: DataSource {
             ctx.set("cal.soon", minutes <= 15 ? "1" : "0")
             ctx.set("cal.color", next.color)
         } else {
-            ctx.set("cal.title", "Событий нет")
+            ctx.set("cal.title", L("Событий нет"))
             ctx.set("cal.time", "--:--")
             ctx.set("cal.in", "")
             ctx.set("cal.inText", "")
@@ -182,8 +182,8 @@ final class CalendarSource: DataSource {
 
     nonisolated static func dayName(_ date: Date, now: Date, calendar: Calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
-        if days == 0 { return "сегодня" }
-        if days == 1 { return "завтра" }
+        if days == 0 { return L("сегодня") }
+        if days == 1 { return L("завтра") }
         let c = calendar.dateComponents([.day, .month], from: date)
         return String(format: "%02d.%02d", c.day ?? 1, c.month ?? 1)
     }

@@ -23,9 +23,9 @@ nonisolated struct BusyState: Equatable, Sendable {
 
     /// Short Russian name of the phase.
     var phase: String {
-        if !isRunning { return "свободен" }
-        if paused { return "пауза" }
-        return isRest ? "отдых" : "занят"
+        if !isRunning { return L("свободен") }
+        if paused { return L("пауза") }
+        return isRest ? L("отдых") : L("занят")
     }
 
     init() {}
@@ -205,7 +205,7 @@ final class DeviceModel {
             do {
                 let profile = try await client.busyProfile(slot: slot)
                 guard let snapshot = Self.snapshot(from: profile) else {
-                    lastError = "Бар прислал профиль таймера, который приложение не понимает."
+                    lastError = L("Бар прислал профиль таймера, который приложение не понимает.")
                     return
                 }
                 try await client.setBusySnapshot(snapshot)
@@ -263,22 +263,22 @@ final class DeviceModel {
 /// Timer values for widgets.
 final class BusySource: DataSource {
     let prefix = "busy"
-    let title = "Таймер BUSY Bar"
+    let title = L("Таймер BUSY Bar")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("busy.phase", "Состояние: свободен, занят, отдых, пауза", "занят"),
-        TokenInfo("busy.on", "1, пока идёт сессия", "1"),
-        TokenInfo("busy.isBusy", "1 во время работы (не пауза и не отдых)", "1"),
-        TokenInfo("busy.isRest", "1 во время отдыха", "0"),
-        TokenInfo("busy.paused", "1 на паузе", "0"),
-        TokenInfo("busy.left", "Осталось, мм:сс", "24:10"),
-        TokenInfo("busy.leftMin", "Осталось минут", "24"),
-        TokenInfo("busy.percent", "Сколько процентов интервала прошло", "36"),
-        TokenInfo("busy.interval", "Номер рабочего интервала", "1"),
-        TokenInfo("busy.theme", "Тема сессии", "coding"),
-        TokenInfo("busy.color", "Цвет состояния", "#FF3B30"),
-        TokenInfo("busy.battery", "Заряд батареи бара, %", "100"),
-        TokenInfo("busy.name", "Имя бара", "BUSY Bar"),
+        TokenInfo("busy.phase", L("Состояние: свободен, занят, отдых, пауза"), L("занят")),
+        TokenInfo("busy.on", L("1, пока идёт сессия"), "1"),
+        TokenInfo("busy.isBusy", L("1 во время работы (не пауза и не отдых)"), "1"),
+        TokenInfo("busy.isRest", L("1 во время отдыха"), "0"),
+        TokenInfo("busy.paused", L("1 на паузе"), "0"),
+        TokenInfo("busy.left", L("Осталось, мм:сс"), "24:10"),
+        TokenInfo("busy.leftMin", L("Осталось минут"), "24"),
+        TokenInfo("busy.percent", L("Сколько процентов интервала прошло"), "36"),
+        TokenInfo("busy.interval", L("Номер рабочего интервала"), "1"),
+        TokenInfo("busy.theme", L("Тема сессии"), "coding"),
+        TokenInfo("busy.color", L("Цвет состояния"), "#FF3B30"),
+        TokenInfo("busy.battery", L("Заряд батареи бара, %"), "100"),
+        TokenInfo("busy.name", L("Имя бара"), "BUSY Bar"),
     ]
 
     func now(params: [String: String]) -> DataContext? {

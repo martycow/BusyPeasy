@@ -223,21 +223,21 @@ extension PictureGenerator {
     static func frames(prompt: String, target: PixelTarget, frames: Int, colors: Int, allowText: Bool, provider: any AIProvider, model: String,
                        progress: (String) -> Void = { _ in }) async throws -> FramesAnswer {
         var messages = [AIMessage.user(PixelPrompt.frames(prompt, target: target, frames: frames, colors: colors, allowText: allowText))]
-        progress("Модель рисует кадры по точкам…")
+        progress(L("Модель рисует кадры по точкам…"))
         let first = try await provider.text(AITextRequest(model: model, system: PixelPrompt.system, messages: messages))
         do {
             return try PixelAnswerParser.parseFrames(first, width: target.width, height: target.height, count: frames)
         } catch let error as PixelParseError {
-            progress("Анимация не получилась — модель пробует ещё раз…")
+            progress(L("Анимация не получилась — модель пробует ещё раз…"))
             messages += [.assistant(String(first.prefix(12000))), .user(PixelPrompt.retryFrames(problems: error.problems, target: target, frames: frames))]
             let second = try await provider.text(AITextRequest(model: model, system: PixelPrompt.system, messages: messages))
             do {
                 var answer = try PixelAnswerParser.parseFrames(second, width: target.width, height: target.height, count: frames)
-                answer.notes.insert("Получилось со второй попытки.", at: 0)
+                answer.notes.insert(L("Получилось со второй попытки."), at: 0)
                 return answer
             } catch is PixelParseError {
-                throw AIError(kind: .badAnswer, message: "Модель дважды прислала анимацию, которую не удалось разобрать.",
-                              hint: "Попробуйте ещё раз, возьмите меньше кадров, размер поменьше или модель сильнее.")
+                throw AIError(kind: .badAnswer, message: L("Модель дважды прислала анимацию, которую не удалось разобрать."),
+                              hint: L("Попробуйте ещё раз, возьмите меньше кадров, размер поменьше или модель сильнее."))
             }
         }
     }
@@ -249,20 +249,20 @@ extension PictureGenerator {
             let text = PixelPrompt.spriteSheet(prompt, target: target, sheet: sheet, frames: frames, colors: colors, allowText: allowText)
             let data = try await provider.image(AIImageRequest(model: model, prompt: text, size: sheet.size, quality: quality))
             guard let source = CGImageSourceCreateWithData(data as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-                throw AIError(kind: .badAnswer, message: "Модель прислала файл, который не открывается как картинка.", hint: "Попробуйте ещё раз.")
+                throw AIError(kind: .badAnswer, message: L("Модель прислала файл, который не открывается как картинка."), hint: L("Попробуйте ещё раз."))
             }
             let cut = sheet.cut(image, frames: frames)
             guard cut.count >= 2 else {
-                throw AIError(kind: .badAnswer, message: "Из картинки модели не получилось вырезать кадры.", hint: "Попробуйте ещё раз или способ «По точкам».")
+                throw AIError(kind: .badAnswer, message: L("Из картинки модели не получилось вырезать кадры."), hint: L("Попробуйте ещё раз или способ «По точкам»."))
             }
             return cut
         }
-        progress("Модель рисует лист с кадрами…")
+        progress(L("Модель рисует лист с кадрами…"))
         let sheet = SpriteSheet.plan(for: target, frames: frames, model: model)
         do {
             return try await ask(sheet)
         } catch let error as AIError where error.kind == .badRequest && isAboutSize(error.detail) {
-            progress("Этот размер модель не умеет — пробуем обычный…")
+            progress(L("Этот размер модель не умеет — пробуем обычный…"))
             return try await ask(SpriteSheet.plan(for: target, frames: frames, model: ""))
         }
     }

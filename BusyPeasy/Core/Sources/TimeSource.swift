@@ -3,48 +3,48 @@ import Foundation
 /// Clock and calendar values. The widget setting `tz` (for example "Europe/Berlin") gives another city's time.
 final class TimeSource: DataSource {
     let prefix = "time"
-    let title = "Время и дата"
+    let title = L("Время и дата")
     let paramKeys = ["tz"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("time.HH", "Часы, 24-часовой формат", "18"),
-        TokenInfo("time.hh", "Часы, 12-часовой формат", "06"),
-        TokenInfo("time.h", "Часы без нуля впереди", "6"),
-        TokenInfo("time.mm", "Минуты", "42"),
-        TokenInfo("time.ss", "Секунды", "07"),
-        TokenInfo("time.ampm", "AM или PM", "PM"),
-        TokenInfo("time.colon", "Двоеточие, которое мигает раз в секунду", ":"),
-        TokenInfo("time.day", "Число месяца", "29"),
-        TokenInfo("time.month", "Номер месяца", "11"),
-        TokenInfo("time.year", "Год", "2026"),
-        TokenInfo("time.yy", "Год, две цифры", "26"),
-        TokenInfo("time.weekday", "День недели коротко", "Вс"),
-        TokenInfo("time.weekdayFull", "День недели", "Воскресенье"),
-        TokenInfo("time.weekdayEn", "День недели по-английски", "Sun"),
-        TokenInfo("time.monthName", "Месяц коротко", "ноя"),
-        TokenInfo("time.monthFull", "Месяц", "ноября"),
-        TokenInfo("time.monthEn", "Месяц по-английски", "Nov"),
-        TokenInfo("time.week", "Номер недели", "48"),
-        TokenInfo("time.dayOfYear", "День года", "333"),
-        TokenInfo("time.dayPercent", "Сколько процентов дня прошло", "78"),
-        TokenInfo("time.weekPercent", "Сколько процентов недели прошло", "96"),
-        TokenInfo("time.monthPercent", "Сколько процентов месяца прошло", "97"),
-        TokenInfo("time.yearPercent", "Сколько процентов года прошло", "91"),
-        TokenInfo("time.unix", "Секунды с 1970 года", "1795919000"),
-        TokenInfo("time.zone", "Сокращение часового пояса", "PST"),
-        TokenInfo("time.city", "Город из настройки tz", "Berlin"),
-        TokenInfo("time.partOfDay", "Утро, день, вечер или ночь", "вечер"),
-        TokenInfo("time.isNight", "1 ночью (22:00–06:59), иначе 0", "0"),
-        TokenInfo("time.binH", "Часы в двоичном виде", "10010"),
-        TokenInfo("time.binM", "Минуты в двоичном виде", "101010"),
-        TokenInfo("time.hex", "Время как цвет #HHMMSS", "#184207"),
+        TokenInfo("time.HH", L("Часы, 24-часовой формат"), "18"),
+        TokenInfo("time.hh", L("Часы, 12-часовой формат"), "06"),
+        TokenInfo("time.h", L("Часы без нуля впереди"), "6"),
+        TokenInfo("time.mm", L("Минуты"), "42"),
+        TokenInfo("time.ss", L("Секунды"), "07"),
+        TokenInfo("time.ampm", L("AM или PM"), "PM"),
+        TokenInfo("time.colon", L("Двоеточие, которое мигает раз в секунду"), ":"),
+        TokenInfo("time.day", L("Число месяца"), "29"),
+        TokenInfo("time.month", L("Номер месяца"), "11"),
+        TokenInfo("time.year", L("Год"), "2026"),
+        TokenInfo("time.yy", L("Год, две цифры"), "26"),
+        TokenInfo("time.weekday", L("День недели коротко"), L("Вс")),
+        TokenInfo("time.weekdayFull", L("День недели"), L("Воскресенье")),
+        TokenInfo("time.weekdayEn", L("День недели по-английски"), "Sun"),
+        TokenInfo("time.monthName", L("Месяц коротко"), L("ноя")),
+        TokenInfo("time.monthFull", L("Месяц"), L("ноября")),
+        TokenInfo("time.monthEn", L("Месяц по-английски"), "Nov"),
+        TokenInfo("time.week", L("Номер недели"), "48"),
+        TokenInfo("time.dayOfYear", L("День года"), "333"),
+        TokenInfo("time.dayPercent", L("Сколько процентов дня прошло"), "78"),
+        TokenInfo("time.weekPercent", L("Сколько процентов недели прошло"), "96"),
+        TokenInfo("time.monthPercent", L("Сколько процентов месяца прошло"), "97"),
+        TokenInfo("time.yearPercent", L("Сколько процентов года прошло"), "91"),
+        TokenInfo("time.unix", L("Секунды с 1970 года"), "1795919000"),
+        TokenInfo("time.zone", L("Сокращение часового пояса"), "PST"),
+        TokenInfo("time.city", L("Город из настройки tz"), "Berlin"),
+        TokenInfo("time.partOfDay", L("Утро, день, вечер или ночь"), L("вечер")),
+        TokenInfo("time.isNight", L("1 ночью (22:00–06:59), иначе 0"), "0"),
+        TokenInfo("time.binH", L("Часы в двоичном виде"), "10010"),
+        TokenInfo("time.binM", L("Минуты в двоичном виде"), "101010"),
+        TokenInfo("time.hex", L("Время как цвет #HHMMSS"), "#184207"),
     ]
 
-    private static let weekdaysShort = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
-    private static let weekdaysFull = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"]
+    private static let weekdaysShort = [L("Вс"), L("Пн"), L("Вт"), L("Ср"), L("Чт"), L("Пт"), L("Сб")]
+    private static let weekdaysFull = [L("Воскресенье"), L("Понедельник"), L("Вторник"), L("Среда"), L("Четверг"), L("Пятница"), L("Суббота")]
     private static let weekdaysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    private static let monthsShort = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
-    private static let monthsFull = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+    private static let monthsShort = [L("янв"), L("фев"), L("мар"), L("апр"), L("май"), L("июн"), L("июл"), L("авг"), L("сен"), L("окт"), L("ноя"), L("дек")]
+    private static let monthsFull = [L("января"), L("февраля"), L("марта"), L("апреля"), L("мая"), L("июня"), L("июля"), L("августа"), L("сентября"), L("октября"), L("ноября"), L("декабря")]
     private static let monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
     func now(params: [String: String]) -> DataContext? {
@@ -100,10 +100,10 @@ final class TimeSource: DataSource {
         ctx.set("time.city", zone.identifier.split(separator: "/").last.map { $0.replacingOccurrences(of: "_", with: " ") } ?? "")
         let part: String
         switch h {
-        case 5..<12: part = "утро"
-        case 12..<17: part = "день"
-        case 17..<23: part = "вечер"
-        default: part = "ночь"
+        case 5..<12: part = L("утро")
+        case 12..<17: part = L("день")
+        case 17..<23: part = L("вечер")
+        default: part = L("ночь")
         }
         ctx.set("time.partOfDay", part)
         ctx.set("time.isNight", h >= 22 || h < 7 ? "1" : "0")

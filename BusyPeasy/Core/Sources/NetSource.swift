@@ -8,23 +8,23 @@ import Network
 /// The public address comes from api.ipify.org (free, no key), asked every 15 minutes and when the network changes.
 final class NetSource: DataSource {
     let prefix = "net"
-    let title = "Интернет"
+    let title = L("Интернет")
     let interval: TimeInterval = 5
     let paramKeys = ["host"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("net.online", "1, если интернет есть", "1"),
-        TokenInfo("net.ping", "Отклик, мс", "23"),
-        TokenInfo("net.pingText", "Отклик с единицей, или «нет»", "23мс"),
-        TokenInfo("net.quality", "Оценка связи словом", "Отлично"),
-        TokenInfo("net.level", "Оценка связи: 4 — отлично … 0 — нет сети", "4"),
-        TokenInfo("net.color", "Цвет оценки связи", "#34C759"),
-        TokenInfo("net.loss", "Сколько проверок не прошло, %", "0"),
-        TokenInfo("net.type", "Wi-Fi, Кабель, Сотовая или Нет", "Wi-Fi"),
-        TokenInfo("net.icon", "Значок: wifi или wifi-off", "wifi"),
-        TokenInfo("net.ip", "Внешний IP-адрес", "203.0.113.42"),
-        TokenInfo("net.host", "Какой адрес проверяется", "1.1.1.1"),
-        TokenInfo("net.ping.history", "История отклика (для графика)", ""),
+        TokenInfo("net.online", L("1, если интернет есть"), "1"),
+        TokenInfo("net.ping", L("Отклик, мс"), "23"),
+        TokenInfo("net.pingText", L("Отклик с единицей, или «нет»"), L("23мс")),
+        TokenInfo("net.quality", L("Оценка связи словом"), L("Отлично")),
+        TokenInfo("net.level", L("Оценка связи: 4 — отлично … 0 — нет сети"), "4"),
+        TokenInfo("net.color", L("Цвет оценки связи"), "#34C759"),
+        TokenInfo("net.loss", L("Сколько проверок не прошло, %"), "0"),
+        TokenInfo("net.type", L("Wi-Fi, Кабель, Сотовая или Нет"), "Wi-Fi"),
+        TokenInfo("net.icon", L("Значок: wifi или wifi-off"), "wifi"),
+        TokenInfo("net.ip", L("Внешний IP-адрес"), "203.0.113.42"),
+        TokenInfo("net.host", L("Какой адрес проверяется"), "1.1.1.1"),
+        TokenInfo("net.ping.history", L("История отклика (для графика)"), ""),
     ]
 
     var sample: DataContext {
@@ -99,12 +99,12 @@ final class NetSource: DataSource {
     }
 
     nonisolated static func quality(_ ms: Double?) -> (text: String, level: Int, color: String) {
-        guard let ms else { return ("Нет сети", 0, "#FF3B30") }
+        guard let ms else { return (L("Нет сети"), 0, "#FF3B30") }
         switch ms {
-        case ..<40: return ("Отлично", 4, "#34C759")
-        case ..<90: return ("Хорошо", 3, "#A0DC3C")
-        case ..<200: return ("Средне", 2, "#FFD60A")
-        default: return ("Плохо", 1, "#FF9500")
+        case ..<40: return (L("Отлично"), 4, "#34C759")
+        case ..<90: return (L("Хорошо"), 3, "#A0DC3C")
+        case ..<200: return (L("Средне"), 2, "#FFD60A")
+        default: return (L("Плохо"), 1, "#FF9500")
         }
     }
 
@@ -114,19 +114,19 @@ final class NetSource: DataSource {
         ctx.set("net.online", online ? "1" : "0")
         if let ping {
             ctx.set("net.ping", ping)
-            ctx.set("net.pingText", "\(Int(ping.rounded()))мс")
+            ctx.set("net.pingText", String(localized: "\(Int(ping.rounded()))мс"))
         } else {
             ctx.set("net.ping", "")
-            ctx.set("net.pingText", "нет")
+            ctx.set("net.pingText", L("нет"))
         }
         // a missed check while the link is up is "slow", not "no network"
-        ctx.set("net.quality", online && ping == nil ? "Плохо" : grade.text)
+        ctx.set("net.quality", online && ping == nil ? L("Плохо") : grade.text)
         ctx.set("net.level", Double(online && ping == nil ? 1 : grade.level))
         ctx.set("net.color", online && ping == nil ? "#FF9500" : grade.color)
         ctx.set("net.loss", loss)
-        ctx.set("net.type", online ? type : "Нет")
+        ctx.set("net.type", online ? type : L("Нет"))
         ctx.set("net.icon", online ? "wifi" : "wifi-off")
-        ctx.set("net.ip", ip.isEmpty ? (online ? "…" : "нет сети") : ip)
+        ctx.set("net.ip", ip.isEmpty ? (online ? "…" : L("нет сети")) : ip)
         ctx.set("net.host", host)
         return ctx
     }
@@ -194,9 +194,9 @@ private nonisolated final class PathWatcher: @unchecked Sendable {
             guard let self else { return }
             let type: String
             if path.usesInterfaceType(.wifi) { type = "Wi-Fi" }
-            else if path.usesInterfaceType(.wiredEthernet) { type = "Кабель" }
-            else if path.usesInterfaceType(.cellular) { type = "Сотовая" }
-            else { type = "Сеть" }
+            else if path.usesInterfaceType(.wiredEthernet) { type = L("Кабель") }
+            else if path.usesInterfaceType(.cellular) { type = L("Сотовая") }
+            else { type = L("Сеть") }
             self.lock.lock()
             self.current = Snapshot(online: path.status == .satisfied, type: type, generation: self.current.generation + 1)
             self.lock.unlock()

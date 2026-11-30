@@ -7,31 +7,31 @@ import Foundation
 /// the main city of the system time zone (rough: the day length can be off by tens of minutes far from that city).
 final class SkySource: DataSource {
     let prefix = "sky"
-    let title = "Луна и солнце"
+    let title = L("Луна и солнце")
     let paramKeys = ["lat", "lon"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("sky.moon", "Фаза луны", "Растущая луна"),
-        TokenInfo("sky.moonShort", "Фаза луны коротко", "Растёт"),
-        TokenInfo("sky.moonPercent", "Сколько процентов диска освещено", "73"),
-        TokenInfo("sky.moonIcon", "Значок фазы: moon-0 … moon-7", "moon-3"),
-        TokenInfo("sky.moonAge", "Возраст луны, дней", "10"),
-        TokenInfo("sky.moonCycle", "Сколько процентов лунного месяца прошло", "34"),
-        TokenInfo("sky.toFull", "Дней до полнолуния", "5"),
-        TokenInfo("sky.toNew", "Дней до новолуния", "20"),
-        TokenInfo("sky.sunrise", "Восход, чч:мм", "08:31"),
-        TokenInfo("sky.sunset", "Закат, чч:мм", "16:02"),
-        TokenInfo("sky.dayLength", "Долгота дня, ч:мм", "7:31"),
-        TokenInfo("sky.dayMinutes", "Долгота дня в минутах", "451"),
-        TokenInfo("sky.dayDelta", "На сколько минут день длиннее вчерашнего", "-2"),
-        TokenInfo("sky.sunPercent", "Какая часть светового дня прошла, %", "64"),
-        TokenInfo("sky.isDay", "1, пока солнце над горизонтом", "1"),
-        TokenInfo("sky.sunIcon", "Значок: sun днём, moon ночью", "sun"),
-        TokenInfo("sky.next", "Что ближе: восход или закат", "закат"),
-        TokenInfo("sky.nextTime", "Время ближайшего восхода или заката", "16:02"),
-        TokenInfo("sky.nextIn", "Сколько до него", "2ч 41м"),
-        TokenInfo("sky.zodiac", "Знак зодиака по дате", "Стрелец"),
-        TokenInfo("sky.season", "Время года", "осень"),
+        TokenInfo("sky.moon", L("Фаза луны"), L("Растущая луна")),
+        TokenInfo("sky.moonShort", L("Фаза луны коротко"), L("Растёт")),
+        TokenInfo("sky.moonPercent", L("Сколько процентов диска освещено"), "73"),
+        TokenInfo("sky.moonIcon", L("Значок фазы: moon-0 … moon-7"), "moon-3"),
+        TokenInfo("sky.moonAge", L("Возраст луны, дней"), "10"),
+        TokenInfo("sky.moonCycle", L("Сколько процентов лунного месяца прошло"), "34"),
+        TokenInfo("sky.toFull", L("Дней до полнолуния"), "5"),
+        TokenInfo("sky.toNew", L("Дней до новолуния"), "20"),
+        TokenInfo("sky.sunrise", L("Восход, чч:мм"), "08:31"),
+        TokenInfo("sky.sunset", L("Закат, чч:мм"), "16:02"),
+        TokenInfo("sky.dayLength", L("Долгота дня, ч:мм"), "7:31"),
+        TokenInfo("sky.dayMinutes", L("Долгота дня в минутах"), "451"),
+        TokenInfo("sky.dayDelta", L("На сколько минут день длиннее вчерашнего"), "-2"),
+        TokenInfo("sky.sunPercent", L("Какая часть светового дня прошла, %"), "64"),
+        TokenInfo("sky.isDay", L("1, пока солнце над горизонтом"), "1"),
+        TokenInfo("sky.sunIcon", L("Значок: sun днём, moon ночью"), "sun"),
+        TokenInfo("sky.next", L("Что ближе: восход или закат"), L("закат")),
+        TokenInfo("sky.nextTime", L("Время ближайшего восхода или заката"), "16:02"),
+        TokenInfo("sky.nextIn", L("Сколько до него"), L("2ч 41м")),
+        TokenInfo("sky.zodiac", L("Знак зодиака по дате"), L("Стрелец")),
+        TokenInfo("sky.season", L("Время года"), L("осень")),
     ]
 
     private var cached: [String: (at: Date, ctx: DataContext)] = [:]
@@ -75,8 +75,8 @@ final class SkySource: DataSource {
         Int((age / synodicMonth * 8).rounded()) % 8
     }
 
-    nonisolated static let moonNames = ["Новолуние", "Молодая луна", "Первая четверть", "Растущая луна", "Полнолуние", "Убывающая луна", "Последняя четверть", "Старая луна"]
-    nonisolated static let moonShort = ["Новая", "Молодая", "Половина", "Растёт", "Полная", "Убывает", "Половина", "Старая"]
+    nonisolated static let moonNames = [L("Новолуние"), L("Молодая луна"), L("Первая четверть"), L("Растущая луна"), L("Полнолуние"), L("Убывающая луна"), L("Последняя четверть"), L("Старая луна")]
+    nonisolated static let moonShort = [L("Новая"), L("Молодая"), L("Половина"), L("Растёт"), L("Полная"), L("Убывает"), L("Половина"), L("Старая")]
 
     // MARK: Sun
 
@@ -119,13 +119,13 @@ final class SkySource: DataSource {
     nonisolated static func zodiac(month: Int, day: Int) -> String {
         // the sign that starts on `day` of each month, and the one before it
         let starts = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22]
-        let names = ["Козерог", "Водолей", "Рыбы", "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева", "Весы", "Скорпион", "Стрелец"]
+        let names = [L("Козерог"), L("Водолей"), L("Рыбы"), L("Овен"), L("Телец"), L("Близнецы"), L("Рак"), L("Лев"), L("Дева"), L("Весы"), L("Скорпион"), L("Стрелец")]
         let m = max(1, min(12, month))
         return day >= starts[m - 1] ? names[m % 12] : names[m - 1]
     }
 
     nonisolated static func season(month: Int, north: Bool) -> String {
-        let names = ["зима", "весна", "лето", "осень"]
+        let names = [L("зима"), L("весна"), L("лето"), L("осень")]
         let index = (max(1, min(12, month)) % 12) / 3
         return names[north ? index : (index + 2) % 4]
     }
@@ -174,12 +174,12 @@ final class SkySource: DataSource {
             ctx.set("sky.sunIcon", isDay ? "sun" : "moon")
             ctx.set("sky.sunPercent", isDay ? date.timeIntervalSince(rise) / set.timeIntervalSince(rise) * 100 : (date < rise ? 0 : 100))
             // the next sunrise or sunset
-            var next = (name: "закат", at: set)
+            var next = (name: L("закат"), at: set)
             if date < rise {
-                next = ("восход", rise)
+                next = (L("восход"), rise)
             } else if date >= set {
                 let tomorrow = sun(on: date.addingTimeInterval(86400), lat: lat, lon: lon, zone: zone)
-                next = ("восход", tomorrow.rise ?? rise.addingTimeInterval(86400))
+                next = (L("восход"), tomorrow.rise ?? rise.addingTimeInterval(86400))
             }
             ctx.set("sky.next", next.name)
             ctx.set("sky.nextTime", Fmt.hhmm(next.at, zone: zone))
@@ -188,7 +188,7 @@ final class SkySource: DataSource {
             // polar day or polar night
             let polarDay = today.dayMinutes > 0
             ctx.set("sky.sunrise", "--:--"); ctx.set("sky.sunset", "--:--"); ctx.set("sky.nextTime", "--:--")
-            ctx.set("sky.next", polarDay ? "полярный день" : "полярная ночь")
+            ctx.set("sky.next", polarDay ? L("полярный день") : L("полярная ночь"))
             ctx.set("sky.nextIn", "")
             ctx.set("sky.isDay", polarDay ? "1" : "0")
             ctx.set("sky.sunIcon", polarDay ? "sun" : "moon")

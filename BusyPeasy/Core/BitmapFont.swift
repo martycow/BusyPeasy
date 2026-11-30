@@ -26,13 +26,13 @@ nonisolated enum FontID: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var title: String {
         switch self {
-        case .tiny: "Крошечный 4×6"
-        case .small: "Мелкий 5×7"
-        case .medium: "Средний 5×8"
-        case .normal: "Обычный 6×10"
-        case .bold: "Жирный 6×13"
-        case .large: "Крупный 7×13"
-        case .huge: "Огромный 9×15"
+        case .tiny: L("Крошечный 4×6")
+        case .small: L("Мелкий 5×7")
+        case .medium: L("Средний 5×8")
+        case .normal: L("Обычный 6×10")
+        case .bold: L("Жирный 6×13")
+        case .large: L("Крупный 7×13")
+        case .huge: L("Огромный 9×15")
         }
     }
 }

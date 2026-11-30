@@ -199,20 +199,20 @@ enum ContactSheet {
                     let drawn = WidgetRenderer.render(widget, size: size, ctx: ctx, params: [:], time: 0.2)
                     cell.blit(drawn, x: 0, y: 0)
                     sheet.blit(cell, x: x, y: row * rowH)
-                    if drawn.isBlank { report.append("\(widget.id) \(size.rawValue): пусто") }
+                    if drawn.isBlank { report.append(String(localized: "\(widget.id) \(size.rawValue): пусто")) }
                     x += size.width + 2
                 }
                 let missing = widget.sources.filter { DataHub.shared.source($0) == nil }
-                if !missing.isEmpty { report.append("\(widget.id): нет источника данных \(missing.sorted().joined(separator: ", "))") }
+                if !missing.isEmpty { report.append(String(localized: "\(widget.id): нет источника данных \(missing.sorted().joined(separator: ", "))")) }
                 let known = Set(ctx.values.keys).union(ctx.numbers.keys).union(ctx.series.keys)
                 let unknown = widget.dataKeys.filter { !known.contains($0) }
-                if !unknown.isEmpty { report.append("\(widget.id): неизвестные значения \(unknown.sorted().joined(separator: ", "))") }
+                if !unknown.isEmpty { report.append(String(localized: "\(widget.id): неизвестные значения \(unknown.sorted().joined(separator: ", "))")) }
             }
             try? sheet.pngData(scale: 6)?.write(to: folder.appendingPathComponent("sheet-\(n + 1).png"))
             let names = chunk.enumerated().map { "\($0 + 1). \($1.id) — \($1.name)" }.joined(separator: "\n")
             try? names.write(to: folder.appendingPathComponent("sheet-\(n + 1).txt"), atomically: true, encoding: .utf8)
         }
-        report.insert("Виджетов: \(widgets.count). Источников данных: \(DataHub.shared.sources.count).", at: 0)
+        report.insert(String(localized: "Виджетов: \(widgets.count). Источников данных: \(DataHub.shared.sources.count)."), at: 0)
         try? report.joined(separator: "\n").write(to: folder.appendingPathComponent("sheet.txt"), atomically: true, encoding: .utf8)
         print(report.joined(separator: "\n"))
     }

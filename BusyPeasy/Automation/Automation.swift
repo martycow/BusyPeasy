@@ -8,11 +8,11 @@ nonisolated enum RuleTrigger: String, Codable, CaseIterable, Sendable, Identifia
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .busyStarted: "Началась работа (BUSY)"
-        case .busyEnded: "Сессия закончилась"
-        case .restStarted: "Начался отдых"
-        case .paused: "Сессия на паузе"
-        case .appLaunched: "BusyPeasy запустился"
+        case .busyStarted: L("Началась работа (BUSY)")
+        case .busyEnded: L("Сессия закончилась")
+        case .restStarted: L("Начался отдых")
+        case .paused: L("Сессия на паузе")
+        case .appLaunched: L("BusyPeasy запустился")
         }
     }
     var symbol: String {
@@ -33,14 +33,14 @@ nonisolated struct RuleAction: Codable, Hashable, Sendable, Identifiable {
 
         var title: String {
             switch self {
-            case .lightScene: "Включить сцену света"
-            case .lightsOff: "Выключить весь свет"
-            case .lightsRestore: "Вернуть свет как было"
-            case .lightsColor: "Покрасить весь свет"
-            case .sound: "Проиграть звук на баре"
-            case .led: "Мигнуть лампочкой бара"
-            case .message: "Показать сообщение на баре"
-            case .page: "Открыть страницу на баре"
+            case .lightScene: L("Включить сцену света")
+            case .lightsOff: L("Выключить весь свет")
+            case .lightsRestore: L("Вернуть свет как было")
+            case .lightsColor: L("Покрасить весь свет")
+            case .sound: L("Проиграть звук на баре")
+            case .led: L("Мигнуть лампочкой бара")
+            case .message: L("Показать сообщение на баре")
+            case .page: L("Открыть страницу на баре")
             }
         }
     }

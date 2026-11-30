@@ -7,26 +7,26 @@ import Foundation
 /// year for a date later in that year, otherwise one year before the target.
 final class CountSource: DataSource {
     let prefix = "count"
-    let title = "Обратный отсчёт"
+    let title = L("Обратный отсчёт")
     let paramKeys = ["date", "start"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("count.days", "Осталось дней (целых)", "32"),
-        TokenInfo("count.hours", "Часы сверх дней", "05"),
-        TokenInfo("count.minutes", "Минуты сверх часов", "38"),
-        TokenInfo("count.seconds", "Секунды сверх минут", "12"),
-        TokenInfo("count.text", "Осталось: дд:чч:мм", "32:05:38"),
-        TokenInfo("count.clock", "Осталось: чч:мм:сс (часы не ограничены)", "773:38:12"),
-        TokenInfo("count.short", "Осталось коротко: 32д, 5ч, 38м или 12с", "32д"),
-        TokenInfo("count.daysWord", "Слово «день» в нужной форме", "дня"),
-        TokenInfo("count.totalHours", "Осталось всего часов", "773"),
-        TokenInfo("count.totalMinutes", "Осталось всего минут", "46418"),
-        TokenInfo("count.weeks", "Осталось недель", "4"),
-        TokenInfo("count.percent", "Сколько процентов пути от начала до даты пройдено", "91"),
-        TokenInfo("count.done", "1, когда дата наступила", "0"),
-        TokenInfo("count.since", "Сколько дней прошло после даты", "0"),
-        TokenInfo("count.date", "Дата цели, дд.мм", "01.01"),
-        TokenInfo("count.ok", "1, если дата понятна", "1"),
+        TokenInfo("count.days", L("Осталось дней (целых)"), "32"),
+        TokenInfo("count.hours", L("Часы сверх дней"), "05"),
+        TokenInfo("count.minutes", L("Минуты сверх часов"), "38"),
+        TokenInfo("count.seconds", L("Секунды сверх минут"), "12"),
+        TokenInfo("count.text", L("Осталось: дд:чч:мм"), "32:05:38"),
+        TokenInfo("count.clock", L("Осталось: чч:мм:сс (часы не ограничены)"), "773:38:12"),
+        TokenInfo("count.short", L("Осталось коротко: 32д, 5ч, 38м или 12с"), L("32д")),
+        TokenInfo("count.daysWord", L("Слово «день» в нужной форме"), L("дня")),
+        TokenInfo("count.totalHours", L("Осталось всего часов"), "773"),
+        TokenInfo("count.totalMinutes", L("Осталось всего минут"), "46418"),
+        TokenInfo("count.weeks", L("Осталось недель"), "4"),
+        TokenInfo("count.percent", L("Сколько процентов пути от начала до даты пройдено"), "91"),
+        TokenInfo("count.done", L("1, когда дата наступила"), "0"),
+        TokenInfo("count.since", L("Сколько дней прошло после даты"), "0"),
+        TokenInfo("count.date", L("Дата цели, дд.мм"), "01.01"),
+        TokenInfo("count.ok", L("1, если дата понятна"), "1"),
     ]
 
     func now(params: [String: String]) -> DataContext? {
@@ -80,12 +80,12 @@ final class CountSource: DataSource {
         ctx.set("count.clock", done ? "00:00:00" : "\(two(s / 3600)):\(two(minutes)):\(two(seconds))")
         let short: String
         if done { short = "0" }
-        else if days > 0 { short = "\(days)д" }
-        else if hours > 0 { short = "\(hours)ч" }
-        else if minutes > 0 { short = "\(minutes)м" }
-        else { short = "\(seconds)с" }
+        else if days > 0 { short = String(localized: "\(days)д") }
+        else if hours > 0 { short = String(localized: "\(hours)ч") }
+        else if minutes > 0 { short = String(localized: "\(minutes)м") }
+        else { short = String(localized: "\(seconds)с") }
         ctx.set("count.short", short)
-        ctx.set("count.daysWord", Fmt.plural(done ? 0 : days, "день", "дня", "дней"))
+        ctx.set("count.daysWord", Fmt.plural(done ? 0 : days, L("день"), L("дня"), L("дней")))
         ctx.set("count.totalHours", Double(done ? 0 : s / 3600))
         ctx.set("count.totalMinutes", Double(done ? 0 : s / 60))
         ctx.set("count.weeks", Double(done ? 0 : days / 7))

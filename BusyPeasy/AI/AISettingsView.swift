@@ -23,9 +23,9 @@ struct AISettingsView: View {
 
             Section {
                 SecureField("Ключ API", text: $settings.openAIKey, prompt: Text("sk-…"))
-                modelField("Модель для текста", text: textModel(.openai), placeholder: OpenAIProvider.defaultTextModel,
+                modelField(L("Модель для текста"), text: textModel(.openai), placeholder: OpenAIProvider.defaultTextModel,
                            list: settings.textModelList(.openai))
-                modelField("Модель для картинок", text: $settings.imageModel, placeholder: OpenAIProvider.defaultImageModel,
+                modelField(L("Модель для картинок"), text: $settings.imageModel, placeholder: OpenAIProvider.defaultImageModel,
                            list: settings.imageModelList)
                 tools(.openai)
             } header: {
@@ -40,7 +40,7 @@ struct AISettingsView: View {
 
             Section {
                 SecureField("Ключ API", text: $settings.anthropicKey, prompt: Text("sk-ant-…"))
-                modelField("Модель", text: textModel(.anthropic), placeholder: AnthropicProvider.defaultTextModel,
+                modelField(L("Модель"), text: textModel(.anthropic), placeholder: AnthropicProvider.defaultTextModel,
                            list: settings.textModelList(.anthropic))
                 tools(.anthropic)
             } header: {
@@ -58,8 +58,8 @@ struct AISettingsView: View {
                 if settings.lmStudioURL != LMStudioProvider.defaultURL {
                     Button("Вернуть обычный адрес \(LMStudioProvider.defaultURL)") { settings.lmStudioURL = LMStudioProvider.defaultURL }
                 }
-                SecureField("Токен (если включён в LM Studio)", text: $settings.lmStudioToken, prompt: Text("обычно не нужен"))
-                modelField("Модель", text: textModel(.lmstudio), placeholder: "первая подходящая из списка",
+                SecureField("Токен (если включён в LM Studio)", text: $settings.lmStudioToken, prompt: Text(L("обычно не нужен")))
+                modelField(L("Модель"), text: textModel(.lmstudio), placeholder: L("первая подходящая из списка"),
                            list: settings.textModelList(.lmstudio))
                 tools(.lmstudio)
             } header: {
@@ -124,7 +124,7 @@ struct AISettingsView: View {
             }
             .disabled(busy || !settings.isConfigured(id))
             if !settings.isConfigured(id) {
-                Text(id.needsKey ? "Вставьте ключ, чтобы проверить и загрузить модели." : "Укажите адрес сервера.")
+                Text(id.needsKey ? "Вставьте ключ, чтобы проверить и загрузить модели." : L("Укажите адрес сервера."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

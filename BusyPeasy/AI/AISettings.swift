@@ -105,7 +105,7 @@ final class AISettings {
             remember(list, for: id)
         }
         guard let pick = LMStudioProvider.preferred(in: list) else {
-            throw AIError(kind: .modelNotLoaded, message: "В LM Studio нет ни одной модели.", hint: "Скачайте модель в LM Studio (например, Qwen) и загрузите её.")
+            throw AIError(kind: .modelNotLoaded, message: L("В LM Studio нет ни одной модели."), hint: L("Скачайте модель в LM Studio (например, Qwen) и загрузите её."))
         }
         return pick
     }
@@ -172,28 +172,28 @@ final class AISettings {
         var lines: [String] = []
         switch id {
         case .openai, .anthropic:
-            lines.append("Ключ работает. Моделей для текста: \(text.count).")
+            lines.append(String(localized: "Ключ работает. Моделей для текста: \(text.count)."))
             if id == .openai {
                 let images = models.filter(\.makesImages)
-                lines.append(images.isEmpty ? "Моделей для картинок у этого ключа нет: рисовать получится только способом «По точкам»."
-                                            : "Моделей для картинок: \(images.count).")
+                lines.append(images.isEmpty ? L("Моделей для картинок у этого ключа нет: рисовать получится только способом «По точкам».")
+                                            : String(localized: "Моделей для картинок: \(images.count)."))
                 if !images.isEmpty, !images.contains(where: { $0.id == imageModel }) {
-                    lines.append("Выбранной модели для картинок «\(imageModel)» в списке нет — выберите другую.")
+                    lines.append(String(localized: "Выбранной модели для картинок «\(imageModel)» в списке нет — выберите другую."))
                 }
             }
             if !text.contains(where: { $0.id == textModel }) {
-                lines.append("Выбранной модели «\(textModel)» в списке нет — выберите другую.")
+                lines.append(String(localized: "Выбранной модели «\(textModel)» в списке нет — выберите другую."))
             }
-            lines.append("Хватит ли денег на счёте, станет ясно при первом запросе.")
+            lines.append(L("Хватит ли денег на счёте, станет ясно при первом запросе."))
         case .lmstudio:
             if text.isEmpty {
-                lines.append("Сервер LM Studio отвечает, но моделей в нём нет. Скачайте модель в LM Studio (например, Qwen).")
+                lines.append(L("Сервер LM Studio отвечает, но моделей в нём нет. Скачайте модель в LM Studio (например, Qwen)."))
             } else {
-                lines.append("Сервер LM Studio отвечает. Моделей: \(text.count).")
+                lines.append(String(localized: "Сервер LM Studio отвечает. Моделей: \(text.count)."))
                 if textModel.isEmpty {
-                    lines.append("Будет использована «\(LMStudioProvider.preferred(in: text) ?? "")».")
+                    lines.append(String(localized: "Будет использована «\(LMStudioProvider.preferred(in: text) ?? "")»."))
                 } else if !text.contains(where: { $0.id == textModel }) {
-                    lines.append("Выбранной модели «\(textModel)» в списке нет — выберите другую.")
+                    lines.append(String(localized: "Выбранной модели «\(textModel)» в списке нет — выберите другую."))
                 }
             }
         }

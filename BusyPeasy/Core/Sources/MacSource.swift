@@ -13,28 +13,28 @@ import Foundation
 /// screen lock state.
 final class MacSource: DataSource {
     let prefix = "mac"
-    let title = "Состояние Mac"
+    let title = L("Состояние Mac")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("mac.app", "Программа на переднем плане", "Xcode"),
-        TokenInfo("mac.apps", "Сколько программ открыто", "9"),
-        TokenInfo("mac.volume", "Громкость, %", "45"),
-        TokenInfo("mac.muted", "1, если звук выключен", "0"),
-        TokenInfo("mac.volumeIcon", "Значок громкости: volume или volume-off", "volume"),
-        TokenInfo("mac.output", "Куда идёт звук", "Динамики"),
-        TokenInfo("mac.mic", "1, если какая-то программа слушает микрофон", "0"),
-        TokenInfo("mac.camera", "1, если какая-то программа снимает камерой", "0"),
-        TokenInfo("mac.onAir", "1, если занят микрофон или камера", "0"),
-        TokenInfo("mac.dark", "1 при тёмном оформлении", "1"),
-        TokenInfo("mac.theme", "Оформление: тёмное или светлое", "тёмное"),
-        TokenInfo("mac.layout", "Раскладка клавиатуры, две буквы", "RU"),
-        TokenInfo("mac.layoutName", "Название раскладки", "Русская"),
-        TokenInfo("mac.layoutColor", "Цвет раскладки (свой для каждого языка)", "#FF3B30"),
-        TokenInfo("mac.caps", "1, если включён Caps Lock", "0"),
-        TokenInfo("mac.idle", "Сколько секунд вы не трогали Mac", "12"),
-        TokenInfo("mac.idleText", "То же словами", "0м"),
-        TokenInfo("mac.away", "1, если вы не трогали Mac 5 минут или дольше", "0"),
-        TokenInfo("mac.screens", "Сколько экранов подключено", "2"),
+        TokenInfo("mac.app", L("Программа на переднем плане"), "Xcode"),
+        TokenInfo("mac.apps", L("Сколько программ открыто"), "9"),
+        TokenInfo("mac.volume", L("Громкость, %"), "45"),
+        TokenInfo("mac.muted", L("1, если звук выключен"), "0"),
+        TokenInfo("mac.volumeIcon", L("Значок громкости: volume или volume-off"), "volume"),
+        TokenInfo("mac.output", L("Куда идёт звук"), L("Динамики")),
+        TokenInfo("mac.mic", L("1, если какая-то программа слушает микрофон"), "0"),
+        TokenInfo("mac.camera", L("1, если какая-то программа снимает камерой"), "0"),
+        TokenInfo("mac.onAir", L("1, если занят микрофон или камера"), "0"),
+        TokenInfo("mac.dark", L("1 при тёмном оформлении"), "1"),
+        TokenInfo("mac.theme", L("Оформление: тёмное или светлое"), L("тёмное")),
+        TokenInfo("mac.layout", L("Раскладка клавиатуры, две буквы"), "RU"),
+        TokenInfo("mac.layoutName", L("Название раскладки"), L("Русская")),
+        TokenInfo("mac.layoutColor", L("Цвет раскладки (свой для каждого языка)"), "#FF3B30"),
+        TokenInfo("mac.caps", L("1, если включён Caps Lock"), "0"),
+        TokenInfo("mac.idle", L("Сколько секунд вы не трогали Mac"), "12"),
+        TokenInfo("mac.idleText", L("То же словами"), L("0м")),
+        TokenInfo("mac.away", L("1, если вы не трогали Mac 5 минут или дольше"), "0"),
+        TokenInfo("mac.screens", L("Сколько экранов подключено"), "2"),
     ]
 
     private var lastSample = Date.distantPast
@@ -71,7 +71,7 @@ final class MacSource: DataSource {
 
         let dark = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
         ctx.set("mac.dark", dark ? "1" : "0")
-        ctx.set("mac.theme", dark ? "тёмное" : "светлое")
+        ctx.set("mac.theme", dark ? L("тёмное") : L("светлое"))
 
         let layout = Self.keyboardLayout()
         ctx.set("mac.layout", layout.code)

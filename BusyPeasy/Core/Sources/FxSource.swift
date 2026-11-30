@@ -6,24 +6,24 @@ import Foundation
 /// has dated snapshots, so yesterday's rate gives the change). If it does not answer: open.er-api.com (free, no key, no change).
 final class FxSource: DataSource {
     let prefix = "fx"
-    let title = "Курс валют"
+    let title = L("Курс валют")
     let interval: TimeInterval = 3600
     let paramKeys = ["from", "to"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("fx.rate", "Курс: сколько второй валюты за одну первую", "82.26"),
-        TokenInfo("fx.short", "Курс коротко, до 5 знаков", "82.26"),
-        TokenInfo("fx.inverse", "Обратный курс", "0.0122"),
-        TokenInfo("fx.pair", "Пара валют", "USD/RUB"),
-        TokenInfo("fx.from", "Первая валюта", "USD"),
-        TokenInfo("fx.to", "Вторая валюта", "RUB"),
-        TokenInfo("fx.sign", "Знак первой валюты", "$"),
-        TokenInfo("fx.change", "Изменение за день, %", "0.6"),
-        TokenInfo("fx.changeText", "Изменение со знаком и %", "+0.6%"),
-        TokenInfo("fx.color", "Зелёный при росте, красный при падении", Tint.up),
-        TokenInfo("fx.arrow", "Стрелка вверх или вниз", "↑"),
-        TokenInfo("fx.icon", "Значок тренда", "trend-up"),
-        TokenInfo("fx.date", "Дата курса", "29.11"),
+        TokenInfo("fx.rate", L("Курс: сколько второй валюты за одну первую"), "82.26"),
+        TokenInfo("fx.short", L("Курс коротко, до 5 знаков"), "82.26"),
+        TokenInfo("fx.inverse", L("Обратный курс"), "0.0122"),
+        TokenInfo("fx.pair", L("Пара валют"), "USD/RUB"),
+        TokenInfo("fx.from", L("Первая валюта"), "USD"),
+        TokenInfo("fx.to", L("Вторая валюта"), "RUB"),
+        TokenInfo("fx.sign", L("Знак первой валюты"), "$"),
+        TokenInfo("fx.change", L("Изменение за день, %"), "0.6"),
+        TokenInfo("fx.changeText", L("Изменение со знаком и %"), "+0.6%"),
+        TokenInfo("fx.color", L("Зелёный при росте, красный при падении"), Tint.up),
+        TokenInfo("fx.arrow", L("Стрелка вверх или вниз"), "↑"),
+        TokenInfo("fx.icon", L("Значок тренда"), "trend-up"),
+        TokenInfo("fx.date", L("Дата курса"), "29.11"),
     ]
 
     func fetch(params: [String: String]) async -> DataContext? {

@@ -10,7 +10,7 @@ struct ScreenView: View {
 
     var body: some View {
         @Bindable var engine = engine
-        Screen("Экран", subtitle: "Страницы с виджетами: один на весь экран, два по половине или три по трети") {
+        Screen(L("Экран"), subtitle: L("Страницы с виджетами: один на весь экран, два по половине или три по трети")) {
             VStack(spacing: 14) {
                 BarPreview(buffer: engine.frame, scale: 9)
                     .frame(maxWidth: .infinity)
@@ -49,7 +49,7 @@ struct ScreenView: View {
                 }
             }
 
-            Card("Сообщение на бар", symbol: "text.bubble") {
+            Card(L("Сообщение на бар"), symbol: "text.bubble") {
                 HStack {
                     TextField("Текст, который появится на несколько секунд", text: $message)
                         .textFieldStyle(.roundedBorder)
@@ -73,7 +73,7 @@ struct ScreenView: View {
     // MARK: Pages
 
     private var pagesList: some View {
-        Card("Страницы", symbol: "rectangle.stack") {
+        Card(L("Страницы"), symbol: "rectangle.stack") {
             VStack(spacing: 6) {
                 ForEach(Array(engine.pages.enumerated()), id: \.element.id) { index, page in
                     Button {
@@ -83,7 +83,7 @@ struct ScreenView: View {
                             PixelPreview(buffer: engine.render(page, time: 0).flattened(), scale: 1.5)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(page.name).lineLimit(1)
-                                Text(page.enabled ? "\(Int(page.duration)) с" : "выключена").font(.caption).foregroundStyle(.secondary)
+                                Text(page.enabled ? "\(Int(page.duration)) с" : L("выключена")).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                         }
@@ -110,7 +110,7 @@ struct ScreenView: View {
     }
 
     private func addPage(_ layout: PageLayout) {
-        let page = Page(name: "Страница \(engine.pages.count + 1)", layout: layout, slots: [])
+        let page = Page(name: String(localized: "Страница \(engine.pages.count + 1)"), layout: layout, slots: [])
         engine.pages.append(page)
         engine.currentIndex = engine.pages.count - 1
     }
@@ -119,7 +119,7 @@ struct ScreenView: View {
     private func pageEditor(index: Int) -> some View {
         @Bindable var engine = engine
         let page = engine.pages[index]
-        Card("Страница «\(page.name)»", symbol: "slider.horizontal.3") {
+        Card(String(localized: "Страница «\(page.name)»"), symbol: "slider.horizontal.3") {
             HStack {
                 TextField("Название", text: $engine.pages[index].name).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
                 Picker("Раскладка", selection: Binding(get: { page.layout }, set: { new in
@@ -180,11 +180,11 @@ struct ScreenView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(slotTitle(slot, size)).font(.caption).foregroundStyle(.secondary)
-                    Text(widget?.name ?? (instance == nil ? "Пусто" : "Виджет не найден")).font(.headline)
+                    Text(widget?.name ?? (instance == nil ? L("Пусто") : L("Виджет не найден"))).font(.headline)
                     if let widget, !widget.summary.isEmpty { Text(widget.summary).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
                 }
                 Spacer()
-                Button(instance == nil ? "Выбрать виджет" : "Заменить") { pickerSlot = slot }
+                Button(instance == nil ? "Выбрать виджет" : L("Заменить")) { pickerSlot = slot }
                     .popover(isPresented: Binding(get: { pickerSlot == slot }, set: { if !$0 { pickerSlot = nil } }), arrowEdge: .trailing) {
                         WidgetPicker(size: size) { chosen in
                             engine.pages[pageIndex].slots[slot] = WidgetInstance(widgetID: chosen.id)
@@ -210,9 +210,9 @@ struct ScreenView: View {
 
     private func slotTitle(_ slot: Int, _ size: WidgetSize) -> String {
         switch size {
-        case .full: "Весь экран"
-        case .half: slot == 0 ? "Левая половина" : "Правая половина"
-        case .third: ["Левая треть", "Средняя треть", "Правая треть"][min(slot, 2)]
+        case .full: L("Весь экран")
+        case .half: slot == 0 ? L("Левая половина") : L("Правая половина")
+        case .third: [L("Левая треть"), L("Средняя треть"), L("Правая треть")][min(slot, 2)]
         }
     }
 }

@@ -169,7 +169,7 @@ final class LightsModel {
     @discardableResult
     func addGroup(name: String, lightIDs: [String]) -> LightGroup {
         let cleaned = name.trimmingCharacters(in: .whitespaces)
-        let group = LightGroup(name: cleaned.isEmpty ? "Группа \(groups.count + 1)" : cleaned, lightIDs: lightIDs)
+        let group = LightGroup(name: cleaned.isEmpty ? String(localized: "Группа \(groups.count + 1)") : cleaned, lightIDs: lightIDs)
         groups.append(group)
         persistGroups()
         return group
@@ -332,14 +332,14 @@ final class LightsModel {
 /// Lamp values for widgets.
 final class LightsSource: DataSource {
     let prefix = "lights"
-    let title = "Свет"
+    let title = L("Свет")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("lights.on", "Сколько ламп включено", "3"),
-        TokenInfo("lights.total", "Сколько ламп всего", "6"),
-        TokenInfo("lights.anyOn", "1, если горит хотя бы одна", "1"),
-        TokenInfo("lights.color", "Цвет первой включённой лампы", "#FFB000"),
-        TokenInfo("lights.brightness", "Средняя яркость включённых ламп, %", "80"),
+        TokenInfo("lights.on", L("Сколько ламп включено"), "3"),
+        TokenInfo("lights.total", L("Сколько ламп всего"), "6"),
+        TokenInfo("lights.anyOn", L("1, если горит хотя бы одна"), "1"),
+        TokenInfo("lights.color", L("Цвет первой включённой лампы"), "#FFB000"),
+        TokenInfo("lights.brightness", L("Средняя яркость включённых ламп, %"), "80"),
     ]
 
     func now(params: [String: String]) -> DataContext? {

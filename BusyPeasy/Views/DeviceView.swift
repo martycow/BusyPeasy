@@ -11,8 +11,8 @@ struct DeviceView: View {
 
     var body: some View {
         @Bindable var device = device
-        Screen("Устройство", subtitle: "Связь с BUSY Bar по Wi-Fi или USB, без облака") {
-            Card("Связь", symbol: "cable.connector") {
+        Screen(L("Устройство"), subtitle: L("Связь с BUSY Bar по Wi-Fi или USB, без облака")) {
+            Card(L("Связь"), symbol: "cable.connector") {
                 HStack {
                     TextField("Адрес бара", text: $device.host).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
                         .onSubmit { Task { await device.refreshStatus() } }
@@ -26,7 +26,7 @@ struct DeviceView: View {
                         if device.searching { ProgressView().controlSize(.small) } else { Text("Найти сам") }
                     }
                     Spacer()
-                    StatusDot(text: device.reachable == true ? "На связи" : (device.reachable == nil ? "Ищу…" : "Не отвечает"),
+                    StatusDot(text: device.reachable == true ? L("На связи") : (device.reachable == nil ? L("Ищу…") : L("Не отвечает")),
                               color: device.reachable == true ? .green : (device.reachable == nil ? .gray : .red))
                 }
                 Text("По USB адрес всегда 10.0.4.20. По Wi-Fi — адрес из меню бара: Settings → Wi-Fi → сеть → View IP Address.")
@@ -35,7 +35,7 @@ struct DeviceView: View {
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
                         GridRow { Text("Прошивка").foregroundStyle(.secondary); Text(device.status.firmware) }
                         GridRow { Text("Версия API").foregroundStyle(.secondary); Text(device.status.api) }
-                        GridRow { Text("Батарея").foregroundStyle(.secondary); Text("\(device.status.battery)%\(device.status.charging ? ", заряжается" : "")") }
+                        GridRow { Text("Батарея").foregroundStyle(.secondary); Text(String(localized: "\(device.status.battery)%\(device.status.charging ? L(", заряжается") : "")")) }
                         GridRow { Text("Работает").foregroundStyle(.secondary); Text(device.status.uptime) }
                     }
                     .font(.callout)
@@ -44,7 +44,7 @@ struct DeviceView: View {
                 }
             }
 
-            Card("Пароль API", symbol: "lock.shield") {
+            Card(L("Пароль API"), symbol: "lock.shield") {
                 if device.accessMode == "enabled" {
                     Label("Сейчас баром может управлять любой, кто подключён к вашей Wi-Fi сети: пароль не задан.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -55,7 +55,7 @@ struct DeviceView: View {
                                 if let error = await device.protect(with: newPassword) {
                                     note = error
                                 } else {
-                                    note = "Пароль задан и сохранён в Связке ключей. Другим приложениям, которые управляют баром по Wi-Fi, он тоже понадобится."
+                                    note = L("Пароль задан и сохранён в Связке ключей. Другим приложениям, которые управляют баром по Wi-Fi, он тоже понадобится.")
                                     newPassword = ""
                                 }
                             }
@@ -70,17 +70,17 @@ struct DeviceView: View {
                     Button("Сохранить") {
                         device.token = password
                         password = ""
-                        note = "Пароль сохранён в Связке ключей."
+                        note = L("Пароль сохранён в Связке ключей.")
                         Task { await device.refreshStatus() }
                     }.disabled(password.isEmpty)
                     if device.token != nil {
-                        Button("Забыть пароль") { device.token = nil; note = "Пароль удалён из Связки ключей." }
+                        Button("Забыть пароль") { device.token = nil; note = L("Пароль удалён из Связки ключей.") }
                     }
                 }
                 if let note { Text(note).font(.callout).foregroundStyle(.secondary) }
             }
 
-            Card("Экран и звук", symbol: "sun.max") {
+            Card(L("Экран и звук"), symbol: "sun.max") {
                 HStack {
                     Toggle("Яркость сама подстраивается", isOn: Binding(get: { device.brightness == "auto" }, set: { device.setBrightness($0 ? "auto" : "60") }))
                     if device.brightness != "auto" {
@@ -106,7 +106,7 @@ struct DeviceView: View {
                 }
             }
 
-            Card("Таймер", symbol: "timer") {
+            Card(L("Таймер"), symbol: "timer") {
                 HStack(spacing: 10) {
                     Text("Сейчас: \(device.busy.phase)").font(.headline)
                     Spacer()
@@ -117,7 +117,7 @@ struct DeviceView: View {
                 Text("Запускает сессию, сохранённую в бар для режима BUSY или CUSTOM — как кнопка на корпусе.").font(.caption).foregroundStyle(.secondary)
             }
 
-            Card("Кнопки бара", symbol: "dpad") {
+            Card(L("Кнопки бара"), symbol: "dpad") {
                 HStack(spacing: 8) {
                     ForEach([("busy", "BUSY"), ("custom", "CUSTOM"), ("apps", "APPS"), ("settings", "SETTINGS"), ("off", "OFF")], id: \.0) { key, title in
                         Button(title) { device.press(key) }

@@ -5,30 +5,30 @@ import Foundation
 /// Setting: `speed` — 1 is normal, 2 is twice as fast, 0.5 is half.
 final class AnimSource: DataSource {
     let prefix = "anim"
-    let title = "Анимация"
+    let title = L("Анимация")
     let paramKeys = ["speed"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("anim.rainbow", "Цвет, плавно идущий по радуге", "#FF2D95"),
-        TokenInfo("anim.rainbow2", "Тот же цвет со сдвигом на полкруга", "#2DFF97"),
-        TokenInfo("anim.rainbow3", "Тот же цвет со сдвигом на треть круга", "#972DFF"),
-        TokenInfo("anim.pulse", "Число 0…100, качается раз в секунду", "70"),
-        TokenInfo("anim.breath", "Число 0…100, медленное дыхание (4 с)", "55"),
-        TokenInfo("anim.saw", "Число 0…100, растёт за 2 секунды и начинает заново", "35"),
-        TokenInfo("anim.scan", "Число 0…100, бегает туда и обратно", "62"),
-        TokenInfo("anim.glow", "Белый цвет, который дышит", "#B4B4B4"),
-        TokenInfo("anim.frame2", "Кадр 0–1, два раза в секунду", "0"),
-        TokenInfo("anim.frame4", "Кадр 0–3, четыре раза в секунду", "1"),
-        TokenInfo("anim.frame8", "Кадр 0–7, восемь раз в секунду", "3"),
-        TokenInfo("anim.blink", "1 и 0 по очереди, раз в секунду", "1"),
-        TokenInfo("anim.spin", "Вертушка: | / - \\", "/"),
-        TokenInfo("anim.dots", "Точки ожидания: от одной до трёх", ".."),
-        TokenInfo("anim.wave", "Бегущая волна (для графика)", ""),
-        TokenInfo("anim.wave2", "Вторая волна, медленнее (для графика)", ""),
-        TokenInfo("anim.pulseLine", "Линия пульса, как на кардиомониторе (для графика)", ""),
-        TokenInfo("anim.bars", "Пляшущие столбики (для слоя «Спектр звука»)", ""),
-        TokenInfo("anim.fire", "Языки пламени (для графика)", ""),
-        TokenInfo("anim.rain", "Падающие капли (для графика)", ""),
+        TokenInfo("anim.rainbow", L("Цвет, плавно идущий по радуге"), "#FF2D95"),
+        TokenInfo("anim.rainbow2", L("Тот же цвет со сдвигом на полкруга"), "#2DFF97"),
+        TokenInfo("anim.rainbow3", L("Тот же цвет со сдвигом на треть круга"), "#972DFF"),
+        TokenInfo("anim.pulse", L("Число 0…100, качается раз в секунду"), "70"),
+        TokenInfo("anim.breath", L("Число 0…100, медленное дыхание (4 с)"), "55"),
+        TokenInfo("anim.saw", L("Число 0…100, растёт за 2 секунды и начинает заново"), "35"),
+        TokenInfo("anim.scan", L("Число 0…100, бегает туда и обратно"), "62"),
+        TokenInfo("anim.glow", L("Белый цвет, который дышит"), "#B4B4B4"),
+        TokenInfo("anim.frame2", L("Кадр 0–1, два раза в секунду"), "0"),
+        TokenInfo("anim.frame4", L("Кадр 0–3, четыре раза в секунду"), "1"),
+        TokenInfo("anim.frame8", L("Кадр 0–7, восемь раз в секунду"), "3"),
+        TokenInfo("anim.blink", L("1 и 0 по очереди, раз в секунду"), "1"),
+        TokenInfo("anim.spin", L("Вертушка: | / - \\"), "/"),
+        TokenInfo("anim.dots", L("Точки ожидания: от одной до трёх"), ".."),
+        TokenInfo("anim.wave", L("Бегущая волна (для графика)"), ""),
+        TokenInfo("anim.wave2", L("Вторая волна, медленнее (для графика)"), ""),
+        TokenInfo("anim.pulseLine", L("Линия пульса, как на кардиомониторе (для графика)"), ""),
+        TokenInfo("anim.bars", L("Пляшущие столбики (для слоя «Спектр звука»)"), ""),
+        TokenInfo("anim.fire", L("Языки пламени (для графика)"), ""),
+        TokenInfo("anim.rain", L("Падающие капли (для графика)"), ""),
     ]
 
     var sample: DataContext { Self.context(time: 3.7, speed: 1) }

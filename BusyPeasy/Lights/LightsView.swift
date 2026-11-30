@@ -11,7 +11,7 @@ struct LightsView: View {
     @State private var editingGroup: String?
 
     var body: some View {
-        Screen("Свет", subtitle: subtitle) {
+        Screen(L("Свет"), subtitle: subtitle) {
             Button { Task { await model.scan() } } label: {
                 if model.scanning { ProgressView().controlSize(.small) } else { Label("Найти лампы", systemImage: "arrow.clockwise") }
             }
@@ -26,9 +26,9 @@ struct LightsView: View {
             }
 
             if model.lights.isEmpty {
-                EmptyHint(symbol: "lightbulb.slash", title: "Лампы не найдены",
-                          message: "Включите «Управление по LAN» для каждой лампы в приложении Govee Home (лампа → настройки). Mac и лампы должны быть в одной сети. Затем нажмите «Найти лампы».",
-                          actionTitle: "Найти лампы") { Task { await model.scan() } }
+                EmptyHint(symbol: "lightbulb.slash", title: L("Лампы не найдены"),
+                          message: L("Включите «Управление по LAN» для каждой лампы в приложении Govee Home (лампа → настройки). Mac и лампы должны быть в одной сети. Затем нажмите «Найти лампы»."),
+                          actionTitle: L("Найти лампы")) { Task { await model.scan() } }
             } else {
                 allCard
                 groupsCard
@@ -40,7 +40,7 @@ struct LightsView: View {
             TextField("Название", text: $sceneName)
             Button("Сохранить") {
                 let name = sceneName.trimmingCharacters(in: .whitespaces)
-                model.captureScene(name: name.isEmpty ? "Сцена \(model.scenes.count + 1)" : name)
+                model.captureScene(name: name.isEmpty ? String(localized: "Сцена \(model.scenes.count + 1)") : name)
                 sceneName = ""
             }
             Button("Отмена", role: .cancel) { sceneName = "" }
@@ -51,12 +51,12 @@ struct LightsView: View {
 
     private var subtitle: String {
         let total = model.activeLights.count
-        if total == 0 { return "Лампы Govee в локальной сети, без облака" }
-        return "Горит \(model.onCount) из \(total). Управление напрямую по локальной сети."
+        if total == 0 { return L("Лампы Govee в локальной сети, без облака") }
+        return String(localized: "Горит \(model.onCount) из \(total). Управление напрямую по локальной сети.")
     }
 
     private var allCard: some View {
-        Card("Весь свет", symbol: "lightbulb.2.fill") {
+        Card(L("Весь свет"), symbol: "lightbulb.2.fill") {
             HStack(spacing: 12) {
                 Button { model.setAll(.power(true)) } label: { Label("Включить", systemImage: "power") }
                 Button { model.setAll(.power(false)) } label: { Label("Выключить", systemImage: "poweroff") }
@@ -80,7 +80,7 @@ struct LightsView: View {
     // MARK: Groups
 
     private var groupsCard: some View {
-        Card("Группы", symbol: "square.on.square") {
+        Card(L("Группы"), symbol: "square.on.square") {
             if model.groups.isEmpty {
                 Text("Объедините несколько ламп, чтобы управлять ими как одной: например, все лампочки торшера или весь свет за монитором. Одна лампа может быть в нескольких группах.")
                     .font(.callout).foregroundStyle(.secondary)
@@ -97,7 +97,7 @@ struct LightsView: View {
     }
 
     private var scenesCard: some View {
-        Card("Сцены", symbol: "theatermasks") {
+        Card(L("Сцены"), symbol: "theatermasks") {
             if model.scenes.isEmpty {
                 Text("Настройте лампы как нравится и сохраните это одной кнопкой. Сцены можно включать из меню-бара, правил автоматизации и команд.")
                     .font(.callout).foregroundStyle(.secondary)
@@ -132,7 +132,7 @@ struct LightsView: View {
     }
 
     private var lampsCard: some View {
-        Card("Лампы", symbol: "lightbulb") {
+        Card(L("Лампы"), symbol: "lightbulb") {
             Text("Перетащите лампу за значок слева, чтобы поменять порядок. Щёлкните по названию, чтобы переименовать.")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(model.lights) { light in
@@ -250,7 +250,7 @@ private struct LightRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 EditableName(id: light.id, name: light.name, renaming: $renaming, dimmed: !light.enabled) { model.rename(light.id, to: $0) }
                 HStack(spacing: 6) {
-                    Text("\(light.model) · \(light.address)\(online ? "" : " · не отвечает")")
+                    Text("\(light.model) · \(light.address)\(online ? "" : L(" · не отвечает"))")
                         .font(.caption).foregroundStyle(online ? Color.secondary : Color.orange)
                     ForEach(model.groups(of: light.id)) { group in
                         Text(group.name).font(.caption2).padding(.horizontal, 6).padding(.vertical, 1)
@@ -288,7 +288,7 @@ private struct LightRow: View {
                 Button("Ниже") { model.shift(light.id, by: 1) }.disabled(model.lights.last?.id == light.id)
                 Divider()
                 Button("Мигнуть, чтобы найти") { identify() }
-                Button(light.enabled ? "Не трогать в общих командах" : "Учитывать в общих командах") { model.setEnabled(light.id, !light.enabled) }
+                Button(light.enabled ? "Не трогать в общих командах" : L("Учитывать в общих командах")) { model.setEnabled(light.id, !light.enabled) }
                 Divider()
                 Button("Забыть лампу", role: .destructive) { model.forget(light.id) }
             } label: { Image(systemName: "ellipsis.circle") }
@@ -338,7 +338,7 @@ private struct GroupRow: View {
                     updated.name = name
                     model.updateGroup(updated)
                 }
-                Text(members.isEmpty ? "В группе нет ламп" : members.map(\.name).joined(separator: ", "))
+                Text(members.isEmpty ? L("В группе нет ламп") : members.map(\.name).joined(separator: ", "))
                     .font(.caption).foregroundStyle(members.isEmpty ? Color.orange : Color.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -377,7 +377,7 @@ private struct GroupEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(group == nil ? "Новая группа" : "Состав группы").font(.headline)
+            Text(group == nil ? "Новая группа" : L("Состав группы")).font(.headline)
             TextField("Название, например «Торшер»", text: $name).textFieldStyle(.roundedBorder)
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
@@ -399,7 +399,7 @@ private struct GroupEditor: View {
                 Text("Выбрано: \(picked.count)").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Отмена", action: done)
-                Button(group == nil ? "Создать" : "Сохранить") {
+                Button(group == nil ? "Создать" : L("Сохранить")) {
                     // keep the order of the lamp list
                     let ids = model.lights.map(\.id).filter { picked.contains($0) }
                     if var updated = group {

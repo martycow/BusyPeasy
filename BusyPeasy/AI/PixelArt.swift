@@ -29,12 +29,12 @@ nonisolated enum PixelTarget: String, Codable, CaseIterable, Sendable, Identifia
 
     var title: String {
         switch self {
-        case .full: "Весь экран 72×16"
-        case .half: "Половина 36×16"
-        case .third: "Треть 24×16"
-        case .icon8: "Значок 8×8"
-        case .icon12: "Значок 12×12"
-        case .icon16: "Значок 16×16"
+        case .full: L("Весь экран 72×16")
+        case .half: L("Половина 36×16")
+        case .third: L("Треть 24×16")
+        case .icon8: L("Значок 8×8")
+        case .icon12: L("Значок 12×12")
+        case .icon16: L("Значок 16×16")
         }
     }
 
@@ -68,8 +68,8 @@ nonisolated enum PictureMethod: String, Codable, CaseIterable, Sendable, Identif
 
     var title: String {
         switch self {
-        case .imageModel: "Модель для картинок"
-        case .pixels: "По точкам"
+        case .imageModel: L("Модель для картинок")
+        case .pixels: L("По точкам")
         }
     }
 
@@ -387,17 +387,17 @@ nonisolated enum PixelAnswerParser {
             let list = unknown.keys.sorted().map { "\"\($0)\"" }.joined(separator: ", ")
             throw PixelParseError(problems: ["These characters are used in rows but have no color in \"palette\": \(list)."])
         }
-        if unknownCount > 0 { notes.append("Точки без цвета в палитре (\(unknownCount)) оставлены пустыми.") }
+        if unknownCount > 0 { notes.append(String(localized: "Точки без цвета в палитре (\(unknownCount)) оставлены пустыми.")) }
 
         // Rows of slightly different lengths: pad on the right.
         let longest = colored.map(\.count).max() ?? 0
         if colored.contains(where: { $0.count != longest }) || longest != width {
-            notes.append("Строки были разной длины — выровнено.")
+            notes.append(L("Строки были разной длины — выровнено."))
         }
         for i in colored.indices where colored[i].count < longest {
             colored[i] += Array(repeating: RGBA.clear, count: longest - colored[i].count)
         }
-        if colored.count != height { notes.append("Строк было \(colored.count) вместо \(height) — подогнано.") }
+        if colored.count != height { notes.append(String(localized: "Строк было \(colored.count) вместо \(height) — подогнано.")) }
         rows = []
 
         // Fit the grid into the target: a smaller one is centered, a bigger one is cropped around what is drawn.

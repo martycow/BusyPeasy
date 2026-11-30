@@ -15,9 +15,9 @@ nonisolated struct ConversionOptions: Codable, Equatable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .fill: "Заполнить"
-            case .fit: "Вписать"
-            case .stretch: "Растянуть"
+            case .fill: L("Заполнить")
+            case .fit: L("Вписать")
+            case .stretch: L("Растянуть")
             }
         }
     }
@@ -33,9 +33,9 @@ nonisolated struct ConversionOptions: Codable, Equatable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .keep: "Как есть"
-            case .black: "В чёрный"
-            case .transparent: "Прозрачный"
+            case .keep: L("Как есть")
+            case .black: L("В чёрный")
+            case .transparent: L("Прозрачный")
             }
         }
     }

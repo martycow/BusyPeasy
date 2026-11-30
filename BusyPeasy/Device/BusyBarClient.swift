@@ -99,7 +99,7 @@ nonisolated struct BusyBarClient: Sendable {
         let data = try await send("GET", "screen", query: [URLQueryItem(name: "display", value: "0")], timeout: 3)
         let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: CharacterSet(charactersIn: "\" \n\r"))
         guard let raw = Data(base64Encoded: text), raw.count == Self.width * Self.height * 3 else {
-            throw APIError(text: "Бар прислал кадр неожиданного размера (\(data.count) байт).")
+            throw APIError(text: String(localized: "Бар прислал кадр неожиданного размера (\(data.count) байт)."))
         }
         var out = PixelBuffer(width: Self.width, height: Self.height, fill: .black)
         let bytes = [UInt8](raw)
@@ -174,10 +174,10 @@ nonisolated struct BusyBarClient: Sendable {
               type: String? = nil, timeout: TimeInterval = 4) async throws -> Data {
         let h = host.trimmingCharacters(in: .whitespaces)
         guard !h.isEmpty, var parts = URLComponents(string: "http://\(h)/api/\(path)") else {
-            throw APIError(text: "Укажите адрес BUSY Bar в разделе «Устройство».")
+            throw APIError(text: L("Укажите адрес BUSY Bar в разделе «Устройство»."))
         }
         if !query.isEmpty { parts.queryItems = query }
-        guard let url = parts.url else { throw APIError(text: "Неверный адрес BUSY Bar.") }
+        guard let url = parts.url else { throw APIError(text: L("Неверный адрес BUSY Bar.")) }
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = method
         request.httpBody = body
@@ -188,12 +188,12 @@ nonisolated struct BusyBarClient: Sendable {
         guard (200..<300).contains(code) else {
             let text = String(data: data, encoding: .utf8)?.prefix(300) ?? ""
             if text.contains("low priority") {
-                throw APIError(text: "Бар показывает что-то более важное (например, таймер BUSY). Остановите его или поднимите приоритет в настройках.", code: code)
+                throw APIError(text: L("Бар показывает что-то более важное (например, таймер BUSY). Остановите его или поднимите приоритет в настройках."), code: code)
             }
             if code == 401 || code == 403 {
-                throw APIError(text: "Бар требует пароль API. Введите его в разделе «Устройство».", code: code)
+                throw APIError(text: L("Бар требует пароль API. Введите его в разделе «Устройство»."), code: code)
             }
-            throw APIError(text: "BUSY Bar ответил \(code): \(text)", code: code)
+            throw APIError(text: String(localized: "BUSY Bar ответил \(code): \(text)"), code: code)
         }
         return data
     }

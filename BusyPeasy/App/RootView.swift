@@ -8,14 +8,14 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .screen: "Экран"
-        case .widgets: "Виджеты"
-        case .lights: "Свет"
-        case .music: "Музыка"
-        case .automation: "Автоматизация"
-        case .sound: "Звук и индикатор"
-        case .ai: "ИИ-студия"
-        case .device: "Устройство"
+        case .screen: L("Экран")
+        case .widgets: L("Виджеты")
+        case .lights: L("Свет")
+        case .music: L("Музыка")
+        case .automation: L("Автоматизация")
+        case .sound: L("Звук и индикатор")
+        case .ai: L("ИИ-студия")
+        case .device: L("Устройство")
         }
     }
 
@@ -95,7 +95,7 @@ struct RootView: View {
                 .frame(maxWidth: .infinity)
             HStack(spacing: 6) {
                 Circle().fill(device.reachable == true ? .green : (device.reachable == nil ? .gray : .red)).frame(width: 7, height: 7)
-                Text(device.reachable == true ? device.name : (device.reachable == nil ? "Ищу BUSY Bar…" : "BUSY Bar не отвечает"))
+                Text(device.reachable == true ? device.name : (device.reachable == nil ? L("Ищу BUSY Bar…") : L("BUSY Bar не отвечает")))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 if device.reachable == true {
@@ -113,7 +113,7 @@ struct AppCommands: Commands {
             Button("Следующая страница") { ScreenEngine.shared.next() }.keyboardShortcut("]", modifiers: .command)
             Button("Предыдущая страница") { ScreenEngine.shared.previous() }.keyboardShortcut("[", modifiers: .command)
             Divider()
-            Button(ScreenEngine.shared.enabled ? "Вернуть экран бару" : "Показывать на баре") {
+            Button(ScreenEngine.shared.enabled ? "Вернуть экран бару" : L("Показывать на баре")) {
                 ScreenEngine.shared.enabled.toggle()
             }.keyboardShortcut("b", modifiers: [.command, .shift])
             Divider()

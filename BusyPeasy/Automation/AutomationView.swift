@@ -8,7 +8,7 @@ struct AutomationView: View {
 
     var body: some View {
         @Bindable var automation = automation
-        Screen("Автоматизация", subtitle: "Когда на баре что-то происходит — свет, звук и экран реагируют сами") {
+        Screen(L("Автоматизация"), subtitle: L("Когда на баре что-то происходит — свет, звук и экран реагируют сами")) {
             Menu {
                 ForEach(RuleTrigger.allCases) { trigger in
                     Button { add(trigger) } label: { Label(trigger.title, systemImage: trigger.symbol) }
@@ -22,7 +22,7 @@ struct AutomationView: View {
                 Image(systemName: "timer").foregroundStyle(.tint)
                 Text("Таймер бара сейчас: \(device.busy.phase)")
                 if let left = device.busyLeftMs, device.busy.isRunning {
-                    Text(String(format: "· осталось %d:%02d", left / 60000, left / 1000 % 60)).foregroundStyle(.secondary)
+                    Text(String(format: L("· осталось %d:%02d"), left / 60000, left / 1000 % 60)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Text("Правила работают, пока BusyPeasy запущен.").font(.caption).foregroundStyle(.secondary)
@@ -31,16 +31,16 @@ struct AutomationView: View {
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             if automation.rules.isEmpty {
-                EmptyHint(symbol: "bolt.horizontal", title: "Правил пока нет",
-                          message: "Например: началась работа — приглушить свет и покрасить его в красный; закончилась — вернуть как было и сыграть мелодию.",
-                          actionTitle: "Добавить набор «Фокус»", action: addFocusSet)
+                EmptyHint(symbol: "bolt.horizontal", title: L("Правил пока нет"),
+                          message: L("Например: началась работа — приглушить свет и покрасить его в красный; закончилась — вернуть как было и сыграть мелодию."),
+                          actionTitle: L("Добавить набор «Фокус»"), action: addFocusSet)
             }
             ForEach($automation.rules) { $rule in
                 ruleCard($rule)
             }
 
             if !automation.log.isEmpty {
-                Card("Что срабатывало", symbol: "list.bullet.rectangle") {
+                Card(L("Что срабатывало"), symbol: "list.bullet.rectangle") {
                     ForEach(automation.log.prefix(12), id: \.self) { line in
                         Text(line).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
                     }
@@ -55,7 +55,7 @@ struct AutomationView: View {
                 Image(systemName: rule.wrappedValue.trigger.symbol).foregroundStyle(.tint).font(.title3)
                 TextField("Название", text: rule.name).textFieldStyle(.plain).font(.headline)
                 Spacer()
-                Button("Проверить") { automation.run(rule.wrappedValue) }.help("Выполнить действия сейчас")
+                Button("Проверить") { automation.run(rule.wrappedValue) }.help(L("Выполнить действия сейчас"))
                 Toggle("", isOn: rule.enabled).toggleStyle(.switch).labelsHidden()
                 Button { automation.rules.removeAll { $0.id == rule.wrappedValue.id } } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
             }
@@ -136,11 +136,11 @@ struct AutomationView: View {
 
     /// Three rules that make a complete focus setup without any scenes saved yet.
     private func addFocusSet() {
-        automation.rules.append(Rule(name: "Фокус: свет в красный", trigger: .busyStarted,
+        automation.rules.append(Rule(name: L("Фокус: свет в красный"), trigger: .busyStarted,
                                      actions: [RuleAction(kind: .lightsColor, value: "#FF3B30", level: 35), RuleAction(kind: .sound, value: "start")]))
-        automation.rules.append(Rule(name: "Отдых: мягкий зелёный", trigger: .restStarted,
+        automation.rules.append(Rule(name: L("Отдых: мягкий зелёный"), trigger: .restStarted,
                                      actions: [RuleAction(kind: .lightsColor, value: "#34C759", level: 60), RuleAction(kind: .sound, value: "ding")]))
-        automation.rules.append(Rule(name: "Конец сессии: вернуть свет", trigger: .busyEnded,
+        automation.rules.append(Rule(name: L("Конец сессии: вернуть свет"), trigger: .busyEnded,
                                      actions: [RuleAction(kind: .lightsRestore), RuleAction(kind: .sound, value: "finish")]))
     }
 }

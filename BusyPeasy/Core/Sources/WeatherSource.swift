@@ -4,42 +4,42 @@ import Foundation
 /// Settings: `city` (empty = by IP address, see `GeoLocator`), `units` ("C" or "F").
 final class WeatherSource: DataSource {
     let prefix = "weather"
-    let title = "Погода"
+    let title = L("Погода")
     let interval: TimeInterval = 900
     let paramKeys = ["city", "units"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("weather.temp", "Температура сейчас", "-3"),
-        TokenInfo("weather.feels", "Ощущается как", "-8"),
-        TokenInfo("weather.text", "Погода одним словом", "Снег"),
-        TokenInfo("weather.textFull", "Погода подробнее", "небольшой снег"),
-        TokenInfo("weather.icon", "Значок погоды", "snow"),
-        TokenInfo("weather.code", "Код погоды WMO", "71"),
-        TokenInfo("weather.color", "Цвет температуры", "#3EB1FF"),
-        TokenInfo("weather.unit", "Единица температуры: C или F", "C"),
-        TokenInfo("weather.wind", "Ветер, м/с", "4"),
-        TokenInfo("weather.windDir", "Откуда ветер: С, СВ, В…", "СЗ"),
-        TokenInfo("weather.humidity", "Влажность, %", "86"),
-        TokenInfo("weather.pressure", "Давление, мм рт. ст.", "752"),
-        TokenInfo("weather.clouds", "Облачность, %", "90"),
-        TokenInfo("weather.high", "Максимум сегодня", "-1"),
-        TokenInfo("weather.low", "Минимум сегодня", "-7"),
-        TokenInfo("weather.rain", "Вероятность осадков сегодня, %", "70"),
-        TokenInfo("weather.rainNow", "Осадки сейчас, мм", "0.4"),
-        TokenInfo("weather.uv", "УФ-индекс, максимум за день", "1"),
-        TokenInfo("weather.uvColor", "Цвет УФ-индекса", "#34C759"),
-        TokenInfo("weather.sunrise", "Восход", "08:31"),
-        TokenInfo("weather.sunset", "Закат", "16:02"),
-        TokenInfo("weather.isDay", "1 днём, 0 ночью", "1"),
-        TokenInfo("weather.city", "Город", "Москва"),
-        TokenInfo("weather.tomorrowHigh", "Максимум завтра", "0"),
-        TokenInfo("weather.tomorrowLow", "Минимум завтра", "-5"),
-        TokenInfo("weather.tomorrowIcon", "Значок погоды на завтра", "cloud"),
-        TokenInfo("weather.tomorrowText", "Погода завтра одним словом", "Облачно"),
-        TokenInfo("weather.tomorrowRain", "Вероятность осадков завтра, %", "35"),
-        TokenInfo("weather.temp.history", "Температура за прошедшие 24 часа (для графика)", ""),
-        TokenInfo("weather.temp.forecast", "Температура на 24 часа вперёд (для графика)", ""),
-        TokenInfo("weather.rain.forecast", "Вероятность осадков на 24 часа вперёд (для графика)", ""),
+        TokenInfo("weather.temp", L("Температура сейчас"), "-3"),
+        TokenInfo("weather.feels", L("Ощущается как"), "-8"),
+        TokenInfo("weather.text", L("Погода одним словом"), L("Снег")),
+        TokenInfo("weather.textFull", L("Погода подробнее"), L("небольшой снег")),
+        TokenInfo("weather.icon", L("Значок погоды"), "snow"),
+        TokenInfo("weather.code", L("Код погоды WMO"), "71"),
+        TokenInfo("weather.color", L("Цвет температуры"), "#3EB1FF"),
+        TokenInfo("weather.unit", L("Единица температуры: C или F"), "C"),
+        TokenInfo("weather.wind", L("Ветер, м/с"), "4"),
+        TokenInfo("weather.windDir", L("Откуда ветер: С, СВ, В…"), L("СЗ")),
+        TokenInfo("weather.humidity", L("Влажность, %"), "86"),
+        TokenInfo("weather.pressure", L("Давление, мм рт. ст."), "752"),
+        TokenInfo("weather.clouds", L("Облачность, %"), "90"),
+        TokenInfo("weather.high", L("Максимум сегодня"), "-1"),
+        TokenInfo("weather.low", L("Минимум сегодня"), "-7"),
+        TokenInfo("weather.rain", L("Вероятность осадков сегодня, %"), "70"),
+        TokenInfo("weather.rainNow", L("Осадки сейчас, мм"), "0.4"),
+        TokenInfo("weather.uv", L("УФ-индекс, максимум за день"), "1"),
+        TokenInfo("weather.uvColor", L("Цвет УФ-индекса"), "#34C759"),
+        TokenInfo("weather.sunrise", L("Восход"), "08:31"),
+        TokenInfo("weather.sunset", L("Закат"), "16:02"),
+        TokenInfo("weather.isDay", L("1 днём, 0 ночью"), "1"),
+        TokenInfo("weather.city", L("Город"), L("Москва")),
+        TokenInfo("weather.tomorrowHigh", L("Максимум завтра"), "0"),
+        TokenInfo("weather.tomorrowLow", L("Минимум завтра"), "-5"),
+        TokenInfo("weather.tomorrowIcon", L("Значок погоды на завтра"), "cloud"),
+        TokenInfo("weather.tomorrowText", L("Погода завтра одним словом"), L("Облачно")),
+        TokenInfo("weather.tomorrowRain", L("Вероятность осадков завтра, %"), "35"),
+        TokenInfo("weather.temp.history", L("Температура за прошедшие 24 часа (для графика)"), ""),
+        TokenInfo("weather.temp.forecast", L("Температура на 24 часа вперёд (для графика)"), ""),
+        TokenInfo("weather.rain.forecast", L("Вероятность осадков на 24 часа вперёд (для графика)"), ""),
     ]
 
     var sample: DataContext {
@@ -143,34 +143,34 @@ final class WeatherSource: DataSource {
     /// WMO weather code → one short Russian word for the screen, a longer phrase, and an icon from `icons.json`.
     nonisolated static func condition(_ code: Int, isDay: Bool) -> (short: String, full: String, icon: String) {
         switch code {
-        case 0: return ("Ясно", "ясно", isDay ? "sun" : "moon")
-        case 1: return ("Ясно", "в основном ясно", isDay ? "sun" : "moon")
-        case 2: return ("Облачно", "переменная облачность", isDay ? "cloud-sun" : "cloud-moon")
-        case 3: return ("Пасмурно", "пасмурно", "cloud")
-        case 45, 48: return ("Туман", code == 48 ? "туман с изморозью" : "туман", "fog")
-        case 51, 53, 55: return ("Морось", code == 55 ? "сильная морось" : "морось", "drizzle")
-        case 56, 57: return ("Морось", "ледяная морось", "drizzle")
-        case 61: return ("Дождь", "небольшой дождь", "rain")
-        case 63: return ("Дождь", "дождь", "rain")
-        case 65: return ("Ливень", "сильный дождь", "rain-heavy")
-        case 66, 67: return ("Дождь", "ледяной дождь", "rain")
-        case 71: return ("Снег", "небольшой снег", "snow")
-        case 73: return ("Снег", "снег", "snow")
-        case 75: return ("Снегопад", "сильный снег", "snow-heavy")
-        case 77: return ("Снег", "снежная крупа", "snow")
-        case 80, 81: return ("Дождь", code == 80 ? "небольшой ливень" : "ливень", "rain")
-        case 82: return ("Ливень", "сильный ливень", "rain-heavy")
-        case 85: return ("Снег", "снежный заряд", "snow")
-        case 86: return ("Снегопад", "сильный снегопад", "snow-heavy")
-        case 95: return ("Гроза", "гроза", "storm")
-        case 96, 99: return ("Град", "гроза с градом", "hail")
-        default: return ("Облачно", "облачно", "cloud")
+        case 0: return (L("Ясно"), L("ясно"), isDay ? "sun" : "moon")
+        case 1: return (L("Ясно"), L("в основном ясно"), isDay ? "sun" : "moon")
+        case 2: return (L("Облачно"), L("переменная облачность"), isDay ? "cloud-sun" : "cloud-moon")
+        case 3: return (L("Пасмурно"), L("пасмурно"), "cloud")
+        case 45, 48: return (L("Туман"), code == 48 ? L("туман с изморозью") : L("туман"), "fog")
+        case 51, 53, 55: return (L("Морось"), code == 55 ? L("сильная морось") : L("морось"), "drizzle")
+        case 56, 57: return (L("Морось"), L("ледяная морось"), "drizzle")
+        case 61: return (L("Дождь"), L("небольшой дождь"), "rain")
+        case 63: return (L("Дождь"), L("дождь"), "rain")
+        case 65: return (L("Ливень"), L("сильный дождь"), "rain-heavy")
+        case 66, 67: return (L("Дождь"), L("ледяной дождь"), "rain")
+        case 71: return (L("Снег"), L("небольшой снег"), "snow")
+        case 73: return (L("Снег"), L("снег"), "snow")
+        case 75: return (L("Снегопад"), L("сильный снег"), "snow-heavy")
+        case 77: return (L("Снег"), L("снежная крупа"), "snow")
+        case 80, 81: return (L("Дождь"), code == 80 ? L("небольшой ливень") : L("ливень"), "rain")
+        case 82: return (L("Ливень"), L("сильный ливень"), "rain-heavy")
+        case 85: return (L("Снег"), L("снежный заряд"), "snow")
+        case 86: return (L("Снегопад"), L("сильный снегопад"), "snow-heavy")
+        case 95: return (L("Гроза"), L("гроза"), "storm")
+        case 96, 99: return (L("Град"), L("гроза с градом"), "hail")
+        default: return (L("Облачно"), L("облачно"), "cloud")
         }
     }
 
     /// Degrees → the side the wind blows from.
     nonisolated static func compass(_ degrees: Double) -> String {
-        let names = ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"]
+        let names = [L("С"), L("СВ"), L("В"), L("ЮВ"), L("Ю"), L("ЮЗ"), L("З"), L("СЗ")]
         let d = degrees.truncatingRemainder(dividingBy: 360)
         return names[Int(((d < 0 ? d + 360 : d) / 45).rounded()) % 8]
     }

@@ -4,20 +4,20 @@ import Foundation
 /// The percent is of one core, as in Activity Monitor, so a busy program can show more than 100.
 final class TopSource: DataSource {
     let prefix = "top"
-    let title = "Самые тяжёлые программы"
+    let title = L("Самые тяжёлые программы")
     let interval: TimeInterval = 5
 
     let tokens: [TokenInfo] = [
-        TokenInfo("top.name", "Программа, которая грузит процессор сильнее всех", "Xcode"),
-        TokenInfo("top.cpu", "Её загрузка процессора, % одного ядра", "87"),
-        TokenInfo("top.color", "Цвет загрузки", "#FF7A00"),
-        TokenInfo("top.name2", "Вторая программа", "Safari"),
-        TokenInfo("top.cpu2", "Её загрузка, %", "31"),
-        TokenInfo("top.name3", "Третья программа", "WindowServer"),
-        TokenInfo("top.cpu3", "Её загрузка, %", "12"),
-        TokenInfo("top.memName", "Программа, которая занимает больше всех памяти", "Safari"),
-        TokenInfo("top.mem", "Её доля памяти, %", "9"),
-        TokenInfo("top.count", "Сколько процессов запущено", "612"),
+        TokenInfo("top.name", L("Программа, которая грузит процессор сильнее всех"), "Xcode"),
+        TokenInfo("top.cpu", L("Её загрузка процессора, % одного ядра"), "87"),
+        TokenInfo("top.color", L("Цвет загрузки"), "#FF7A00"),
+        TokenInfo("top.name2", L("Вторая программа"), "Safari"),
+        TokenInfo("top.cpu2", L("Её загрузка, %"), "31"),
+        TokenInfo("top.name3", L("Третья программа"), "WindowServer"),
+        TokenInfo("top.cpu3", L("Её загрузка, %"), "12"),
+        TokenInfo("top.memName", L("Программа, которая занимает больше всех памяти"), "Safari"),
+        TokenInfo("top.mem", L("Её доля памяти, %"), "9"),
+        TokenInfo("top.count", L("Сколько процессов запущено"), "612"),
     ]
 
     func fetch(params: [String: String]) async -> DataContext? {

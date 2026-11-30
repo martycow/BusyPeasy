@@ -5,30 +5,30 @@ import IOKit.ps
 /// This Mac: processor, memory, disk, battery, network speed, uptime.
 final class SystemSource: DataSource {
     let prefix = "sys"
-    let title = "Этот Mac"
+    let title = L("Этот Mac")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("sys.cpu", "Загрузка процессора, %", "23"),
-        TokenInfo("sys.mem", "Занятая память, %", "61"),
-        TokenInfo("sys.memUsed", "Занятая память, ГБ", "19.4"),
-        TokenInfo("sys.memTotal", "Вся память, ГБ", "32"),
-        TokenInfo("sys.disk", "Занятое место на диске, %", "72"),
-        TokenInfo("sys.diskFree", "Свободно на диске, ГБ", "268"),
-        TokenInfo("sys.battery", "Заряд батареи Mac, %", "84"),
-        TokenInfo("sys.charging", "1, если Mac заряжается", "0"),
-        TokenInfo("sys.hasBattery", "1, если у Mac есть батарея", "1"),
-        TokenInfo("sys.down", "Скорость загрузки (с единицей)", "1.2M"),
-        TokenInfo("sys.up", "Скорость отдачи (с единицей)", "84K"),
-        TokenInfo("sys.downKB", "Скорость загрузки, КБ/с", "1240"),
-        TokenInfo("sys.upKB", "Скорость отдачи, КБ/с", "84"),
-        TokenInfo("sys.uptime", "Время работы Mac", "3д 4ч"),
-        TokenInfo("sys.load", "Средняя нагрузка за минуту", "2.31"),
-        TokenInfo("sys.thermal", "Нагрев: норма, тепло, горячо, перегрев", "норма"),
-        TokenInfo("sys.host", "Имя компьютера", "MacBook"),
-        TokenInfo("sys.ip", "Адрес Mac в локальной сети", "10.0.0.5"),
-        TokenInfo("sys.cpu.history", "История загрузки процессора (для графика)", ""),
-        TokenInfo("sys.mem.history", "История памяти (для графика)", ""),
-        TokenInfo("sys.down.history", "История скорости загрузки (для графика)", ""),
+        TokenInfo("sys.cpu", L("Загрузка процессора, %"), "23"),
+        TokenInfo("sys.mem", L("Занятая память, %"), "61"),
+        TokenInfo("sys.memUsed", L("Занятая память, ГБ"), "19.4"),
+        TokenInfo("sys.memTotal", L("Вся память, ГБ"), "32"),
+        TokenInfo("sys.disk", L("Занятое место на диске, %"), "72"),
+        TokenInfo("sys.diskFree", L("Свободно на диске, ГБ"), "268"),
+        TokenInfo("sys.battery", L("Заряд батареи Mac, %"), "84"),
+        TokenInfo("sys.charging", L("1, если Mac заряжается"), "0"),
+        TokenInfo("sys.hasBattery", L("1, если у Mac есть батарея"), "1"),
+        TokenInfo("sys.down", L("Скорость загрузки (с единицей)"), "1.2M"),
+        TokenInfo("sys.up", L("Скорость отдачи (с единицей)"), "84K"),
+        TokenInfo("sys.downKB", L("Скорость загрузки, КБ/с"), "1240"),
+        TokenInfo("sys.upKB", L("Скорость отдачи, КБ/с"), "84"),
+        TokenInfo("sys.uptime", L("Время работы Mac"), L("3д 4ч")),
+        TokenInfo("sys.load", L("Средняя нагрузка за минуту"), "2.31"),
+        TokenInfo("sys.thermal", L("Нагрев: норма, тепло, горячо, перегрев"), L("норма")),
+        TokenInfo("sys.host", L("Имя компьютера"), "MacBook"),
+        TokenInfo("sys.ip", L("Адрес Mac в локальной сети"), "10.0.0.5"),
+        TokenInfo("sys.cpu.history", L("История загрузки процессора (для графика)"), ""),
+        TokenInfo("sys.mem.history", L("История памяти (для графика)"), ""),
+        TokenInfo("sys.down.history", L("История скорости загрузки (для графика)"), ""),
     ]
 
     private var lastSample = Date.distantPast
@@ -144,16 +144,16 @@ final class SystemSource: DataSource {
         // Uptime, load, heat
         let up = ProcessInfo.processInfo.systemUptime
         let days = Int(up) / 86400, hours = Int(up) % 86400 / 3600, minutes = Int(up) % 3600 / 60
-        ctx.set("sys.uptime", days > 0 ? "\(days)д \(hours)ч" : "\(hours)ч \(minutes)м")
+        ctx.set("sys.uptime", days > 0 ? String(localized: "\(days)д \(hours)ч") : String(localized: "\(hours)ч \(minutes)м"))
         var loads = [Double](repeating: 0, count: 3)
         getloadavg(&loads, 3)
         ctx.set("sys.load", loads[0], digits: 2)
         let thermal: String
         switch ProcessInfo.processInfo.thermalState {
-        case .nominal: thermal = "норма"
-        case .fair: thermal = "тепло"
-        case .serious: thermal = "горячо"
-        case .critical: thermal = "перегрев"
+        case .nominal: thermal = L("норма")
+        case .fair: thermal = L("тепло")
+        case .serious: thermal = L("горячо")
+        case .critical: thermal = L("перегрев")
         @unknown default: thermal = "?"
         }
         ctx.set("sys.thermal", thermal)

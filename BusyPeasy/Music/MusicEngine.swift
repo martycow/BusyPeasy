@@ -161,9 +161,9 @@ final class MusicEngine {
 
     /// A readable name of the chosen source.
     var sourceTitle: String {
-        if settings.usesSystemSound { return "звук Mac" }
-        if let uid = settings.inputUID { return inputs.first { $0.uid == uid }?.name ?? "выбранный вход" }
-        return "вход по умолчанию"
+        if settings.usesSystemSound { return L("звук Mac") }
+        if let uid = settings.inputUID { return inputs.first { $0.uid == uid }?.name ?? L("выбранный вход") }
+        return L("вход по умолчанию")
     }
 
     // MARK: Starting and stopping the capture
@@ -193,7 +193,7 @@ final class MusicEngine {
     }
 
     private func microphoneDenied() {
-        setPhase(.denied("Нет доступа к микрофону. Откройте Системные настройки → Конфиденциальность и безопасность → Микрофон и включите BusyPeasy. Или выберите источник «Звук Mac»."),
+        setPhase(.denied(L("Нет доступа к микрофону. Откройте Системные настройки → Конфиденциальность и безопасность → Микрофон и включите BusyPeasy. Или выберите источник «Звук Mac».")),
                  help: .microphone)
     }
 
@@ -249,13 +249,13 @@ final class MusicEngine {
             captureUp = false
             switch failure.kind {
             case .tapRefused:
-                setPhase(.denied(failure.message + " Разрешите BusyPeasy слушать звук: Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио → «Только запись системного аудио». Потом нажмите «Слушать» ещё раз. Можно и выбрать другой источник — вход звука."),
+                setPhase(.denied(failure.message + L(" Разрешите BusyPeasy слушать звук: Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио → «Только запись системного аудио». Потом нажмите «Слушать» ещё раз. Можно и выбрать другой источник — вход звука.")),
                          help: .systemAudio)
             case .noDevice:
                 // the capture keeps watching the devices and starts by itself when one appears
                 setPhase(.failed(failure.message), help: .none)
             case .format, .system:
-                setPhase(.failed(failure.message + " Остановите и запустите снова; если не помогло, выберите другой источник."), help: .none)
+                setPhase(.failed(failure.message + L(" Остановите и запустите снова; если не помогло, выберите другой источник.")), help: .none)
             }
         }
     }
@@ -291,7 +291,7 @@ final class MusicEngine {
                 if settings.usesSystemSound, !settings.tapHeardSound { settings.tapHeardSound = true }
                 setPhase(f.silentFor > 2 ? .silent : .listening, help: .none)
             } else if stalled, f.stamp == 0 {
-                setPhase(.failed("Система перестала присылать звук. Пробую подключиться снова; если не поможет, остановите и запустите ещё раз."), help: .none)
+                setPhase(.failed(L("Система перестала присылать звук. Пробую подключиться снова; если не поможет, остановите и запустите ещё раз.")), help: .none)
             } else if now - upSince > 2.5 {
                 setPhase(.waitingForSound, help: settings.usesSystemSound ? .systemAudio : .microphone)
             } else {
@@ -464,7 +464,7 @@ final class MusicEngine {
     func duplicatePalette() {
         let source = settings.palette
         let number = settings.userPalettes.count + 1
-        let copy = Palette(id: "user-" + UUID().uuidString, name: "Моя палитра \(number)", colors: source.colors)
+        let copy = Palette(id: "user-" + UUID().uuidString, name: String(localized: "Моя палитра \(number)"), colors: source.colors)
         settings.userPalettes.append(copy)
         settings.paletteID = copy.id
     }
@@ -497,18 +497,18 @@ final class AudioSource: DataSource {
     nonisolated static let beatHold = 0.12
 
     let prefix = "audio"
-    let title = "Музыка и звук"
+    let title = L("Музыка и звук")
 
     let tokens: [TokenInfo] = [
-        TokenInfo("audio.on", "1, пока BusyPeasy слушает звук", "1"),
-        TokenInfo("audio.level", "Громкость, 0…100", "62"),
-        TokenInfo("audio.bass", "Бас, 0…100", "78"),
-        TokenInfo("audio.mid", "Середина, 0…100", "54"),
-        TokenInfo("audio.treble", "Верхние частоты, 0…100", "31"),
-        TokenInfo("audio.beat", "1 на мгновение после каждого бита", "1"),
-        TokenInfo("audio.bpm", "Темп, ударов в минуту", "124"),
-        TokenInfo("audio.bands", "Спектр: 24 полосы от баса к верхам (для спектра)", ""),
-        TokenInfo("audio.level.history", "История громкости (для графика)", ""),
+        TokenInfo("audio.on", L("1, пока BusyPeasy слушает звук"), "1"),
+        TokenInfo("audio.level", L("Громкость, 0…100"), "62"),
+        TokenInfo("audio.bass", L("Бас, 0…100"), "78"),
+        TokenInfo("audio.mid", L("Середина, 0…100"), "54"),
+        TokenInfo("audio.treble", L("Верхние частоты, 0…100"), "31"),
+        TokenInfo("audio.beat", L("1 на мгновение после каждого бита"), "1"),
+        TokenInfo("audio.bpm", L("Темп, ударов в минуту"), "124"),
+        TokenInfo("audio.bands", L("Спектр: 24 полосы от баса к верхам (для спектра)"), ""),
+        TokenInfo("audio.level.history", L("История громкости (для графика)"), ""),
     ]
 
     var sample: DataContext {

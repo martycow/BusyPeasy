@@ -125,6 +125,27 @@ def literals(text):
     return out
 
 
+def own_text(body):
+    """The literal's own characters, without what is inside \\( … ) interpolations."""
+    out, i, n = [], 0, len(body)
+    while i < n:
+        if body[i] == "\\" and i + 1 < n and body[i + 1] == "(":
+            depth, i = 0, i + 2
+            while i < n:
+                if body[i] == "(":
+                    depth += 1
+                elif body[i] == ")":
+                    if depth == 0:
+                        i += 1
+                        break
+                    depth -= 1
+                i += 1
+            continue
+        out.append(body[i])
+        i += 1
+    return "".join(out)
+
+
 def line_of(text, offset):
     start = text.rfind("\n", 0, offset) + 1
     end = text.find("\n", offset)
@@ -142,6 +163,8 @@ def should_skip(text, lit):
         return "print"
     if "phrases:" in line:
         return "shortcut phrase"
+    if re.search(r"Summary\($", before):
+        return "intent summary"
     if stripped.startswith("case "):
         # `case "x":` patterns and `case a = "x"` raw values come before the first colon; values come after it
         head = line[:col]
@@ -157,8 +180,21 @@ def process(path, extracted, write):
     real = os.path.realpath(path)
     inserts = []
     report = []
+    # lines between `// l10n:off` and `// l10n:on` are content, not interface (for example the Russian quotes)
+    off = []
+    start = None
+    for m in re.finditer(r"//\s*l10n:(off|on)", text):
+        if m.group(1) == "off" and start is None:
+            start = m.start()
+        elif m.group(1) == "on" and start is not None:
+            off.append((start, m.start()))
+            start = None
+    if start is not None:
+        off.append((start, len(text)))
     for lit in literals(text):
-        if not CYRILLIC.search(lit["body"]):
+        if not CYRILLIC.search(own_text(lit["body"])):
+            continue
+        if any(a <= lit["start"] < b for a, b in off):
             continue
         if (real, lit["line"], lit["col"]) in extracted:
             continue

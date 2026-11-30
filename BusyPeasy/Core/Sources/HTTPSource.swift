@@ -13,20 +13,20 @@ import Foundation
 /// user's own and they need to see that it does not work; later failures keep the last good value.
 final class HTTPSource: DataSource {
     let prefix = "http"
-    let title = "Любой JSON по адресу"
+    let title = L("Любой JSON по адресу")
     let interval: TimeInterval = 10
     let paramKeys = ["url", "path", "every", "header"]
 
     let tokens: [TokenInfo] = [
-        TokenInfo("http.value", "Значение по пути path", "42"),
-        TokenInfo("http.number", "То же числом (пусто, если это не число)", "42"),
-        TokenInfo("http.short", "Число коротко, до 5 знаков, или начало текста", "42"),
-        TokenInfo("http.ok", "1, если значение получено", "1"),
-        TokenInfo("http.status", "Код ответа сервера", "200"),
-        TokenInfo("http.ms", "Время ответа, мс", "180"),
-        TokenInfo("http.change", "На сколько число изменилось с прошлого раза", "0"),
-        TokenInfo("http.color", "Зелёный при росте числа, красный при падении", "#8E8E93"),
-        TokenInfo("http.value.history", "История числа (для графика)", ""),
+        TokenInfo("http.value", L("Значение по пути path"), "42"),
+        TokenInfo("http.number", L("То же числом (пусто, если это не число)"), "42"),
+        TokenInfo("http.short", L("Число коротко, до 5 знаков, или начало текста"), "42"),
+        TokenInfo("http.ok", L("1, если значение получено"), "1"),
+        TokenInfo("http.status", L("Код ответа сервера"), "200"),
+        TokenInfo("http.ms", L("Время ответа, мс"), "180"),
+        TokenInfo("http.change", L("На сколько число изменилось с прошлого раза"), "0"),
+        TokenInfo("http.color", L("Зелёный при росте числа, красный при падении"), "#8E8E93"),
+        TokenInfo("http.value.history", L("История числа (для графика)"), ""),
     ]
 
     var sample: DataContext {
@@ -55,7 +55,7 @@ final class HTTPSource: DataSource {
     func fetch(params: [String: String]) async -> DataContext? {
         let url = (params["url"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let path = params["path"] ?? ""
-        guard !url.isEmpty else { return Self.problem("нет адреса", status: 0) }
+        guard !url.isEmpty else { return Self.problem(L("нет адреса"), status: 0) }
         guard !Net.isTesting else { return nil }
         let every = max(10, Double(params["every"] ?? "") ?? 60)
         let header = params["header"] ?? ""
@@ -82,12 +82,12 @@ final class HTTPSource: DataSource {
             }
             if response == nil {
                 // no answer at all: keep what was shown, or say so when there was nothing
-                return lastGood[valueKey] == nil ? Self.problem("нет ответа", status: 0) : nil
+                return lastGood[valueKey] == nil ? Self.problem(L("нет ответа"), status: 0) : nil
             }
         }
         guard let body = bodies[bodyKey] else { return nil }
         guard (200..<300).contains(body.status) else {
-            return lastGood[valueKey] == nil ? Self.problem("ошибка \(body.status)", status: body.status) : nil
+            return lastGood[valueKey] == nil ? Self.problem(String(localized: "ошибка \(body.status)"), status: body.status) : nil
         }
 
         var ctx = Self.extract(json: body.json, text: body.text, path: path)
@@ -137,7 +137,7 @@ final class HTTPSource: DataSource {
 
     /// The value at `path` of a parsed answer. `text` is the raw body, used when the answer is not JSON.
     nonisolated static func extract(json: Any?, text: String, path: String) -> DataContext {
-        var ctx = problem("нет значения", status: 200)
+        var ctx = problem(L("нет значения"), status: 200)
         let found: Any?
         if json == nil {
             // not JSON: the body itself, when no path was asked for

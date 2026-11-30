@@ -52,31 +52,31 @@ final class SoundLibrary {
             BarSound(id: id, name: name, kind: .melody, source: notes, wave: wave, builtin: true)
         }
         return [
-            stock("stock.event", "Событие (звук бара)", "shared/sounds/calendar_event_starts.snd"),
-            stock("stock.reminder", "Напоминание (звук бара)", "shared/sounds/calendar_reminder_ends.snd"),
-            stock("stock.volume", "Щелчок громкости (звук бара)", "shared/sounds/volume_change.snd"),
-            melody("beep", "Бип", "A5:120"),
-            melody("beep2", "Два бипа", "A5:90 -:60 A5:90"),
-            melody("beep3", "Три бипа", "B5:70 -:50 B5:70 -:50 B5:70"),
-            melody("ding", "Динь", "E6:90 C6:260", "sine"),
-            melody("dingdong", "Динь-дон", "E6:300 C6:500", "sine"),
-            melody("success", "Успех", "C5:90 E5:90 G5:90 C6:220", "triangle"),
-            melody("fail", "Ошибка", "G4:140 E4:140 C4:320", "saw"),
-            melody("coin", "Монетка", "B5:70 E6:320"),
-            melody("levelup", "Новый уровень", "G4:80 C5:80 E5:80 G5:80 C6:80 E6:80 G6:260"),
-            melody("alarm", "Тревога", "A5:160 E5:160 A5:160 E5:160 A5:160 E5:160"),
-            melody("chirp", "Чирик", "C7:40 E7:40 G7:60", "sine"),
-            melody("pop", "Поп", "G5:35 C6:35", "sine"),
-            melody("message", "Сообщение", "G5:100 -:30 C6:100 -:30 E6:180", "sine"),
-            melody("start", "Старт", "C5:120 G5:120 C6:300", "triangle"),
-            melody("finish", "Финиш", "C6:120 G5:120 E5:120 C5:400", "triangle"),
-            melody("tick", "Тик", "C7:18"),
-            melody("moo", "Му", "F3:120 E3:160 D3:420", "saw"),
-            melody("fanfare", "Фанфары", "C5:120 C5:60 C5:60 G5:360 -:40 E5:120 G5:480", "triangle"),
-            melody("doorbell", "Дверной звонок", "G5:350 E5:350 C5:600", "sine"),
-            melody("sonar", "Сонар", "A6:60 -:400 A6:60", "sine"),
-            melody("powerup", "Усиление", "C4:50 E4:50 G4:50 C5:50 E5:50 G5:50 C6:50 E6:50 G6:50 C7:160"),
-            melody("powerdown", "Затухание", "C6:60 A5:60 F5:60 D5:60 B4:60 G4:60 E4:60 C4:240"),
+            stock("stock.event", L("Событие (звук бара)"), "shared/sounds/calendar_event_starts.snd"),
+            stock("stock.reminder", L("Напоминание (звук бара)"), "shared/sounds/calendar_reminder_ends.snd"),
+            stock("stock.volume", L("Щелчок громкости (звук бара)"), "shared/sounds/volume_change.snd"),
+            melody("beep", L("Бип"), "A5:120"),
+            melody("beep2", L("Два бипа"), "A5:90 -:60 A5:90"),
+            melody("beep3", L("Три бипа"), "B5:70 -:50 B5:70 -:50 B5:70"),
+            melody("ding", L("Динь"), "E6:90 C6:260", "sine"),
+            melody("dingdong", L("Динь-дон"), "E6:300 C6:500", "sine"),
+            melody("success", L("Успех"), "C5:90 E5:90 G5:90 C6:220", "triangle"),
+            melody("fail", L("Ошибка"), "G4:140 E4:140 C4:320", "saw"),
+            melody("coin", L("Монетка"), "B5:70 E6:320"),
+            melody("levelup", L("Новый уровень"), "G4:80 C5:80 E5:80 G5:80 C6:80 E6:80 G6:260"),
+            melody("alarm", L("Тревога"), "A5:160 E5:160 A5:160 E5:160 A5:160 E5:160"),
+            melody("chirp", L("Чирик"), "C7:40 E7:40 G7:60", "sine"),
+            melody("pop", L("Поп"), "G5:35 C6:35", "sine"),
+            melody("message", L("Сообщение"), "G5:100 -:30 C6:100 -:30 E6:180", "sine"),
+            melody("start", L("Старт"), "C5:120 G5:120 C6:300", "triangle"),
+            melody("finish", L("Финиш"), "C6:120 G5:120 E5:120 C5:400", "triangle"),
+            melody("tick", L("Тик"), "C7:18"),
+            melody("moo", L("Му"), "F3:120 E3:160 D3:420", "saw"),
+            melody("fanfare", L("Фанфары"), "C5:120 C5:60 C5:60 G5:360 -:40 E5:120 G5:480", "triangle"),
+            melody("doorbell", L("Дверной звонок"), "G5:350 E5:350 C5:600", "sine"),
+            melody("sonar", L("Сонар"), "A6:60 -:400 A6:60", "sine"),
+            melody("powerup", L("Усиление"), "C4:50 E4:50 G4:50 C5:50 E5:50 G5:50 C6:50 E6:50 G6:50 C7:160"),
+            melody("powerdown", L("Затухание"), "C6:60 A5:60 F5:60 D5:60 B4:60 G4:60 E4:60 C4:240"),
         ]
     }()
 
@@ -148,7 +148,7 @@ final class SoundLibrary {
     func play(_ id: String) {
         guard let sound = sound(id) else { return }
         let client = DeviceModel.shared.client
-        guard !client.host.isEmpty else { lastError = "BUSY Bar не найден."; return }
+        guard !client.host.isEmpty else { lastError = L("BUSY Bar не найден."); return }
         Task {
             do {
                 switch sound.kind {
@@ -238,16 +238,16 @@ final class SoundLibrary {
         let file = try AVAudioFile(forReading: url)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true),
               let converter = AVAudioConverter(from: file.processingFormat, to: outFormat) else {
-            throw BusyBarClient.APIError(text: "Не удалось прочитать звук из файла.")
+            throw BusyBarClient.APIError(text: L("Не удалось прочитать звук из файла."))
         }
         let inCapacity = AVAudioFrameCount(min(Double(file.length), file.processingFormat.sampleRate * maxSeconds))
         guard inCapacity > 0, let input = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: inCapacity) else {
-            throw BusyBarClient.APIError(text: "Файл пуст.")
+            throw BusyBarClient.APIError(text: L("Файл пуст."))
         }
         try file.read(into: input, frameCount: inCapacity)
         let outCapacity = AVAudioFrameCount(Double(input.frameLength) * sampleRate / file.processingFormat.sampleRate) + 1024
         guard let output = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: outCapacity) else {
-            throw BusyBarClient.APIError(text: "Не хватило памяти для звука.")
+            throw BusyBarClient.APIError(text: L("Не хватило памяти для звука."))
         }
         nonisolated(unsafe) var fed = false
         var failure: NSError?
@@ -258,7 +258,7 @@ final class SoundLibrary {
             return input
         }
         if let failure { throw failure }
-        guard let channel = output.int16ChannelData else { throw BusyBarClient.APIError(text: "Не удалось преобразовать звук.") }
+        guard let channel = output.int16ChannelData else { throw BusyBarClient.APIError(text: L("Не удалось преобразовать звук.")) }
         return Data(bytes: channel[0], count: Int(output.frameLength) * 2)
     }
 
