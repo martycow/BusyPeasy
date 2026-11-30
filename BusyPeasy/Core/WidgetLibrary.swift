@@ -31,6 +31,7 @@ final class WidgetLibrary {
             }
             for var w in list {
                 w.builtin = true
+                Self.localize(&w)
                 if all[w.id] == nil { order.append(w.id) }
                 all[w.id] = w
             }
@@ -44,6 +45,37 @@ final class WidgetLibrary {
         }
         widgets = order.compactMap { all[$0] }
         index = Dictionary(uniqueKeysWithValues: widgets.enumerated().map { ($1.id, $0) })
+    }
+
+    /// Built-in widgets are written in Russian. In another language their names, labels, default texts and the
+    /// Russian words inside their layers (and conditions that compare with Russian values) are translated on loading.
+    static func localize(_ widget: inout WidgetDefinition) {
+        guard !Loc.isRussian else { return }
+        widget.name = Loc.preset(widget.name)
+        widget.category = Loc.preset(widget.category)
+        widget.summary = Loc.preset(widget.summary)
+        for i in widget.params.indices {
+            widget.params[i].label = Loc.preset(widget.params[i].label)
+            widget.params[i].value = Loc.preset(widget.params[i].value)
+            widget.params[i].options = widget.params[i].options?.map(Loc.preset)
+        }
+        for (size, layers) in widget.layouts {
+            widget.layouts[size] = layers.map { layer in
+                var l = layer
+                l.text = l.text.map(Loc.preset)
+                l.visibleIf = l.visibleIf.map(Loc.preset)
+                l.value = l.value.map(Loc.preset)
+                l.icon = l.icon.map(Loc.preset)
+                l.color = l.color.map(Loc.preset)
+                l.color2 = l.color2.map(Loc.preset)
+                return l
+            }
+        }
+        widget.alerts = widget.alerts?.map { alert in
+            var a = alert
+            a.when = Loc.preset(a.when)
+            return a
+        }
     }
 
     func widget(_ id: String) -> WidgetDefinition? {

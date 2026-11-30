@@ -599,6 +599,7 @@
 "Кадров: %lld" = "Frames: %lld";
 "Кадров: %lld." = "Frames: %lld.";
 "Кадры берутся равномерно по всей длине, общая длительность сохраняется. Действует на следующий импорт." = "Frames are taken evenly along the whole length; the total duration stays the same. Applies to the next import.";
+"Как в системе" = "Same as the system";
 "Как в эффекте" = "As in the effect";
 "Как давно вышла свежая запись" = "How long ago the latest item came out";
 "Как делить экран со страницами" = "How to share the screen with the pages";
@@ -800,7 +801,7 @@
 "Музыка: тишина" = "Music: silence";
 "Мягкий · 3500 K" = "Soft · 3500 K";
 "НА" = "IN";
-"НА ВСТРЕЧЕ" = "IN A MEETING";
+"НА ВСТРЕЧЕ" = "IN MEETING";
 "НА МЕСТЕ" = "I'M HERE";
 "НЕ" = "NO";
 "НЕ БЕСПОКОИТЬ" = "DO NOT DISTURB";
@@ -934,7 +935,7 @@
 "Номер рабочего интервала и сколько до его конца." = "Number of the work interval and the time until it ends.";
 "Ноты" = "Notes";
 "Ноты через пробел: буква A–G, при необходимости # или b, октава 0–8, после двоеточия длительность в миллисекундах. «-» — пауза. Пример: C5:120 -:60 E5:240" = "Notes separated by spaces: a letter A–G, # or b if needed, an octave 0–8, then a colon and the length in milliseconds. \"-\" is a pause. Example: C5:120 -:60 E5:240";
-"ОБЕД" = "LUNCH";
+"ОБЕД" = "MEAL";
 "ОТОШЁЛ" = "AWAY";
 "Обед" = "Lunch";
 "Облачно" = "Cloudy";
@@ -1045,6 +1046,7 @@
 "Передвинуть выбранный кадр ближе к началу" = "Move the selected frame toward the start";
 "Передвинуть позже" = "Move later";
 "Передвинуть раньше" = "Move earlier";
+"Перезапустить сейчас" = "Restart now";
 "Переименовать" = "Rename";
 "Переключает экран бара на выбранную страницу виджетов." = "Switches the bar's screen to the chosen widget page.";
 "Перетащите лампу за значок слева, чтобы поменять порядок. Щёлкните по названию, чтобы переименовать." = "Drag a lamp by the icon on the left to change the order. Click a name to rename.";
@@ -1697,9 +1699,11 @@
 "Я ТУТ" = "HERE";
 "Язык" = "Language";
 "Язык ввода крупно, свой цвет у каждого языка. Полоска — включён Caps Lock." = "The input language in big letters, each language in its own color. A bar means Caps Lock is on.";
+"Язык интерфейса" = "Interface language";
+"Язык сменится после перезапуска." = "The language changes after a restart.";
 "Языки пламени (для графика)" = "Flames (for a chart)";
 "Яркое пятно бежит по лампам по порядку, скорость — по темпу музыки." = "A bright spot runs across the lamps in order; the speed follows the tempo.";
-"Яркость" = "Brightness";
+"Яркость" = "Bright";
 "Яркость в самые громкие моменты" = "Brightness at the loudest moments";
 "Яркость в тихие моменты" = "Brightness at quiet moments";
 "Яркость не выше" = "Brightness at most";

@@ -29,6 +29,9 @@ nonisolated enum Loc {
         return first.hasPrefix("ru") ? "ru" : "en"
     }
 
+    /// The choice this launch started with.
+    static let launchChoice: String = choice
+
     /// Saves the choice. It takes effect the next time the app starts.
     static func choose(_ code: String) {
         if code.isEmpty {

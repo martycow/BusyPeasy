@@ -44,6 +44,22 @@ final class LightsModel {
         lights = Storage.load([Light].self, from: "lights.json") ?? []
         scenes = Storage.load([LightScene].self, from: "light-scenes.json") ?? []
         groups = Storage.load([LightGroup].self, from: "light-groups.json") ?? []
+        // Lamps found while the app was in Russian got Russian default names ("Лампочка 2"). In another language
+        // those defaults are translated; names the user typed are not in the table and stay as they are.
+        if !Loc.isRussian {
+            var renamed = false
+            for i in lights.indices {
+                let parts = lights[i].name.split(separator: " ")
+                let numbered = parts.count > 1 && Int(parts[parts.count - 1]) != nil
+                let base = numbered ? parts.dropLast().joined(separator: " ") : lights[i].name
+                let translated = Loc.preset(base)
+                if translated != base {
+                    lights[i].name = numbered ? "\(translated) \(parts[parts.count - 1])" : translated
+                    renamed = true
+                }
+            }
+            if renamed { Storage.save(lights, to: "lights.json") }
+        }
         // Rooms of the first version become groups.
         let rooms = Self.distinct(lights.map(\.room).filter { !$0.isEmpty })
         if !rooms.isEmpty {

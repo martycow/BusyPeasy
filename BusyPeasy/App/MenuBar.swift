@@ -158,6 +158,7 @@ private struct GeneralSettings: View {
     private let engine = ScreenEngine.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var language = Loc.choice
 
     var body: some View {
         @Bindable var engine = engine
@@ -176,6 +177,21 @@ private struct GeneralSettings: View {
                 Text("Виджеты на баре, правила автоматизации и синхронизация света работают, только пока приложение запущено. Окно при этом можно закрыть — приложение остаётся в строке меню.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section("Язык") {
+                Picker("Язык интерфейса", selection: $language) {
+                    Text("Как в системе").tag("")
+                    Text(verbatim: "Русский").tag("ru")
+                    Text(verbatim: "English").tag("en")
+                }
+                .onChange(of: language) { _, new in Loc.choose(new) }
+                if language != Loc.launchChoice {
+                    HStack {
+                        Text("Язык сменится после перезапуска.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Перезапустить сейчас") { AppRelauncher.relaunch() }
+                    }
+                }
+            }
             Section("Экран бара") {
                 Toggle("Показывать виджеты на баре", isOn: $engine.enabled)
                 Toggle("Листать страницы автоматически", isOn: $engine.rotate)
@@ -189,5 +205,18 @@ private struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Starts a fresh copy of the app and quits this one (used after a language change).
+enum AppRelauncher {
+    static func relaunch() {
+        let path = Bundle.main.bundlePath
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // wait for this copy to quit, then open the app again
+        task.arguments = ["-c", "sleep 1; /usr/bin/open -n \"$0\"", path]
+        try? task.run()
+        NSApp.terminate(nil)
     }
 }

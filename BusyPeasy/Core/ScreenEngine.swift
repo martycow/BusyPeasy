@@ -101,6 +101,10 @@ final class ScreenEngine {
     private init() {
         pages = Storage.load([Page].self, from: "pages.json") ?? []
         if pages.isEmpty { pages = Self.starterPages() }
+        // starter pages made while the app was in Russian keep their Russian names; translate the ones that are still the defaults
+        if !Loc.isRussian {
+            for i in pages.indices { pages[i].name = Loc.preset(pages[i].name) }
+        }
     }
 
     var currentPage: Page? { pages.indices.contains(currentIndex) ? pages[currentIndex] : nil }

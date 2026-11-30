@@ -19,6 +19,9 @@ SCHEME=BusyPeasy
 DD="${DD:-build/DerivedData}"
 APP_NAME="BusyPeasy"
 mkdir -p build
+# BP_LANG=en (or ru) runs sheet and shots in that language, whatever the system language is.
+LANGARGS=()
+[ -n "${BP_LANG:-}" ] && LANGARGS=(-AppleLanguages "($BP_LANG)")
 
 tmo() {
   local limit=$1; shift
@@ -72,7 +75,7 @@ cmd_sheet() {
   mkdir -p "$out"
   local app="$DD/Build/Products/Debug/$APP_NAME.app/Contents/MacOS/$APP_NAME"
   [ -x "$app" ] || cmd_build
-  tmo 120 "$app" --sheet "$out"
+  tmo 120 "$app" --sheet "$out" "${LANGARGS[@]}"
 }
 
 # Runs the Debug app, saves a picture of each section of the window, quits. Optional: section names (screen widgets editor lights …).
@@ -82,7 +85,7 @@ cmd_shots() {
   local app="$DD/Build/Products/Debug/$APP_NAME.app/Contents/MacOS/$APP_NAME"
   [ -x "$app" ] || cmd_build
   caffeinate -u -t 3 &
-  BUSYPEASY_NO_SEND=1 tmo 90 "$app" --shots "$out" "$@" 2>/dev/null | grep -E "saved|no window" || true
+  BUSYPEASY_NO_SEND=1 tmo 90 "$app" --shots "$out" "$@" "${LANGARGS[@]}" 2>/dev/null | grep -E "saved|no window" || true
 }
 
 case "${1:-}" in

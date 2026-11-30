@@ -162,3 +162,24 @@ for groups, `PixelPreview(buffer:scale:)` and `BarPreview(buffer:scale:)` for LE
 only for floating controls. `@Observable` models, no `ObservableObject`.
 
 Interface text: Russian, sentence case, plain words; say what a control does; errors say what happened and what to do.
+
+## Languages
+
+The interface is written in Russian, and the Russian text is the key of the translation table. English lives in
+`tools/l10n/en/*.json` (`{"русский": "English"}`); `python3 -I tools/l10n/make.py` checks it and writes
+`BusyPeasy/Resources/en.lproj/Localizable.strings`.
+
+- SwiftUI literals (`Text("…")`, `Button("…")`, `.help("…")`) are looked up by SwiftUI itself.
+- Every other Russian string must be `L("…")`, or `String(localized: "… \(x)")` when it has values inside.
+  `python3 -I tools/l10n/localize.py --write` (after `./build.sh build`) wraps the ones that are not; mark content
+  that must stay Russian with `// l10n:off` … `// l10n:on`.
+- Built-in widgets (names, labels, default texts, Russian words in layers and conditions) are translated when they
+  are loaded (`WidgetLibrary.localize`). A translated layer text must not be longer than the Russian one, or it will
+  not fit: check with `BP_LANG=en ./build.sh sheet build/sheets-en`.
+- Data sources give values in the app's language (`L("Снег")` → "Snow"), so a condition in a preset that compares
+  with a value (`{{sys.thermal}} == норма`) is translated as a whole, consistently with that value.
+- After adding texts: `./build.sh build && python3 -I tools/l10n/collect.py` lists what has no translation;
+  `tools/l10n/batch.py` helps to translate in batches.
+- The language is picked by macOS from the system languages, or by the user in Settings (it is stored in the app's
+  `AppleLanguages` and takes effect after a restart). Unit tests run in Russian (`-testLanguage ru`).
+- `BP_LANG=en` (or `ru`) runs `./build.sh sheet` and `./build.sh shots` in that language.

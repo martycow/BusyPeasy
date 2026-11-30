@@ -11,7 +11,8 @@ enum Screenshots {
 
     static func run(to folder: URL) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let wanted = CommandLine.arguments.drop { $0 != "--shots" }.dropFirst(2)
+        let names = Set(AppSection.allCases.map(\.rawValue) + ["editor"])
+        let wanted = CommandLine.arguments.drop { $0 != "--shots" }.dropFirst(2).filter { names.contains($0) }
         let sections = AppSection.allCases.filter { wanted.isEmpty || wanted.contains($0.rawValue) }
         Task {
             try? await Task.sleep(for: .seconds(7))

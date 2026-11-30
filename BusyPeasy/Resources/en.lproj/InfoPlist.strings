@@ -1,0 +1,6 @@
+"NSLocalNetworkUsageDescription" = "BusyPeasy finds the BUSY Bar and the lamps in your network and controls them directly.";
+"NSAudioCaptureUsageDescription" = "BusyPeasy listens to the Mac's sound so the lights and the BUSY Bar screen move to the music. The sound is not recorded or sent anywhere.";
+"NSMicrophoneUsageDescription" = "BusyPeasy listens to the chosen sound input so the lights and the BUSY Bar screen move to the music. The sound is not recorded or sent anywhere.";
+"NSAppleEventsUsageDescription" = "BusyPeasy asks Music and Spotify what is playing now to show it on the BUSY Bar.";
+"NSCalendarsFullAccessUsageDescription" = "BusyPeasy shows the next calendar event on the BUSY Bar.";
+"NSRemindersFullAccessUsageDescription" = "BusyPeasy shows the number of open reminders on the BUSY Bar.";

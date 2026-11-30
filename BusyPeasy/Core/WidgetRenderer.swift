@@ -8,7 +8,8 @@ enum WidgetRenderer {
         var out = PixelBuffer(width: size.width, height: WidgetSize.height)
         guard let (layers, designed) = widget.layers(for: size) else { return out }
         var merged = widget.defaultParams
-        merged.merge(params) { _, new in new }
+        // a setting saved while the app was in Russian (a choice, a default text) still has to match the translated widget
+        merged.merge(widget.builtin ? params.mapValues(Loc.preset) : params) { _, new in new }
         if designed == size {
             for layer in layers { draw(layer, into: &out, ctx: ctx, params: merged, time: time) }
         } else {
