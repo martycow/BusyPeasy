@@ -1,7 +1,7 @@
 # BusyPeasy: how the code is put together
 
 BusyPeasy is a native macOS app (SwiftUI, macOS 26+, Swift 6) that drives a BUSY Bar and the room's lights.
-The UI language is Russian. Code comments are English.
+The UI is written in Russian and translated into English (see Languages). Code comments are English.
 
 ## Build and check
 
@@ -168,7 +168,7 @@ An MCP server inside the app, so agents (the Telegram bot Dictator, Claude…) c
 | `MCPTools.swift` | every tool: name, English description for the model, JSON Schema, handler on the main actor |
 | `MCPHTTPServer.swift` | `NWListener` HTTP/1.1, Streamable HTTP without streams: `POST /mcp` → JSON; Bearer token, Origin check |
 | `MCPModule.swift` | settings (`mcp.enabled`, `mcp.port` = 7429, `mcp.network`), token in the Keychain (`mcp.token`), start/stop |
-| `MCPSettingsView.swift` | Settings → Управление |
+| `MCPSettingsView.swift` | Settings → Control (`Управление`) |
 
 Add a tool: one more `static let` in `MCPTools` and its name in `MCPTools.all`. Tool texts are English and are not
 translated (`// l10n:off`). Failures the caller can fix throw `MCPToolError`: the text goes back as `isError`.

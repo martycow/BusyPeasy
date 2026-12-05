@@ -1,29 +1,29 @@
-# Управление BusyPeasy через MCP (Telegram-бот Dictator и другие агенты)
+# Controlling BusyPeasy over MCP (the Telegram bot Dictator and other agents)
 
-BusyPeasy умеет работать как **MCP server** (сервер Model Context Protocol). Любой MCP-клиент — Telegram-бот
-Dictator, Claude Desktop, Claude Code, Cursor, OpenClaw — может показывать сообщения на баре, листать страницы,
-управлять светом, звуком, таймером BUSY и правилами автоматизации.
+BusyPeasy can work as an **MCP server** (Model Context Protocol server). Any MCP client (the Telegram bot
+Dictator, Claude Desktop, Claude Code, Cursor, OpenClaw) can show messages on the bar, switch pages, and control
+lights, sound, the BUSY timer and automation rules.
 
 ```
-Telegram ──► Dictator (LLM-агент, MCP client) ──HTTP POST /mcp + Bearer token──► BusyPeasy ──► BUSY Bar, лампы Govee
+Telegram ──► Dictator (LLM agent, MCP client) ──HTTP POST /mcp + Bearer token──► BusyPeasy ──► BUSY Bar, Govee lamps
 ```
 
-## Включить
+## Turn it on
 
-1. BusyPeasy → Настройки (⌘,) → **Управление** → «Разрешить управление через MCP».
-2. Там же скопируйте **адрес** (по умолчанию `http://127.0.0.1:7429/mcp`) и **токен**.
-3. Если бот работает на другом компьютере (Raspberry Pi, сервер), включите «Доступ из локальной сети» и
-   используйте адрес вида `http://<имя-мака>.local:7429/mcp`.
+1. BusyPeasy → Settings (⌘,) → **Control** → "Allow control over MCP".
+2. On the same page, copy the **address** (by default `http://127.0.0.1:7429/mcp`) and the **token**.
+3. If the bot runs on another computer (Raspberry Pi, a server), turn on "Access from the local network" and
+   use an address like `http://<mac-name>.local:7429/mcp`.
 
-Сервер работает, пока BusyPeasy запущен. Токен хранится в Связке ключей; «Создать новый токен» отключает старый.
+The server works while BusyPeasy is running. The token is stored in the Keychain; "Make a new token" disables the old one.
 
-## Подключить Dictator
+## Connect Dictator
 
-Dictator — отдельная программа, в этом репозитории её нет. Ниже три способа, от самого простого.
+Dictator is a separate program; it is not in this repository. Below are three ways to connect it, simplest first.
 
-### 1. Клиент умеет MCP по HTTP (Streamable HTTP)
+### 1. The client speaks MCP over HTTP (Streamable HTTP)
 
-Кнопка «Скопировать настройки для клиента» даёт JSON в общем формате `mcpServers`:
+The "Copy client settings" button gives JSON in the common `mcpServers` format:
 
 ```json
 {
@@ -31,16 +31,16 @@ Dictator — отдельная программа, в этом репозито
     "busypeasy": {
       "type": "http",
       "url": "http://127.0.0.1:7429/mcp",
-      "headers": { "Authorization": "Bearer <токен>" }
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
 ```
 
-Вставьте его в конфигурацию MCP вашего агента (OpenClaw, Claude Desktop, Cursor и т. п.).
-Для Claude Code: `claude mcp add --transport http busypeasy http://127.0.0.1:7429/mcp --header "Authorization: Bearer <токен>"`.
+Paste it into your agent's MCP configuration (OpenClaw, Claude Desktop, Cursor and so on).
+For Claude Code: `claude mcp add --transport http busypeasy http://127.0.0.1:7429/mcp --header "Authorization: Bearer <token>"`.
 
-Если бот написан на Python с официальным SDK `mcp`:
+If the bot is written in Python with the official `mcp` SDK:
 
 ```python
 from mcp import ClientSession
@@ -49,29 +49,29 @@ from mcp.client.streamable_http import streamablehttp_client
 async with streamablehttp_client(URL, headers={"Authorization": f"Bearer {TOKEN}"}) as (read, write, _):
     async with ClientSession(read, write) as session:
         await session.initialize()
-        tools = await session.list_tools()          # отдать модели как инструменты
-        await session.call_tool("show_message", {"text": "Обед!"})
+        tools = await session.list_tools()          # give these to the model as tools
+        await session.call_tool("show_message", {"text": "Lunch!"})
 ```
 
-### 2. Клиент умеет только stdio (запускает локальную команду)
+### 2. The client speaks only stdio (runs a local command)
 
 ```json
 {
   "mcpServers": {
     "busypeasy": {
       "command": "python3",
-      "args": ["/путь/к/BusyPeasy/tools/mcp/busypeasy_mcp_stdio.py"],
-      "env": { "BUSYPEASY_MCP_TOKEN": "<токен>", "BUSYPEASY_MCP_URL": "http://127.0.0.1:7429/mcp" }
+      "args": ["/path/to/BusyPeasy/tools/mcp/busypeasy_mcp_stdio.py"],
+      "env": { "BUSYPEASY_MCP_TOKEN": "<token>", "BUSYPEASY_MCP_URL": "http://127.0.0.1:7429/mcp" }
     }
   }
 }
 ```
 
-Мост `tools/mcp/busypeasy_mcp_stdio.py` — только стандартная библиотека Python, ничего ставить не нужно.
+The bridge `tools/mcp/busypeasy_mcp_stdio.py` uses only the Python standard library, so there is nothing to install.
 
-### 3. Обычный бот без ИИ (команды вроде `/lights off`)
+### 3. A plain bot without AI (commands like `/lights off`)
 
-Это тот же HTTP, один запрос JSON-RPC на команду:
+This is the same HTTP, one JSON-RPC request per command:
 
 ```bash
 curl -s http://127.0.0.1:7429/mcp \
@@ -79,45 +79,45 @@ curl -s http://127.0.0.1:7429/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"set_lights","arguments":{"target":"all","on":false}}}'
 ```
 
-## Инструменты (tools)
+## Tools
 
-| Tool | Что делает | Аргументы |
-|------|-----------|-----------|
-| `get_status` | Состояние: бар, таймер BUSY, страница, лампы, музыка | — |
-| `get_screen` | PNG-картинка текущего экрана бара (можно переслать в Telegram) | `scale` 1…16 |
-| `show_message` | Сообщение на баре поверх всего | `text`, `seconds`, `color`, `background`, `sound`, `led` |
-| `blink_led` | Мигнуть индикатором | `color` |
-| `list_pages` | Страницы и их виджеты | — |
-| `show_page` | Открыть страницу | `page` (имя, id, `next`, `previous`) |
-| `set_screen` | Виджеты вкл/выкл, автолистание, уступать таймеру | `widgets_on`, `rotate_pages`, `yield_to_busy` |
-| `list_lights` | Лампы, группы, комнаты, сцены | — |
-| `set_lights` | Вкл/выкл, яркость, цвет, температура белого | `target`, `on`, `brightness`, `color`, `kelvin` |
-| `apply_scene` | Включить сцену света | `scene` |
-| `restore_lights` | Вернуть свет, каким он был до сцены | — |
-| `list_sounds` / `play_sound` / `stop_sound` | Звуки бара | `sound` |
-| `start_busy` / `stop_busy` | Таймер фокуса BUSY | `slot`: `busy` / `custom` |
-| `set_bar` | Яркость экрана и громкость | `brightness` (`auto` или 0…100), `volume` |
-| `set_music_sync` | Свет и экран под музыку | `on` |
-| `list_rules` / `run_rule` | Правила автоматизации | `rule` |
+| Tool | What it does | Arguments |
+|------|--------------|-----------|
+| `get_status` | State: bar, BUSY timer, page, lamps, music | — |
+| `get_screen` | PNG picture of the bar's current screen (can be forwarded to Telegram) | `scale` 1…16 |
+| `show_message` | A message on the bar over everything else | `text`, `seconds`, `color`, `background`, `sound`, `led` |
+| `blink_led` | Blink the status LED | `color` |
+| `list_pages` | Pages and their widgets | — |
+| `show_page` | Open a page | `page` (name, id, `next`, `previous`) |
+| `set_screen` | Widgets on/off, page rotation, give way to the timer | `widgets_on`, `rotate_pages`, `yield_to_busy` |
+| `list_lights` | Lamps, groups, rooms, scenes | — |
+| `set_lights` | On/off, brightness, color, white temperature | `target`, `on`, `brightness`, `color`, `kelvin` |
+| `apply_scene` | Turn on a light scene | `scene` |
+| `restore_lights` | Bring the lights back to how they were before the scene | — |
+| `list_sounds` / `play_sound` / `stop_sound` | Bar sounds | `sound` |
+| `start_busy` / `stop_busy` | BUSY focus timer | `slot`: `busy` / `custom` |
+| `set_bar` | Screen brightness and volume | `brightness` (`auto` or 0…100), `volume` |
+| `set_music_sync` | Lights and screen follow the music | `on` |
+| `list_rules` / `run_rule` | Automation rules | `rule` |
 
-Имена (страниц, ламп, групп, комнат, сцен, звуков, правил) можно писать как в приложении, без учёта регистра;
-id тоже подходят. Цвета: `#RRGGBB` или имя (`red`, `blue`, `amber`…).
+Names (of pages, lamps, groups, rooms, scenes, sounds, rules) can be written as in the app, case-insensitive;
+ids work too. Colors: `#RRGGBB` or a name (`red`, `blue`, `amber`…).
 
-## Безопасность
+## Security
 
-- По умолчанию сервер выключен и слушает только `127.0.0.1`.
-- Каждый запрос требует `Authorization: Bearer <токен>`; запросы с чужим `Origin` (из браузера) отклоняются.
-- «Доступ из локальной сети» открывает порт для всей сети — включайте только в доверенной сети.
-- Если боту пишет кто-то, кроме вас, ограничьте Dictator вашим Telegram ID: иначе любой собеседник бота сможет
-  управлять светом и баром.
+- By default the server is off and listens only on `127.0.0.1`.
+- Every request needs `Authorization: Bearer <token>`; requests with a foreign `Origin` (from a browser) are rejected.
+- "Access from the local network" opens the port to the whole network: turn it on only on a trusted network.
+- If anyone besides you talks to the bot, limit Dictator to your Telegram ID. Otherwise anyone who chats with the
+  bot can control your lights and bar.
 
-## Проверка
+## Check
 
 ```bash
-TOKEN=...   # из настроек
+TOKEN=...   # from Settings
 curl -s http://127.0.0.1:7429/mcp -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 -m json.tool | head
 ```
 
-Или MCP Inspector: `npx @modelcontextprotocol/inspector` → Transport «Streamable HTTP», URL и заголовок
-`Authorization`.
+Or MCP Inspector: `npx @modelcontextprotocol/inspector` → Transport "Streamable HTTP", the URL and the
+`Authorization` header.

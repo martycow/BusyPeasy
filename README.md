@@ -1,68 +1,68 @@
 # BusyPeasy
 
-Приложение для macOS, которое управляет BUSY Bar и светом в комнате: показывает виджеты на экране бара, играет
-звуки, мигает индикатором, включает и красит лампы Govee, двигает свет под музыку и рисует картинки с помощью ИИ.
-Всё работает напрямую по локальной сети, без облака и без хаба умного дома.
+A macOS app that controls the BUSY Bar and the lights in your room: it shows widgets on the bar's screen, plays
+sounds, blinks the status LED, turns Govee lamps on and colors them, moves the lights with the music and draws
+pictures with AI. Everything works directly over the local network, with no cloud and no smart home hub.
 
-## Запуск
-
-```bash
-./build.sh app --install    # собрать и поставить в /Applications
-```
-
-При первом запуске macOS спросит доступ к локальной сети — разрешите, иначе приложение не увидит ни бар, ни лампы.
-Бар находится сам (по USB — 10.0.4.20, по Wi-Fi — busybar.local). Лампам Govee нужно включить «Управление по LAN»
-в приложении Govee Home (лампа → настройки).
-
-Виджеты на баре, правила и синхронизация света работают, только пока BusyPeasy запущен. Окно можно закрыть —
-приложение остаётся в строке меню. Автозапуск включается в настройках (⌘,).
-
-## Разделы
-
-| Раздел | Что в нём |
-|--------|-----------|
-| Экран | Страницы бара: один виджет на весь экран, два по 1/2 или три по 1/3. Автоматическое перелистывание, сообщение на бар. |
-| Виджеты | Библиотека готовых виджетов и свои. Редактор: слои (текст, значок, шкала, график, прямоугольник, картинка, спектр), живые значения в `{{скобках}}`, отдельная раскладка для каждого размера, настройки, реакции звуком и индикатором. Импорт и экспорт в JSON. |
-| Свет | Список ламп, выключатель, яркость, цвет, тёплый/холодный белый, комнаты, сцены. |
-| Музыка | Свет и экран бара под звук Mac. |
-| Автоматизация | Правила: началась работа / отдых / пауза / конец сессии → свет, звук, индикатор, сообщение, страница. |
-| Звук и индикатор | Громкость, готовые звуки, свои мелодии из нот, звук из аудиофайла, мигание индикатором. |
-| ИИ-студия | Картинки и виджеты по описанию: OpenAI, Claude, локальная модель в LM Studio. |
-| Устройство | Адрес, пароль API, яркость, имя, таймер, кнопки бара. |
-
-Команды для Shortcuts, Spotlight и Siri: сообщение на бар, открыть страницу, включить/выключить виджеты, весь свет,
-сцена света, звук, начать и закончить сессию BUSY. Фильтр режима фокусирования («BUSY Bar и свет») — в Системных
-настройках → Фокусирование → нужный режим → Фильтры фокусирования.
-
-Управление извне по **MCP** (Model Context Protocol): Telegram-бот Dictator, Claude и другие ИИ-агенты могут
-показывать сообщения, листать страницы, управлять светом, звуком и таймером BUSY. Включается в настройках
-(⌘, → Управление), подробности — в `docs/MCP.md`.
-
-Язык интерфейса — русский или английский: как в системе, или по выбору в настройках (⌘, → Основные → Язык).
-BusyPeasy speaks Russian and English: it follows the system language, or your choice in Settings (⌘, → General → Language).
-
-## Что важно знать
-
-- Экран бара — 72×16 светодиодов. Приложение рисует кадр само (своими пиксельными шрифтами, с кириллицей) и
-  отправляет его целиком, примерно 20–60 мс на кадр. Во флеш-память бара кадры не пишутся.
-- Приоритет рисования по умолчанию 60: виджеты видны поверх часов бара, но уступают таймеру BUSY (90).
-- Звуки, сделанные в приложении, загружаются в папку приложения на баре при первом проигрывании.
-- Файлы приложения: `~/Library/Application Support/BusyPeasy/` (страницы, свои виджеты, звуки, картинки, лампы, правила).
-  Пароль бара и ключи ИИ — в Связке ключей.
-
-## Для разработки
+## Getting started
 
 ```bash
-./build.sh build          # быстрая проверка сборки
-./build.sh test           # тесты
-./build.sh sheet          # все виджеты во всех размерах → build/sheets/*.png
-./build.sh shots          # снимки всех разделов окна → build/shots/*.png
+./build.sh app --install    # build and install into /Applications
 ```
 
-Проверки на настоящем железе (запускать собранное приложение с флагом):
-`--bar-test` (рисует страницы и сверяет с тем, что показывает бар), `--sound-test` (тихо проигрывает мелодию и
-стандартный звук), `--busy-test` (запускает сессию на три секунды), `--lights-test` (ищет лампы и читает их состояние).
+On first launch, macOS asks for local network access. Allow it, or the app cannot see the bar or the lamps.
+The bar is found automatically (over USB at 10.0.4.20, over Wi-Fi at busybar.local). Govee lamps need "LAN Control"
+turned on in the Govee Home app (lamp → settings).
 
-Как устроен код, формат виджетов и как добавить источник данных или драйвер ламп — в `docs/ARCHITECTURE.md`.
+Widgets on the bar, rules and light sync work only while BusyPeasy is running. You can close the window: the app
+stays in the menu bar. Launch at login is in Settings (⌘,).
 
-Шрифты — общественное достояние (X11 misc-fixed), лежат в `BusyPeasy/Resources/Fonts`.
+## Sections
+
+| Section | What it has |
+|---------|-------------|
+| Screen | Bar pages: one widget on the whole screen, two at 1/2 or three at 1/3. Automatic page rotation, a message on the bar. |
+| Widgets | A library of ready-made widgets and your own. Editor: layers (text, icon, bar, chart, rectangle, picture, spectrum), live values in `{{braces}}`, a separate layout for each size, settings, reactions with sound and the LED. Import and export as JSON. |
+| Lights | Lamp list, on/off switch, brightness, color, warm/cool white, rooms, scenes. |
+| Music | Lights and the bar's screen follow the Mac's sound. |
+| Automation | Rules: work started / break / pause / session ended → lights, sound, LED, message, page. |
+| Sound and LED | Volume, built-in sounds, your own melodies from notes, sound from an audio file, LED blinking. |
+| AI Studio | Pictures and widgets from a description: OpenAI, Claude, a local model in LM Studio. |
+| Device | Address, API password, brightness, name, timer, bar buttons. |
+
+Commands for Shortcuts, Spotlight and Siri: message on the bar, open a page, turn widgets on/off, all lights,
+light scene, sound, start and stop a BUSY session. The Focus filter ("BUSY Bar and lights") is in System Settings →
+Focus → the Focus you want → Focus Filters.
+
+Remote control over **MCP** (Model Context Protocol): the Telegram bot Dictator, Claude and other AI agents can
+show messages, switch pages, and control lights, sound and the BUSY timer. Turn it on in Settings
+(⌘, → Control). Details are in `docs/MCP.md`.
+
+The interface language is Russian or English: it follows the system, or your choice in Settings (⌘, → General → Language).
+BusyPeasy говорит по-русски и по-английски: как в системе или по выбору в настройках (⌘, → Основные → Язык).
+
+## Good to know
+
+- The bar's screen is 72×16 LEDs. The app draws each frame itself (with its own pixel fonts, Cyrillic included) and
+  sends it whole, about 20–60 ms per frame. Frames are not written to the bar's flash memory.
+- The default draw priority is 60: widgets show over the bar's clock but give way to the BUSY timer (90).
+- Sounds made in the app are uploaded to the app's folder on the bar the first time they play.
+- App files: `~/Library/Application Support/BusyPeasy/` (pages, your widgets, sounds, pictures, lamps, rules).
+  The bar password and AI keys are in the Keychain.
+
+## Development
+
+```bash
+./build.sh build          # quick build check
+./build.sh test           # tests
+./build.sh sheet          # every widget at every size → build/sheets/*.png
+./build.sh shots          # screenshots of every window section → build/shots/*.png
+```
+
+Checks on real hardware (run the built app with a flag):
+`--bar-test` (draws pages and compares them with what the bar shows), `--sound-test` (quietly plays a melody and
+a built-in sound), `--busy-test` (starts a session for three seconds), `--lights-test` (finds lamps and reads their state).
+
+How the code is put together, the widget format, and how to add a data source or a lamp driver: `docs/ARCHITECTURE.md`.
+
+The fonts are public domain (X11 misc-fixed) and live in `BusyPeasy/Resources/Fonts`.
