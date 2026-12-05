@@ -149,8 +149,9 @@ struct SettingsView: View {
         TabView {
             GeneralSettings().tabItem { Label("Основные", systemImage: "gearshape") }
             AISettingsView().tabItem { Label("ИИ", systemImage: "sparkles") }
+            MCPSettingsView().tabItem { Label("Управление", systemImage: "paperplane") }
         }
-        .frame(width: 560, height: 460)
+        .frame(width: 600, height: 520)
     }
 }
 

@@ -15,9 +15,11 @@ enum Modules {
         Automation.shared.start()
         MusicModule.start()
         AIModule.start()
+        MCPModule.start()
     }
 
     static func stop() {
         MusicModule.stop()
+        MCPModule.stop()
     }
 }

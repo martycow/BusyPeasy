@@ -89,11 +89,14 @@
 "GIF сохранён: %@." = "GIF saved: %@.";
 "Govee (локальная сеть)" = "Govee (local network)";
 "IP-адреса" = "IP addresses";
+"JSON в формате mcpServers: подходит для Claude Desktop, Cursor, OpenClaw и других клиентов MCP. Как подключить Dictator — в docs/MCP.md." = "JSON in the mcpServers format: works with Claude Desktop, Cursor, OpenClaw and other MCP clients. How to connect Dictator: see docs/MCP.md.";
 "LM Studio (модель на этом Mac)" = "LM Studio (a model on this Mac)";
 "LM Studio не знает модель «%@»." = "LM Studio does not know the model \"%@\".";
 "LM Studio не отвечает по адресу %@." = "LM Studio does not answer at %@.";
 "LM Studio требует токен." = "LM Studio requires a token.";
+"MCP-сервер" = "MCP server";
 "OpenAI не прислал картинку." = "OpenAI did not send a picture.";
+"Telegram-бот Dictator, Claude и другие ИИ-агенты смогут показывать сообщения на баре, листать страницы, управлять светом, звуком и таймером BUSY. Работает, пока BusyPeasy запущен." = "The Telegram bot Dictator, Claude and other AI agents can show messages on the bar, flip pages, and control the lights, sound and BUSY timer. Works while BusyPeasy is running.";
 "Wi-Fi, Кабель, Сотовая или Нет" = "Wi-Fi, Cable, Cellular or None";
 "{{busy.leftMin}}м" = "{{busy.leftMin}}m";
 "{{cal.nowLeft}}м" = "{{cal.nowLeft}}m";
@@ -121,6 +124,7 @@
 "Автоматизация" = "Automation";
 "Автор" = "Author";
 "Автостатус" = "Auto status";
+"Адрес" = "Address";
 "Адрес (отдаёт JSON)" = "Address (returns JSON)";
 "Адрес Mac в локальной сети" = "The Mac's address in the local network";
 "Адрес «%@» не похож на адрес сервера." = "\"%@\" does not look like a server address.";
@@ -235,6 +239,7 @@
 "Включите «Управление по LAN» для каждой лампы в приложении Govee Home (лампа → настройки). Mac и лампы должны быть в одной сети. Затем нажмите «Найти лампы»." = "Turn on \"LAN Control\" for each lamp in the Govee Home app (lamp → settings). The Mac and the lamps must be on the same network. Then press \"Find lamps\".";
 "Включите музыку. Если она уже играет, а полоски стоят на месте, проверьте разрешение:" = "Play some music. If it is already playing and the bars do not move, check the permission:";
 "Включите музыку. Если она уже играет, а полоски стоят на месте, у BusyPeasy нет разрешения слушать звук Mac:" = "Play some music. If it is already playing and the bars do not move, BusyPeasy has no permission to listen to the Mac's sound:";
+"Включите, только если бот работает на другом компьютере или Raspberry Pi. Без этого сервер принимает запросы только с этого Mac. Токен нужен всегда." = "Turn on only if the bot runs on another computer or a Raspberry Pi. Otherwise the server accepts requests from this Mac only. The token is always required.";
 "Включить" = "Turn on";
 "Включить весь свет" = "Turn all lights on";
 "Включить или выключить весь свет" = "Turn all lights on or off";
@@ -318,6 +323,7 @@
 "Выкл" = "Off";
 "Выключена в разделе «Свет»" = "Turned off in the Lights section";
 "Выключено — примерные значения; включено — настоящие" = "Off: sample values; on: real ones";
+"Выключено." = "Off.";
 "Выключить" = "Turn off";
 "Выключить весь свет" = "Turn all lights off";
 "Выпей воды" = "Drink water";
@@ -434,6 +440,7 @@
 "Доля 0…1 как проценты" = "A share 0…1 as percent";
 "Дополнить нулями слева до длины" = "Pad with zeros on the left to a length";
 "Дополнить пробелами слева до длины" = "Pad with spaces on the left to a length";
+"Доступ из локальной сети" = "Access from the local network";
 "Доступ по Wi-Fi защищён паролем." = "Wi-Fi access is protected by a password.";
 "Дублировать" = "Duplicate";
 "Дублировать кадр" = "Duplicate frame";
@@ -488,6 +495,7 @@
 "Запуск" = "Launch";
 "Запускает на баре сессию, сохранённую для режима BUSY." = "Starts the session saved for BUSY mode on the bar.";
 "Запускает сессию, сохранённую в бар для режима BUSY или CUSTOM — как кнопка на корпусе." = "Starts the session saved in the bar for BUSY or CUSTOM mode, like the button on the case.";
+"Запускается…" = "Starting…";
 "Запускать сессию BUSY" = "Start a BUSY session";
 "Заряд батареи Mac, %" = "Mac battery charge, %";
 "Заряд батареи бара, %" = "The bar's battery charge, %";
@@ -869,6 +877,7 @@
 "Настройка %lld" = "Setting %lld";
 "Настройка «%@»" = "Setting \"%@\"";
 "Настройка «%@» используется, но не объявлена." = "The setting \"%@\" is used but not declared.";
+"Настройка клиента" = "Client setup";
 "Настройки (%lld)" = "Settings (%lld)";
 "Настройки виджета" = "Widget settings";
 "Настройки — то, что можно менять для каждого места на экране, не открывая редактор: цвет, город, текст. В слоях пишите {{param.ключ}}." = "Settings are what can be changed for each place on the screen without opening the editor: a color, a city, a text. In layers, write {{param.key}}.";
@@ -887,6 +896,7 @@
 "Не думаю" = "I think not";
 "Не могу сказать" = "Cannot say";
 "Не отвечает" = "Not answering";
+"Не получилось запустить сервер: %@" = "Could not start the server: %@";
 "Не получилось изменить автозапуск: %@" = "Could not change launch at login: %@";
 "Не получилось прочитать файл: %@" = "Could not read the file: %@";
 "Не получилось слушать" = "Could not listen";
@@ -1091,6 +1101,7 @@
 "Погода подробно" = "Weather in detail";
 "Погода сейчас" = "Weather now";
 "Подключаюсь к звуку…" = "Connecting to sound…";
+"Подключение" = "Connection";
 "Подождите минуту и попробуйте ещё раз." = "Wait a minute and try again.";
 "Подпись" = "Label";
 "Подпись (до 7 букв — без прокрутки)" = "Label (up to 7 letters to avoid scrolling)";
@@ -1104,6 +1115,7 @@
 "Пока идёт сессия, бар показывает свой таймер. После неё виджеты возвращаются." = "While a session runs, the bar shows its own timer. After it the widgets come back.";
 "Пока идёт событие — его название и сколько минут осталось. Иначе — «Свободно»." = "During an event: its title and minutes left. Otherwise: \"Free\".";
 "Пока неясно" = "Unclear yet";
+"Пока ничего." = "Nothing yet.";
 "Показать" = "Show";
 "Показать ${text} на баре на ${seconds} с" = "Show ${text} on the bar for ${seconds} s";
 "Показать в Finder" = "Show in Finder";
@@ -1140,7 +1152,10 @@
 "Попробуйте ещё раз, опишите проще или выберите модель сильнее." = "Try again, describe it more simply or choose a stronger model.";
 "Попробуйте ещё раз." = "Try again.";
 "Порог фона" = "Background threshold";
+"Порт" = "Port";
+"Порт должен быть от 1024 до 65535." = "The port must be between 1024 and 65535.";
 "Порядок ламп важен для «Бегущего огня» и «Спектра»: расставьте их так, как они стоят в комнате." = "The order of the lamps matters for \"Chase\" and \"Spectrum\": arrange them the way they stand in the room.";
+"Последние вызовы" = "Recent calls";
 "Последняя четверть" = "Last quarter";
 "Послушать" = "Listen";
 "Послушать на Mac" = "Listen on the Mac";
@@ -1209,6 +1224,8 @@
 "Пять заголовков одной строкой" = "Five headlines in one line";
 "Работает" = "Uptime";
 "Работает ли сайт" = "Is the site up";
+"Работает, доступен из локальной сети." = "Running, reachable from the local network.";
+"Работает, доступен только с этого Mac." = "Running, reachable from this Mac only.";
 "Работает, когда включён раздел «Музыка»." = "Works when the Music section is listening.";
 "Рабочий день" = "Workday";
 "Радуга" = "Rainbow";
@@ -1220,6 +1237,7 @@
 "Разное" = "Misc";
 "Разомни шею" = "Loosen your neck";
 "Разомнись" = "Warm up";
+"Разрешить управление через MCP" = "Allow control over MCP";
 "Рак" = "Cancer";
 "Рамка" = "Outline";
 "Раньше в порядке" = "Earlier in the order";
@@ -1291,6 +1309,7 @@
 "Сервер %@ сейчас не справляется (ошибка %lld)." = "The %@ server cannot cope right now (error %lld).";
 "Сервер LM Studio отвечает, но моделей в нём нет. Скачайте модель в LM Studio (например, Qwen)." = "The LM Studio server answers, but it has no models. Download a model in LM Studio (for example, Qwen).";
 "Сервер LM Studio отвечает. Моделей: %lld." = "The LM Studio server answers. Models: %lld.";
+"Сервер остановился: %@. Возможно, порт занят другой программой — выберите другой." = "The server stopped: %@. The port may be used by another program: pick another one.";
 "Сердце бьётся, по экрану бежит линия кардиограммы." = "A heart beats and an ECG line runs across the screen.";
 "Середина" = "Mids";
 "Середина, 0…100" = "Mids, 0…100";
@@ -1352,6 +1371,8 @@
 "Сколько стоит евро и как курс изменился за день." = "What a euro costs and how the rate changed today.";
 "Сколько ударов в минуту в музыке, которая сейчас играет. Точка мигает в такт." = "Beats per minute of the music playing now. The dot blinks in time.";
 "Сколько экранов подключено" = "Displays connected";
+"Скопировать" = "Copy";
+"Скопировать настройки для клиента" = "Copy client settings";
 "Скопировать слои из…" = "Copy layers from…";
 "Скорее да" = "Probably yes";
 "Скоро вернусь" = "Back soon";
@@ -1368,6 +1389,7 @@
 "Скорость: %lld кадр/с" = "Speed: %lld fps";
 "Скорпион" = "Scorpio";
 "Скругление" = "Corner radius";
+"Скрыть" = "Hide";
 "Слева направо" = "Left to right";
 "Следующая страница" = "Next page";
 "Слово «день» в нужной форме" = "The word \"day\" in the right form";
@@ -1395,6 +1417,7 @@
 "Создана страница «%@»." = "Page \"%@\" created.";
 "Создать ключ на platform.claude.com" = "Create a key at platform.claude.com";
 "Создать ключ на platform.openai.com" = "Create a key at platform.openai.com";
+"Создать новый токен" = "Make a new token";
 "Создаёт в библиотеке виджет, который показывает эту картинку в любом из трёх размеров." = "Creates a widget in the library that shows this picture at any of the three sizes.";
 "Сокращение часового пояса" = "Time zone abbreviation";
 "Сонар" = "Sonar";
@@ -1443,6 +1466,7 @@
 "Старт" = "Start";
 "Старт BUSY" = "Start BUSY";
 "Старт CUSTOM" = "Start CUSTOM";
+"Старый токен перестанет работать: клиентам нужно будет дать новый." = "The old token stops working: clients will need the new one.";
 "Статус BUSY" = "BUSY status";
 "Столбики" = "Bars";
 "Столбики танцуют, пока играет музыка, и замирают на паузе. Не слушает звук — только украшение." = "Bars dance while music plays and freeze on pause. It does not listen to sound: decoration only.";
@@ -1507,6 +1531,7 @@
 "Тишина — музыка не играет" = "Silence: no music is playing";
 "То же словами" = "The same in words";
 "То же числом (пусто, если это не число)" = "The same as a number (empty if it is not a number)";
+"Токен" = "Token";
 "Токен (если включён в LM Studio)" = "Token (if turned on in LM Studio)";
 "Торшер" = "Floor lamp";
 "Тот же цвет со сдвигом на полкруга" = "The same color shifted half a circle";
@@ -1561,6 +1586,7 @@
 "Уличный свет %@" = "Outdoor light %@";
 "Улыбнись" = "Smile";
 "Умножить на число" = "Multiply by a number";
+"Управление" = "Control";
 "Управлять лампами под музыку" = "Control the lamps to the music";
 "Уровень звука" = "Sound level";
 "Усиление" = "Power up";
