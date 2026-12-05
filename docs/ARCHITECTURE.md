@@ -157,6 +157,23 @@ Rules:
 `App/Modules.swift` calls `DataModule.register`, `MusicModule.register/start/stop`, `AIModule.register/start`.
 Each module owns its folder and its screen view (`MusicView`, `AIStudioView`, `AISettingsView`).
 
+## MCP (`BusyPeasy/MCP`)
+
+An MCP server inside the app, so agents (the Telegram bot Dictator, Claude…) can control it. User guide: `docs/MCP.md`.
+
+| File | What it has |
+|------|-------------|
+| `JSONValue.swift` | `JSONValue`: any JSON, `Sendable`, for JSON-RPC messages |
+| `MCPRouter.swift` | `MCPTool`, `MCPToolResult`, `MCPRouter` (initialize, ping, tools/list, tools/call), transport-free |
+| `MCPTools.swift` | every tool: name, English description for the model, JSON Schema, handler on the main actor |
+| `MCPHTTPServer.swift` | `NWListener` HTTP/1.1, Streamable HTTP without streams: `POST /mcp` → JSON; Bearer token, Origin check |
+| `MCPModule.swift` | settings (`mcp.enabled`, `mcp.port` = 7429, `mcp.network`), token in the Keychain (`mcp.token`), start/stop |
+| `MCPSettingsView.swift` | Settings → Управление |
+
+Add a tool: one more `static let` in `MCPTools` and its name in `MCPTools.all`. Tool texts are English and are not
+translated (`// l10n:off`). Failures the caller can fix throw `MCPToolError`: the text goes back as `isError`.
+`tools/mcp/busypeasy_mcp_stdio.py` bridges clients that only speak stdio.
+
 ## UI
 
 Use the pieces in `Views/UIKit.swift`: `Screen(title, subtitle:) { … }` as the page scaffold, `Card("Title", symbol:) { … }`
